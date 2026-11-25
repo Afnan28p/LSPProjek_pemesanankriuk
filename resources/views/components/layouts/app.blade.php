@@ -40,7 +40,7 @@
                  x-show="tampil" class="bg-kuning text-kuning-foreground">
                 <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 text-sm">
                     <x-icon name="megaphone" class="shrink-0" />
-                    <a href="{{ route('pengumuman.show', $pengumumanBaru->slug) }}" class="min-w-0 flex-1 truncate py-2.5 font-semibold underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                    <a href="{{ route('pengumuman.show', $pengumumanBaru->slug) }}" class="min-w-0 flex-1 truncate py-3 font-semibold underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
                         {{ $pengumumanBaru->judul }}
                     </a>
                     <button type="button" aria-label="Tutup pengumuman"
@@ -86,7 +86,7 @@
                 </nav>
 
                 <div class="flex items-center gap-1 max-md:ml-auto">
-                    <x-button href="{{ route('menu') }}" variant="brand" pill class="max-md:hidden">Pesan sekarang</x-button>
+                    <x-button href="{{ route('menu') }}" variant="brand" pill class="max-lg:hidden">Pesan sekarang</x-button>
 
                     {{-- Keranjang: tautan ke /keranjang (berfungsi tanpa JavaScript) yang dengan JavaScript membuka sheet.
                          data-target-keranjang: tujuan animasi "terbang ke keranjang" di desktop. --}}
@@ -163,7 +163,7 @@
                             </h2>
                             <ul class="space-y-1 pb-4 text-sm md:block" x-bind:class="buka ? 'block' : 'hidden md:block'">
                                 @foreach ($tautan as [$label, $href])
-                                    <li><a href="{{ $href }}" class="inline-flex min-h-11 items-center outline-none hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-kuning md:min-h-8">{{ $label }}</a></li>
+                                    <li><a href="{{ $href }}" class="inline-flex min-h-11 items-center outline-none hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-kuning">{{ $label }}</a></li>
                                 @endforeach
                             </ul>
                         </div>

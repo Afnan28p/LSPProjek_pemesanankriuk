@@ -28,7 +28,7 @@
     @if (($jumlahGalat ?? 0) > 0)
         <div role="alert" class="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
             Terjadi <span class="font-mono tabular-nums">{{ $jumlahGalat }}</span> error dalam 24 jam terakhir &ndash;
-            <a href="{{ route('admin.kesehatan') }}" class="underline underline-offset-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-white">lihat Kesehatan sistem</a>
+            <a href="{{ route('admin.kesehatan') }}" class="inline-flex min-h-11 items-center underline underline-offset-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-white">lihat Kesehatan sistem</a>
         </div>
     @endif
 

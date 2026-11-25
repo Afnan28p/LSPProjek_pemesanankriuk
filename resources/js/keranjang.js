@@ -10,7 +10,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
     const MAKS = 20;
 
     // Tombol "Lihat keranjang" di toast: membuka sheet keranjang (di halaman /keranjang sendiri tidak perlu).
-    const aksiLihat = () => (window.location.pathname.replace(/\/$/, '') === new URL(alamat()).pathname
+    const aksiLihat = () => (window.location.pathname.replace(/\/$/, '') === new URL(alamat(), window.location.origin).pathname
         ? null
         : { label: 'Lihat keranjang', onClick: () => window.dispatchEvent(new CustomEvent('modal-buka', { detail: 'keranjang' })) });
 

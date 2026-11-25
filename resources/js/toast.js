@@ -14,13 +14,18 @@ const BATAS = 3;
 export function notifikasiSistem(judul, isi, url) {
     if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible') return;
 
-    const n = new Notification(judul, { body: isi, tag: judul, lang: 'id' });
+    // Chrome Android menolak konstruktor Notification (hanya lewat service worker); toast di halaman tetap tampil.
+    try {
+        const n = new Notification(judul, { body: isi, tag: judul, lang: 'id' });
 
-    n.onclick = () => {
-        window.focus();
-        if (url) window.location.href = url;
-        n.close();
-    };
+        n.onclick = () => {
+            window.focus();
+            if (url) window.location.href = url;
+            n.close();
+        };
+    } catch (e) {
+        // abaikan
+    }
 }
 
 export const notifikasiDiizinkan = () => 'Notification' in window && Notification.permission === 'granted';
