@@ -98,7 +98,7 @@ class Pengumuman extends Model
     }
 
     /** Mengambil ID 11 karakter dari youtube.com/watch?v=, youtu.be/, /embed/, atau /shorts/. Selain itu null. */
-    private function idYoutube(string $url): ?string
+    public static function idYoutube(string $url): ?string
     {
         $pola = '~^https?://(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$~';
 

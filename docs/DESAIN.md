@@ -484,3 +484,10 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Daftar `/admin/pembayaran`: tab Menunggu (bawaan), Diterima, Ditolak dengan jumlah; kolom pesanan (kode mono), pelanggan, metode dan nama pengirim, "dibayar dari total", waktu unggah. Jumlah yang tidak sama dengan total ditandai `text-destructive-text` tebal DAN kata "(beda)", jadi tidak hanya bergantung pada warna. Layar sempit memindahkan kolom ke bawah kode seperti halaman pesanan.
 - Detail `/admin/pembayaran/{id}`: bukti pada tombol `cursor-zoom-in` yang membuka `x-modal` ukuran besar (`max-w-3xl`), gambar selalu dari rute private `pembayaran.bukti`; alert merah bila jumlah beda dari total; info pesanan dan item di sisi kanan.
 - Terima dan Tolak memakai pola modal yang sama dengan verifikasi pesanan (catatan wajib saat tolak, modal dibuka ulang bila galat, filter dibawa lewat input tersembunyi). Logika dua tabel ada di `App\Support\VerifikasiPembayaran`, bukan di view.
+
+## Bagian 13 – Kelola pengumuman (Langkah 29)
+
+- Daftar `/admin/pengumuman`: tabel dengan badge status (`success` Terbit, `neutral` Draf, `info` Terjadwal), kolom media (Gambar, Video, YouTube), pencarian judul, pagination, tombol "Tambah pengumuman" (brand), dan aksi Ubah, Hapus (modal yang menyebut judul), serta Lihat (hanya yang sudah terbit).
+- Form tambah dan ubah satu view (`admin/pengumuman/form`): judul, ringkasan, isi, gambar (`x-file-input`), blok "Video" (fieldset: file MP4 dengan pratinjau `<video>` ATAU tautan YouTube), dan penerbitan lewat dua `x-radio-card` (Terbitkan sekarang atau Tetap terbit, Simpan sebagai draf). Saat mengubah, media saat ini tampil dengan kotak centang "Hapus ... ini".
+- `x-file-input` kini punya prop `video` (pratinjau `<video controls muted>` menggantikan `<img>`), `keterangan`, `alt`, dan `pesanJenis` agar bisa dipakai untuk gambar maupun video.
+- Isi pengumuman adalah TEKS BIASA (bukan HTML atau markdown): paling aman dari XSS karena tidak ada langkah yang mengubah teks menjadi HTML. Form menjelaskan ini kepada admin; baris kosong memisahkan paragraf.

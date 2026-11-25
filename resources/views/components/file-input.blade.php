@@ -5,6 +5,10 @@
     'maksMb' => 2,
     'jenis' => ['image/jpeg', 'image/png', 'image/webp'],
     'petunjuk' => 'Pilih atau seret gambar ke sini',
+    'keterangan' => 'JPG, PNG, atau WebP',
+    'video' => false,
+    'alt' => 'Pratinjau bukti pembayaran',
+    'pesanJenis' => 'File harus berupa gambar JPG, PNG, atau WebP.',
 ])
 
 @aware(['hint' => null])
@@ -14,7 +18,7 @@
     $id = $aria['id'];
 
     // Dibuat di PHP karena directive Blade (@js) tidak diproses di atribut komponen/tag yang berisi ekspresi panjang.
-    $konfigurasi = \Illuminate\Support\Js::from(['maksByte' => $maksMb * 1024 * 1024, 'jenis' => $jenis]);
+    $konfigurasi = \Illuminate\Support\Js::from(['maksByte' => $maksMb * 1024 * 1024, 'jenis' => $jenis, 'pesanJenis' => $pesanJenis]);
 @endphp
 
 {{-- Input file dengan pratinjau. Elemen <input type=file> asli disembunyikan secara visual (sr-only) tetapi tetap
@@ -25,7 +29,7 @@
            x-show="! url">
         <x-icon name="upload" class="size-5 text-muted-foreground" />
         <span class="text-sm font-medium">{{ $petunjuk }}</span>
-        <span class="text-xs text-muted-foreground">JPG, PNG, atau WebP, maksimal {{ $maksMb }} MB</span>
+        <span class="text-xs text-muted-foreground">{{ $keterangan }}, maksimal {{ $maksMb }} MB</span>
 
         {{-- Input ada di dalam label agar has-focus-visible dan has-aria-invalid di label bekerja. Saat pratinjau tampil,
              label disembunyikan tetapi input tetap ada di form, jadi file tetap terkirim. --}}
@@ -34,7 +38,11 @@
     </label>
 
     <div x-show="url" x-cloak class="flex items-center gap-3 rounded-xl border border-border p-3">
-        <img x-bind:src="url" alt="Pratinjau bukti pembayaran" class="size-20 shrink-0 rounded-lg border border-line object-cover">
+        @if ($video)
+            <video x-bind:src="url" controls muted preload="metadata" class="h-20 w-32 shrink-0 rounded-lg border border-line bg-black object-cover"></video>
+        @else
+            <img x-bind:src="url" alt="{{ $alt }}" class="size-20 shrink-0 rounded-lg border border-line object-cover">
+        @endif
         <div class="min-w-0 flex-1 text-sm">
             <p class="font-medium break-all" x-text="nama"></p>
             <p class="font-mono text-xs text-muted-foreground tabular-nums" x-text="ukuran"></p>

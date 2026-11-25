@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\Admin\VerifikasiAkunController;
 use App\Http\Controllers\Admin\VerifikasiPembayaranController;
 use App\Http\Controllers\Admin\VerifikasiPesananController;
@@ -122,6 +123,10 @@ Route::middleware(['auth', 'akun.diterima', 'role:admin'])->prefix('admin')->gro
     Route::post('/pesanan/{pesanan:kode}/terima', [VerifikasiPesananController::class, 'terima'])->name('admin.pesanan.terima');
     Route::post('/pesanan/{pesanan:kode}/tolak', [VerifikasiPesananController::class, 'tolak'])->name('admin.pesanan.tolak');
     Route::post('/pesanan/{pesanan:kode}/selesai', [VerifikasiPesananController::class, 'selesai'])->name('admin.pesanan.selesai');
+
+    // Kelola pengumuman (CRUD). Tanpa halaman show terpisah: pratinjau publik ada di /pengumuman/{slug}.
+    Route::resource('pengumuman', AdminPengumumanController::class)->except('show')->whereNumber('pengumuman')
+        ->names('admin.pengumuman');
 
     // Verifikasi pembayaran: terima (pesanan diproses) atau tolak (pesanan kembali menunggu pembayaran).
     Route::get('/pembayaran', [VerifikasiPembayaranController::class, 'index'])->name('admin.pembayaran.index');

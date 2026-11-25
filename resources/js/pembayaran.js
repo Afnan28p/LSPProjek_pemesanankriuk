@@ -38,7 +38,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
      * Input file dengan pratinjau gambar. Memeriksa jenis dan ukuran di browser supaya pesannya langsung muncul,
      * tetapi server tetap memeriksa ulang (browser tidak bisa dipercaya).
      */
-    Alpine.data('inputBerkas', ({ maksByte, jenis }) => ({
+    Alpine.data('inputBerkas', ({ maksByte, jenis, pesanJenis = 'File harus berupa gambar JPG, PNG, atau WebP.' }) => ({
         nama: null,
         ukuran: null,
         url: null,
@@ -52,14 +52,14 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             if (!berkas) return;
 
             if (!jenis.includes(berkas.type)) {
-                this.galat = 'File harus berupa gambar JPG, PNG, atau WebP.';
+                this.galat = pesanJenis;
                 event.target.value = '';
 
                 return;
             }
 
             if (berkas.size > maksByte) {
-                this.galat = `Ukuran file ${this.format(berkas.size)} melebihi batas ${this.format(maksByte)}. Pilih gambar yang lebih kecil.`;
+                this.galat = `Ukuran file ${this.format(berkas.size)} melebihi batas ${this.format(maksByte)}. Pilih file yang lebih kecil.`;
                 event.target.value = '';
 
                 return;
