@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Enums\StatusAkun;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
@@ -32,6 +35,15 @@ class AppServiceProvider extends ServiceProvider
         // menjalankan query tambahan). Ini menangkap masalah N+1 sejak pengembangan. Produksi tidak
         // dibuat error: query berlebih lebih baik daripada halaman rusak.
         Model::preventLazyLoading(! app()->isProduction());
+
+        // Tampilan pagination sendiri (Indonesia, kontras AA) menggantikan bawaan Laravel.
+        Paginator::defaultView('pagination.kriuk');
+
+        // Jumlah akun menunggu verifikasi untuk badge di sidebar admin. Dijalankan setiap layout admin dirender,
+        // jadi badge muncul di semua halaman admin tanpa tiap controller harus mengirimnya.
+        View::composer('components.layouts.admin', function ($view) {
+            $view->with('akunMenunggu', User::pelanggan()->where('status_akun', StatusAkun::Menunggu)->count());
+        });
 
         // Gate "admin": dipakai lewat Gate::allows('admin'), $user->can('admin'), atau @can('admin') di Blade.
         Gate::define('admin', fn (User $user) => $user->isAdmin());

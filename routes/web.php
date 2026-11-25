@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\VerifikasiAkunController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\MasukController;
 use App\Http\Controllers\PendaftaranController;
@@ -62,6 +63,11 @@ Route::middleware(['auth', 'akun.diterima', 'role:pelanggan'])->group(function (
 Route::middleware(['auth', 'akun.diterima', 'role:admin'])->prefix('admin')->group(function () {
     // Dashboard sementara. Isi sebenarnya dibuat di Langkah 26.
     Route::view('/', 'admin.dashboard-placeholder')->name('admin.dashboard');
+
+    // Verifikasi pendaftaran akun pelanggan.
+    Route::get('/akun', [VerifikasiAkunController::class, 'index'])->name('admin.akun.index');
+    Route::post('/akun/{user}/terima', [VerifikasiAkunController::class, 'terima'])->name('admin.akun.terima');
+    Route::post('/akun/{user}/tolak', [VerifikasiAkunController::class, 'tolak'])->name('admin.akun.tolak');
 });
 
 /*

@@ -1,10 +1,12 @@
 @props(['title' => null, 'badges' => [], 'admin' => 'Admin Kriuk'])
 
 @php
-    // key dipakai untuk mencocokkan jumlah di $badges, misalnya ['akun' => 2, 'pesanan' => 5].
+    // Jumlah badge: akun menunggu diisi view composer (AppServiceProvider) di semua halaman admin; prop $badges
+    // dari pemanggil menimpa nilai itu. key dipakai untuk mencocokkan, misalnya ['akun' => 2, 'pesanan' => 5].
+    $badgeSemua = array_merge(['akun' => (int) ($akunMenunggu ?? 0)], $badges);
     $menu = [
         ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => url('/admin'), 'ikon' => 'layout-dashboard', 'aktif' => request()->is('admin')],
-        ['key' => 'akun', 'label' => 'Akun', 'href' => url('/admin/akun'), 'ikon' => 'users', 'aktif' => request()->is('admin/akun*')],
+        ['key' => 'akun', 'label' => 'Akun', 'href' => route('admin.akun.index'), 'ikon' => 'users', 'aktif' => request()->is('admin/akun*')],
         ['key' => 'pesanan', 'label' => 'Pesanan', 'href' => url('/admin/pesanan'), 'ikon' => 'receipt-text', 'aktif' => request()->is('admin/pesanan*')],
         ['key' => 'pembayaran', 'label' => 'Pembayaran', 'href' => url('/admin/pembayaran'), 'ikon' => 'credit-card', 'aktif' => request()->is('admin/pembayaran*')],
         ['key' => 'menu', 'label' => 'Menu', 'href' => url('/admin/menu'), 'ikon' => 'utensils', 'aktif' => request()->is('admin/menu*')],
@@ -64,7 +66,7 @@
             <nav aria-label="Navigasi admin" class="p-2">
                 <ul class="space-y-0.5">
                     @foreach ($menu as $item)
-                        @php $jumlah = (int) ($badges[$item['key']] ?? 0); @endphp
+                        @php $jumlah = (int) ($badgeSemua[$item['key']] ?? 0); @endphp
                         <li>
                             <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
                                class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">
