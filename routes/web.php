@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
+use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\Admin\VerifikasiAkunController;
 use App\Http\Controllers\Admin\VerifikasiPembayaranController;
@@ -127,6 +129,16 @@ Route::middleware(['auth', 'akun.diterima', 'role:admin'])->prefix('admin')->gro
     // Kelola pengumuman (CRUD). Tanpa halaman show terpisah: pratinjau publik ada di /pengumuman/{slug}.
     Route::resource('pengumuman', AdminPengumumanController::class)->except('show')->whereNumber('pengumuman')
         ->names('admin.pengumuman');
+
+    // Kelola menu: CRUD (hapus = soft delete), pulihkan, dan toggle cepat tersedia atau populer (JSON).
+    Route::resource('menu', AdminMenuController::class)->except('show')->whereNumber('menu')->names('admin.menu');
+    Route::post('/menu/{menu}/pulihkan', [AdminMenuController::class, 'pulihkan'])->withTrashed()->whereNumber('menu')->name('admin.menu.pulihkan');
+    Route::patch('/menu/{menu}/toggle', [AdminMenuController::class, 'toggle'])->whereNumber('menu')->name('admin.menu.toggle');
+
+    // Kategori dikelola dari halaman menu (modal), tanpa halaman sendiri.
+    Route::post('/kategori', [AdminKategoriController::class, 'store'])->name('admin.kategori.store');
+    Route::put('/kategori/{kategori}', [AdminKategoriController::class, 'update'])->whereNumber('kategori')->name('admin.kategori.update');
+    Route::delete('/kategori/{kategori}', [AdminKategoriController::class, 'destroy'])->whereNumber('kategori')->name('admin.kategori.destroy');
 
     // Verifikasi pembayaran: terima (pesanan diproses) atau tolak (pesanan kembali menunggu pembayaran).
     Route::get('/pembayaran', [VerifikasiPembayaranController::class, 'index'])->name('admin.pembayaran.index');

@@ -491,3 +491,10 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Form tambah dan ubah satu view (`admin/pengumuman/form`): judul, ringkasan, isi, gambar (`x-file-input`), blok "Video" (fieldset: file MP4 dengan pratinjau `<video>` ATAU tautan YouTube), dan penerbitan lewat dua `x-radio-card` (Terbitkan sekarang atau Tetap terbit, Simpan sebagai draf). Saat mengubah, media saat ini tampil dengan kotak centang "Hapus ... ini".
 - `x-file-input` kini punya prop `video` (pratinjau `<video controls muted>` menggantikan `<img>`), `keterangan`, `alt`, dan `pesanJenis` agar bisa dipakai untuk gambar maupun video.
 - Isi pengumuman adalah TEKS BIASA (bukan HTML atau markdown): paling aman dari XSS karena tidak ada langkah yang mengubah teks menjadi HTML. Form menjelaskan ini kepada admin; baris kosong memisahkan paragraf.
+
+## Bagian 14 – Kelola menu dan kategori (Langkah 30)
+
+- Daftar `/admin/menu`: tab Aktif dan Terhapus dengan jumlah, pencarian nama, filter kategori (`x-select`), tabel dengan thumbnail 4:3 kecil (disembunyikan di layar sangat sempit) atau `x-image-placeholder`, kategori, harga mono, dua toggle, dan aksi Ubah dan Hapus. Pada tab Terhapus kolom toggle diganti tombol Pulihkan.
+- Toggle cepat: tombol `role="switch"` dengan `aria-checked`, trek dan kenop berwarna token (`bg-foreground` hidup, `bg-muted` mati), label teks ("Tersedia/Habis", "Populer/Biasa") agar tidak hanya bergantung pada warna (disembunyikan secara visual di layar menengah tetapi tetap terbaca pembaca layar). Perubahan dikirim lewat PATCH JSON dan tampilan berganti setelah server menjawab (Alpine `toggleMenu`), lalu toast.
+- Form tambah dan ubah: harga berupa input angka dengan pratinjau "Tampil: Rp 12.500" (`aria-live="polite"`), gambar lewat `x-file-input`, dan dua `x-checkbox` untuk Tersedia dan Populer.
+- Kategori ada di bagian bawah halaman yang sama (`#kategori`) dalam tabel dan modal bersama. Kategori yang masih punya menu (termasuk yang sudah dihapus) tidak bisa dihapus; modal hapus sudah memperingatkan dan server menolak dengan pesan yang menyebut jumlah menunya.

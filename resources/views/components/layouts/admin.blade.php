@@ -12,7 +12,7 @@
         ['key' => 'akun', 'label' => 'Akun', 'href' => route('admin.akun.index'), 'ikon' => 'users', 'aktif' => request()->is('admin/akun*')],
         ['key' => 'pesanan', 'label' => 'Pesanan', 'href' => url('/admin/pesanan'), 'ikon' => 'receipt-text', 'aktif' => request()->is('admin/pesanan*')],
         ['key' => 'pembayaran', 'label' => 'Pembayaran', 'href' => url('/admin/pembayaran'), 'ikon' => 'credit-card', 'aktif' => request()->is('admin/pembayaran*')],
-        ['key' => 'menu', 'label' => 'Menu', 'href' => url('/admin/menu'), 'ikon' => 'utensils', 'aktif' => request()->is('admin/menu*')],
+        ['key' => 'menu', 'label' => 'Menu', 'href' => route('admin.menu.index'), 'ikon' => 'utensils', 'aktif' => request()->is('admin/menu*')],
         ['key' => 'pengumuman', 'label' => 'Pengumuman', 'href' => url('/admin/pengumuman'), 'ikon' => 'megaphone', 'aktif' => request()->is('admin/pengumuman*')],
         ['key' => 'kesehatan', 'label' => 'Kesehatan sistem', 'href' => url('/admin/kesehatan'), 'ikon' => 'activity', 'aktif' => request()->is('admin/kesehatan*')],
     ];
