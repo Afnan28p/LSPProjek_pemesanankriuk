@@ -617,3 +617,17 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: style(L36): perbaikan hasil audit tampilan
 - Catatan & risiko: Kontrol lebih besar membuat tombol kecil di tabel admin sedikit lebih tinggi. Tidak diuji dengan pembaca layar atau perangkat sentuh fisik. Skrip audit tidak ikut repository.
 - Screenshot: L36-S1-prompt, L36-S2-laporan, L36-S3-log; khusus: `/` dan `/menu` di 375 px (header dan chip kategori), `/admin/menu` (sakelar), modal tolak di `/admin/pembayaran` dengan ringkasan galat, tabel "Tampilan" di `docs/AUDIT.md`.
+
+
+## Langkah 37 – Dokumen UAT
+- Tanggal: 25 November 2026, WIB
+- Tujuan: Menyediakan dokumen pengujian oleh pengguna (UAT) dan memastikan data demo bisa dibangun ulang dari nol.
+- Yang dikerjakan:
+  - `docs/UAT.md` berisi: identitas (aplikasi, versi `d63e438`, tanggal, penguji, lingkungan Laragon dan peramban, kosong untuk diisi), persiapan dan daftar akun seeder, 23 skenario use case (9 pelanggan, 14 admin) dengan ID UAT-01 sampai UAT-23, 12 skenario negatif UAT-N01 sampai UAT-N12 (login akun menunggu dan ditolak, kata sandi salah berulang, bayar nominal salah, pelanggan membuka `/admin`, akses pesanan orang lain, upload bukan gambar dan terlalu besar, halaman terproteksi tanpa login, 404, database mati, alert admin), rekapitulasi, tabel temuan, kesimpulan, dan tanda tangan penguji dan pengembang. Kolom hasil aktual dan status dikosongkan.
+  - Setelah izin eksplisit di chat, `php artisan migrate:fresh --seed` dijalankan pada database `lsp`.
+- Perintah penting yang dijalankan: `php artisan migrate:fresh --seed` (dengan izin), `php artisan tinker` (hitung baris dan cek kata sandi seeder), `curl` ke lima halaman publik
+- File dibuat/diubah: `docs/UAT.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: Seluruh 17 migration dan 5 seeder selesai tanpa galat. Isi database setelah seeding: users 4, kategori 6, menu 19, pesanan 8, detail_pesanan 14, pembayaran 5, pengumuman 4 (sama dengan data demo sebelumnya). Kata sandi `password` akun admin cocok dengan hash. `/`, `/menu`, `/pengumuman`, `/masuk`, `/status-pendaftaran` membalas 200.
+- Commit: docs(L37): dokumen UAT
+- Catatan & risiko: `migrate:fresh` menghapus data uji coba sebelumnya (pesanan, akun, pengumuman buatan sendiri) dan menggantinya dengan data seeder; file di `storage` tidak dihapus sehingga bukti pembayaran lama bisa menjadi file yatim. Skenario UAT belum dijalankan oleh penguji manusia; sebagian skenario saling bergantung dan harus berurutan, dan UAT-N01 memakai akun Sari yang bisa berubah status setelah UAT-13. Tidak ada kode aplikasi yang diubah, sehingga `php artisan test` dan `npm run build` tidak dijalankan ulang pada langkah ini.
+- Screenshot: L37-S1-prompt, L37-S2-laporan, L37-S3-log; khusus: halaman identitas dan tabel skenario di `docs/UAT.md`, keluaran `php artisan migrate:fresh --seed` dan hitungan tabel.
