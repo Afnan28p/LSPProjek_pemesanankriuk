@@ -1,9 +1,325 @@
 @import 'tailwindcss';
 
+/* Font lokal lewat npm (bukan CDN) supaya demo tetap jalan saat offline. */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Dark mode lewat class .dark di <html>, diatur oleh partials/theme-script. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono--font-feature-settings: 'ss01', 'zero';
+}
+
+/* Pemetaan token (variabel CSS di bawah) ke utility Tailwind: bg-background, text-muted-foreground, dst. */
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-border: var(--border);
+    --color-line: var(--line);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-surface: var(--surface);
+    --color-surface-foreground: var(--surface-foreground);
+    --color-info: var(--info);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-destructive: var(--destructive);
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-selection: var(--selection);
+    --color-selection-foreground: var(--selection-foreground);
+}
+
+/* ------------------------------------------------------------------
+   Token warna. Nilai oklch diambil dari acuan visual; --brand, --warning
+   adalah tambahan khusus Kriuk.
+   ------------------------------------------------------------------ */
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.141 0.005 285.823);
+    --primary: oklch(0.141 0.005 285.823);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.967 0.001 286.375);
+    --secondary-foreground: oklch(0.141 0.005 285.823);
+    --muted: oklch(0.967 0.001 286.375);
+    --muted-foreground: oklch(0.552 0.016 285.938);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.141 0.005 285.823);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.141 0.005 285.823);
+    --accent: oklch(0.967 0.001 286.375);
+    --accent-foreground: oklch(0.21 0.006 285.885);
+    --border: oklch(0.92 0.004 286.32);
+    --line: color-mix(in oklab, var(--border) 64%, var(--background));
+    --input: oklch(0.92 0.004 286.32);
+    --ring: oklch(0.705 0.015 286.067);
+    --info: oklch(0.623 0.214 259.815);
+    --success: oklch(0.723 0.219 149.579);
+    --destructive: oklch(0.577 0.245 27.325);
+    --surface: oklch(0.985 0 0);
+    --surface-foreground: oklch(0.141 0.005 285.823);
+    --selection: oklch(0.141 0.005 285.823);
+    --selection-foreground: oklch(0.985 0 0);
+
+    /* Tambahan Kriuk: aksen merah fast food dan peringatan amber. */
+    --brand: oklch(0.577 0.245 27.325);
+    --brand-foreground: oklch(1 0 0);
+    --warning: oklch(0.769 0.188 70.08);
+}
+
+.dark {
+    --background: oklch(0.141 0.005 285.823);
+    --foreground: oklch(0.985 0 0);
+    --primary: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.141 0.005 285.823);
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.274 0.006 286.033);
+    --muted-foreground: oklch(0.705 0.015 286.067);
+    --card: oklch(0.21 0.006 285.885);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.21 0.006 285.885);
+    --popover-foreground: oklch(0.985 0 0);
+    --accent: oklch(0.274 0.006 286.033);
+    --accent-foreground: oklch(0.985 0 0);
+    --border: oklch(0.274 0.006 286.033);
+    --input: lab(100% 0 0 / 0.15);
+    --ring: oklch(0.552 0.016 285.938);
+    --info: oklch(0.623 0.214 259.815);
+    --success: oklch(0.723 0.219 149.579);
+    --destructive: oklch(0.505 0.213 27.518);
+    --surface: oklch(0.21 0.006 285.885);
+    --surface-foreground: oklch(0.985 0 0);
+    --selection: oklch(0.985 0 0);
+    --selection-foreground: oklch(0.141 0.005 285.823);
+
+    /* --line tidak ditulis ulang: rumusnya di :root otomatis memakai --border dan --background versi dark. */
+    --brand: oklch(0.637 0.237 25.331);
+    --brand-foreground: oklch(1 0 0);
+    --warning: oklch(0.828 0.189 84.429);
+}
+
+/* ------------------------------------------------------------------
+   Dasar
+   ------------------------------------------------------------------ */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        @apply border-border outline-ring/50;
+    }
+
+    /* Selection terbalik: latar mengikuti warna teks, teks mengikuti warna latar. */
+    ::selection {
+        @apply bg-selection text-selection-foreground;
+    }
+
+    /* Garis screen-line sengaja melebar melewati layar; clip mencegah scroll horizontal. */
+    html {
+        overflow-x: clip;
+    }
+
+    body {
+        @apply bg-background text-foreground antialiased;
+        font-synthesis-weight: none;
+        text-rendering: optimizeLegibility;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Utility hasil adaptasi
+   ------------------------------------------------------------------ */
+
+/* Garis tipis selebar layar di atas/bawah sebuah blok. */
+@utility screen-line-top {
+    position: relative;
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100vw;
+        z-index: -1;
+        height: 1px;
+        width: 200vw;
+        background-color: var(--line);
+    }
+}
+
+@utility screen-line-bottom {
+    position: relative;
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: -100vw;
+        z-index: -1;
+        height: 1px;
+        width: 200vw;
+        background-color: var(--line);
+    }
+}
+
+/* Versi putus-putus: garis diganti gradien 4px berwarna, 2px kosong. */
+@utility screen-dashed-line-top {
+    position: relative;
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100vw;
+        z-index: -1;
+        height: 1px;
+        width: 200vw;
+        background-image: linear-gradient(to right, var(--line) 4px, transparent 2px);
+        background-size: 6px 1px;
+        background-repeat: repeat-x;
+    }
+}
+
+@utility screen-dashed-line-bottom {
+    position: relative;
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: -100vw;
+        z-index: -1;
+        height: 1px;
+        width: 200vw;
+        background-image: linear-gradient(to right, var(--line) 4px, transparent 2px);
+        background-size: 6px 1px;
+        background-repeat: repeat-x;
+    }
+}
+
+/* Garis diagonal tipis sebagai pemisah dekoratif. */
+@utility diagonal-stripes {
+    --pattern-foreground: color-mix(in oklab, var(--line) 56%, transparent);
+    background-image: repeating-linear-gradient(
+        315deg,
+        var(--pattern-foreground) 0,
+        var(--pattern-foreground) 1px,
+        transparent 0,
+        transparent 50%
+    );
+    background-size: 10px 10px;
+}
+
+/* Titik-titik halus untuk latar area kosong. */
+@utility dot-grid {
+    --pattern-foreground: oklch(0.141 0.005 285.823 / 0.05);
+    &:where(.dark, .dark *) {
+        --pattern-foreground: oklch(1 0 0 / 0.05);
+    }
+    background-image: radial-gradient(var(--pattern-foreground) 1px, transparent 0);
+    background-size: 8px 8px;
+}
+
+/* Pita bergaris diagonal setinggi 2rem yang melebar selebar layar, pemisah antar section. */
+@utility stripe-divider {
+    position: relative;
+    height: calc(var(--spacing) * 8);
+    &::before {
+        content: '';
+        position: absolute;
+        left: -100vw;
+        z-index: -1;
+        height: 100%;
+        width: 200vw;
+        --pattern-foreground: color-mix(in oklab, var(--line) 56%, transparent);
+        background-image: repeating-linear-gradient(
+            315deg,
+            var(--pattern-foreground) 0,
+            var(--pattern-foreground) 1px,
+            transparent 0,
+            transparent 50%
+        );
+        background-size: 10px 10px;
+    }
+}
+
+/* Penomoran langkah otomatis; induknya perlu [counter-reset:step]. */
+@utility step {
+    counter-increment: step;
+    @media (width < 48rem) {
+        padding-left: calc(var(--spacing) * 10);
+    }
+    &::before {
+        content: counter(step);
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(var(--spacing) * 6);
+        height: calc(var(--spacing) * 6);
+        border-radius: var(--radius-lg);
+        background-color: var(--muted);
+        color: var(--foreground);
+        font-size: 0.8125rem;
+        line-height: 1.5rem;
+        font-weight: 400;
+        text-align: center;
+        text-indent: 0;
+        @media (width < 48rem) {
+            left: 0;
+        }
+        @media (width >= 48rem) {
+            margin-left: calc(var(--spacing) * -10);
+        }
+    }
+}
+
+/* Tautan bergaris bawah tipis yang menebal saat hover. */
+@utility link-underline {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
+    transition: text-decoration-color 150ms;
+    &:hover {
+        text-decoration-color: currentColor;
+    }
+}
+
+/* Potongan kode atau nilai teknis di dalam kalimat. */
+@utility code-inline {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+    padding: 1px calc(var(--spacing) * 1);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 400;
+    white-space: pre-wrap;
 }

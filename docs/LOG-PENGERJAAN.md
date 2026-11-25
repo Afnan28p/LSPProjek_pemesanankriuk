@@ -73,3 +73,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L5): CLAUDE.md, gitignore, dan log pengerjaan
 - Catatan & risiko: tidak ada push ke GitHub (dilakukan di langkah terakhir). Perubahan Langkah 3 dan 4 sudah tercampur di working tree sebelum git dibuat, sehingga Langkah 2 sampai 4 digabung dalam satu commit chore(L2-L4).
 - Screenshot: L5-S1-prompt, L5-S2-laporan, L5-S3-log; khusus: A – isi `CLAUDE.md` di VS Code, B – output `git log --oneline`, C – preview `docs/LOG-PENGERJAAN.md`.
+
+## Langkah 6 – Token warna, font, dan utility CSS
+- Tanggal: 25 November 2026
+- Tujuan: Menyiapkan fondasi visual (token warna terang/gelap, font lokal Geist, utility CSS, dark mode) tanpa komponen.
+- Yang dikerjakan:
+  - Menjalankan perintah Langkah 0.3 (clone repo referensi ke `_referensi/chanhdai.com`, ter-ignore Git) karena belum dikerjakan; hanya `src/styles/globals.css` yang dibaca.
+  - Memasang font lokal `@fontsource-variable/geist` dan `@fontsource-variable/geist-mono` (nama paket sesuai prompt).
+  - `resources/css/app.css`: token light dan dark (nilai oklch dari acuan), tambahan `--brand`, `--brand-foreground`, `--warning`, pemetaan `@theme inline`, `@custom-variant dark`, utility screen-line, diagonal-stripes, dot-grid, stripe-divider, step, link-underline, code-inline, selection terbalik, dan `prefers-reduced-motion`.
+  - Partial `partials/theme-script` yang membaca `localStorage` kunci `tema` dan memasang class `.dark` sebelum render.
+  - Halaman welcome diganti halaman uji sementara (swatch token, contoh font, contoh utility, tombol tema).
+  - `docs/DESAIN.md` bagian 1: tabel token, aturan aksen brand, tipografi, larangan anti AI slop.
+- Perintah penting yang dijalankan: `git clone --depth 1 https://github.com/ncdai/chanhdai.com.git _referensi/chanhdai.com`, `npm i @fontsource-variable/geist @fontsource-variable/geist-mono`, `npm run build`
+- File dibuat/diubah: `resources/css/app.css`, `resources/views/welcome.blade.php`, `resources/views/partials/theme-script.blade.php`, `docs/DESAIN.md`, `package.json`, `package-lock.json`
+- Hasil verifikasi: `npm run build` sukses; semua utility dan token ada di CSS hasil build; halaman `/` membalas HTTP 200 lewat `php artisan serve`. Tampilan light/dark perlu dicek manual di browser (belum diuji secara visual oleh Claude).
+- Commit: style(L6): token desain, font Geist, dan utility CSS
+- Catatan & risiko: Dependency baru hanya dua paket font (alasan: font lokal agar bisa offline). `html { overflow-x: clip }` ditambahkan karena garis `screen-line-*` sengaja melebihi lebar layar. Folder `_referensi/` dihapus setelah Fase C selesai. Tidak ada tes PHP yang dijalankan (belum ada test).
+- Screenshot: L6-S1-prompt, L6-S2-laporan, L6-S3-log; khusus: A – rencana di plan mode, B – halaman uji token mode light, C – halaman uji token mode dark.
