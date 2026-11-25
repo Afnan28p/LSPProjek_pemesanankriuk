@@ -94,6 +94,6 @@ class KeluarDanHeaderTest extends TestCase
 
     public function test_daftar_menu_bisa_dibuka_tamu(): void
     {
-        $this->get('/menu')->assertOk()->assertSee('Menu (dibuat di Langkah 20)');
+        $this->get('/menu')->assertOk()->assertSee('Menu Kriuk');
     }
 }
