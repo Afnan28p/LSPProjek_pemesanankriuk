@@ -9,11 +9,12 @@
 
     {{-- Kolom sempit di tengah di atas latar titik-titik samar (dot-grid). --}}
     <div class="dot-grid relative flex min-h-dvh flex-col items-center px-4 py-12 sm:justify-center">
+        <x-wordmark class="text-3xl" />
+
+        {{-- Ditulis setelah wordmark agar urutan Tab logis (wordmark dulu); posisinya tetap di pojok kanan atas. --}}
         <div class="absolute top-3 right-3">
             <x-theme-toggle />
         </div>
-
-        <x-wordmark class="text-3xl" />
 
         <main id="konten" class="mt-8 w-full max-w-sm rounded-xl border border-border bg-card p-6 text-card-foreground">
             {{ $slot }}

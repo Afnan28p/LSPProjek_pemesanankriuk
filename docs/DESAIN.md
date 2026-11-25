@@ -182,6 +182,17 @@ Tone: `neutral`, `success`, `warning`, `info`, `destructive`, `brand`.
 
 Cara kerja aksesibilitas formulir: `x-field` dan kontrolnya memakai `id` yang sama (diambil dari `name`). Saat ada error, kontrol otomatis mendapat `aria-invalid="true"` dan `aria-describedby` menunjuk ke pesan error (`role="alert"`) dan hint. Kontrol membaca hint dari `x-field` lewat `@aware`.
 
+**`x-password-input`** adalah `x-input` bertipe password dengan tombol mata untuk melihat atau menyembunyikan isinya. Dipakai di dalam `x-field`, sehingga hint dan pesan error tetap tersambung:
+
+```blade
+<x-field label="Kata sandi" name="password" hint="Minimal 8 karakter." required>
+    <x-password-input name="password" />                          {{-- autocomplete="new-password" --}}
+</x-field>
+<x-password-input name="password" autocomplete="current-password" />  {{-- untuk form masuk --}}
+```
+
+Tombolnya memakai `aria-label="Tampilkan kata sandi"` yang tetap, ditambah `aria-pressed` yang berganti `true` atau `false`, sehingga pembaca layar mengumumkan statusnya dengan jelas (bukan label yang berubah-ubah). Kata sandi tidak pernah dikembalikan ke form saat validasi gagal.
+
 ### Tata letak dan data
 
 ```blade

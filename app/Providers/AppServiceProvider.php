@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         // menjalankan query tambahan). Ini menangkap masalah N+1 sejak pengembangan. Produksi tidak
         // dibuat error: query berlebih lebih baik daripada halaman rusak.
         Model::preventLazyLoading(! app()->isProduction());
+
+        // Aturan kata sandi untuk seluruh aplikasi (dipakai lewat Password::defaults()): minimal 8 karakter.
+        Password::defaults(fn () => Password::min(8));
 
         // @rupiah($harga) di Blade: memanggil helper rupiah() dan meng-escape hasilnya.
         Blade::directive('rupiah', fn (string $ekspresi) => "<?php echo e(rupiah((int) ({$ekspresi}))); ?>");
