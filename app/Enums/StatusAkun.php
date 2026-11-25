@@ -9,6 +9,19 @@ enum StatusAkun: string
     case Diterima = 'diterima';
     case Ditolak = 'ditolak';
 
+    /**
+     * Penjelasan untuk akun yang belum bisa dipakai masuk, atau null bila akunnya diterima.
+     * Dipakai oleh form login dan middleware akun.diterima supaya kalimatnya selalu sama.
+     */
+    public function pesanTidakBisaMasuk(): ?string
+    {
+        return match ($this) {
+            self::Menunggu => 'Akunmu masih menunggu verifikasi admin, jadi belum bisa dipakai untuk masuk.',
+            self::Ditolak => 'Pendaftaran akunmu ditolak, jadi akun ini tidak bisa dipakai untuk masuk.',
+            self::Diterima => null,
+        };
+    }
+
     public function label(): string
     {
         return match ($this) {

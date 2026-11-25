@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatusAkun;
 use App\Http\Requests\MasukRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +24,7 @@ class MasukController extends Controller
         if (! $user->akunDiterima()) {
             return redirect()->route('login')
                 ->withInput($request->only('email'))
-                ->withErrors(['akun' => $this->pesanAkun($user->status_akun)])
+                ->withErrors(['akun' => $user->status_akun->pesanTidakBisaMasuk()])
                 ->with('status_akun', $user->status_akun->value);
         }
 
@@ -53,14 +52,5 @@ class MasukController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('beranda')->with('success', 'Kamu sudah keluar.');
-    }
-
-    private function pesanAkun(StatusAkun $status): string
-    {
-        return match ($status) {
-            StatusAkun::Menunggu => 'Akunmu masih menunggu verifikasi admin, jadi belum bisa dipakai untuk masuk.',
-            StatusAkun::Ditolak => 'Pendaftaran akunmu ditolak, jadi akun ini tidak bisa dipakai untuk masuk.',
-            StatusAkun::Diterima => '',
-        };
     }
 }

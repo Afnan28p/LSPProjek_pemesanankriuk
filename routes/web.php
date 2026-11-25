@@ -1,16 +1,34 @@
 <?php
 
+use App\Http\Controllers\AkunController;
 use App\Http\Controllers\MasukController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\StatusPendaftaranController;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| 1. Publik: siapa saja boleh membuka (tamu maupun yang sudah login)
+|--------------------------------------------------------------------------
+*/
 Route::view('/', 'beranda')->name('beranda');
 
-// Daftar menu: dapat dibuka tanpa login. Isi sebenarnya dibuat di Langkah 20.
+// Daftar menu. Isi sebenarnya dibuat di Langkah 20.
 Route::view('/menu', 'menu-placeholder')->name('menu');
 
-// Hanya untuk tamu: yang sudah login diarahkan ke halaman utamanya (diatur di bootstrap/app.php).
+// Cek status pendaftaran: butuh email dan nomor HP yang cocok.
+Route::get('/status-pendaftaran', [StatusPendaftaranController::class, 'show'])->name('status-pendaftaran');
+// Dibatasi 10 percobaan per menit per alamat IP supaya tidak bisa dipakai menebak kombinasi email dan nomor HP.
+Route::post('/status-pendaftaran', [StatusPendaftaranController::class, 'cek'])
+    ->middleware('throttle:10,1')
+    ->name('status-pendaftaran.cek');
+
+/*
+|--------------------------------------------------------------------------
+| 2. Tamu: hanya untuk yang belum login
+|--------------------------------------------------------------------------
+| Yang sudah login diarahkan ke halaman utamanya (diatur di bootstrap/app.php).
+*/
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [MasukController::class, 'create'])->name('login');
     Route::post('/masuk', [MasukController::class, 'store'])->name('login.proses');
@@ -19,24 +37,39 @@ Route::middleware('guest')->group(function () {
     Route::post('/daftar', [PendaftaranController::class, 'store'])->name('daftar.simpan');
 });
 
-// Cek status pendaftaran dapat dibuka siapa saja (butuh email dan nomor HP yang cocok).
-Route::get('/status-pendaftaran', [StatusPendaftaranController::class, 'show'])->name('status-pendaftaran');
-// Dibatasi 10 percobaan per menit per alamat IP supaya tidak bisa dipakai menebak kombinasi email dan nomor HP.
-Route::post('/status-pendaftaran', [StatusPendaftaranController::class, 'cek'])
-    ->middleware('throttle:10,1')
-    ->name('status-pendaftaran.cek');
-
 // Keluar harus POST (bukan GET) agar tidak bisa dipicu oleh tautan atau gambar di situs lain.
+// Hanya "auth": akun yang belum diterima pun harus tetap bisa keluar.
 Route::post('/keluar', [MasukController::class, 'destroy'])->middleware('auth')->name('logout');
 
-// Dashboard admin sementara. Pemeriksaan role di sini hanya penjaga sederhana; di Langkah 17 diganti middleware role:admin.
-Route::get('/admin', function () {
-    abort_unless(auth()->user()->isAdmin(), 403);
+/*
+|--------------------------------------------------------------------------
+| 3. Pelanggan: login + akun diterima + role pelanggan
+|--------------------------------------------------------------------------
+| Urutan middleware penting: auth (tamu ke /masuk) -> akun.diterima (akun yang dibatalkan dikeluarkan)
+| -> role (salah role = 403).
+*/
+Route::middleware(['auth', 'akun.diterima', 'role:pelanggan'])->group(function () {
+    Route::get('/akun', [AkunController::class, 'show'])->name('akun');
+    Route::patch('/akun', [AkunController::class, 'perbaruiProfil'])->name('akun.profil');
+    Route::put('/akun/kata-sandi', [AkunController::class, 'gantiKataSandi'])->name('akun.kata-sandi');
+});
 
-    return view('admin.dashboard-placeholder');
-})->middleware('auth')->name('admin.dashboard');
+/*
+|--------------------------------------------------------------------------
+| 4. Admin: login + akun diterima + role admin
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'akun.diterima', 'role:admin'])->prefix('admin')->group(function () {
+    // Dashboard sementara. Isi sebenarnya dibuat di Langkah 26.
+    Route::view('/', 'admin.dashboard-placeholder')->name('admin.dashboard');
+});
 
-// Halaman uji sistem desain: hanya didaftarkan di lingkungan lokal, jadi di produksi menghasilkan 404.
+/*
+|--------------------------------------------------------------------------
+| Halaman uji sistem desain
+|--------------------------------------------------------------------------
+| Hanya didaftarkan di lingkungan lokal, jadi di produksi menghasilkan 404.
+*/
 if (app()->environment('local')) {
     Route::view('/_desain', 'desain')->name('desain');
     Route::view('/_desain/admin', 'desain-admin');

@@ -24,7 +24,7 @@
                 <li><a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="layout-dashboard" />Dashboard admin</a></li>
             @else
                 <li><a href="{{ url('/pesanan') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="receipt-text" />Pesanan saya</a></li>
-                <li><a href="{{ url('/akun') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="user" />Akun saya</a></li>
+                <li><a href="{{ route('akun') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="user" />Akun saya</a></li>
             @endif
         </ul>
 

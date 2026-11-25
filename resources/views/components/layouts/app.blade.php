@@ -107,7 +107,7 @@
         <ul class="mx-auto grid max-w-3xl grid-cols-4">
             {{-- Item keempat: "Masuk" untuk tamu, "Akun" untuk pengguna yang sudah login (Keluar ada di menu akun header). --}}
             @foreach ([...$menu, auth()->check()
-                ? ['label' => 'Akun', 'href' => url('/akun'), 'ikon' => 'user', 'aktif' => request()->is('akun*')]
+                ? ['label' => 'Akun', 'href' => route('akun'), 'ikon' => 'user', 'aktif' => request()->is('akun*')]
                 : ['label' => 'Masuk', 'href' => route('login'), 'ikon' => 'user', 'aktif' => request()->is('masuk*')]] as $item)
                 <li>
                     <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
