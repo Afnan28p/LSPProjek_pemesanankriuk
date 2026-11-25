@@ -478,3 +478,9 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Aksi per baris: Terima (brand) dan Tolak (outline) hanya pada status menunggu verifikasi, "Tandai selesai" pada status diproses, dan "Detail" selalu. Tiap aksi membuka modal konfirmasi bersama (state Alpine `pesanan`); Tolak berisi `x-field` alasan wajib dan modalnya dibuka ulang bila validasi gagal. Semua form aksi membawa filter (tab, cari, tanggal, halaman) lewat input tersembunyi supaya admin kembali ke daftar yang sama.
 - Detail `/admin/pesanan/{kode}`: dua kolom di layar lebar (pelanggan, pesanan, isi pesanan | timeline, pembayaran). Tombol aksi di kepala halaman; modal Terima dan Selesai memakai `x-modal confirm` dengan `ke=detail` pada URL aksi agar kembali ke detail.
 - Konkurensi ditangani di `App\Support\UbahStatusPesanan` (transaksi, `lockForUpdate()`, pembacaan ulang status), bukan di view; hasil `false` selalu ditampilkan sebagai toast "Pesanan ini sudah diproses admin lain."
+
+## Bagian 12 – Verifikasi pembayaran admin (Langkah 28)
+
+- Daftar `/admin/pembayaran`: tab Menunggu (bawaan), Diterima, Ditolak dengan jumlah; kolom pesanan (kode mono), pelanggan, metode dan nama pengirim, "dibayar dari total", waktu unggah. Jumlah yang tidak sama dengan total ditandai `text-destructive-text` tebal DAN kata "(beda)", jadi tidak hanya bergantung pada warna. Layar sempit memindahkan kolom ke bawah kode seperti halaman pesanan.
+- Detail `/admin/pembayaran/{id}`: bukti pada tombol `cursor-zoom-in` yang membuka `x-modal` ukuran besar (`max-w-3xl`), gambar selalu dari rute private `pembayaran.bukti`; alert merah bila jumlah beda dari total; info pesanan dan item di sisi kanan.
+- Terima dan Tolak memakai pola modal yang sama dengan verifikasi pesanan (catatan wajib saat tolak, modal dibuka ulang bila galat, filter dibawa lewat input tersembunyi). Logika dua tabel ada di `App\Support\VerifikasiPembayaran`, bukan di view.
