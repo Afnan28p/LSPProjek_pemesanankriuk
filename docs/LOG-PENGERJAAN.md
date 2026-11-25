@@ -195,3 +195,22 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L12): model Eloquent dan relasi
 - Catatan & risiko: `role`, `status_akun`, dan kolom verifikasi di `User` sengaja tidak masuk `$fillable` (mencegah pendaftar menjadikan dirinya admin lewat form); kode yang membuatnya harus mengisinya eksplisit. Slug dibuat ulang saat nama berubah sesuai spesifikasi, sehingga URL lama menu itu berubah. Dua permintaan yang benar-benar bersamaan dengan slug sama akan gagal di unique index (bukan menimpa data). `preventLazyLoading` hanya mengawasi query yang memuat lebih dari satu model. Nomor pesanan dibatasi 9999 per hari.
 - Screenshot: L12-S1-prompt, L12-S2-laporan, L12-S3-log; khusus: isi `app/Models/Pesanan.php` (kode otomatis), output `php artisan test --filter=Models`, dan isi `MembuatSlug.php`.
+
+## Langkah 13 – Seeder dan factory data contoh
+- Tanggal: 25 November 2026
+- Tujuan: Mengisi database dengan data contoh realistis berbahasa Indonesia untuk demo dan pengujian.
+- Yang dikerjakan:
+  - Factory (User, Kategori, Menu, Pesanan, Pengumuman) diganti memakai daftar teks nyata. Faker `id_ID` tidak punya data kata Indonesia dan `sentence()` jatuh ke lorem ipsum ("Voluptas quia pariatur."). `PesananFactory::denganDetail()` membuat detail dari menu (snapshot nama dan harga) dan mengisi total = jumlah subtotal.
+  - Seeder: `UserSeeder`, `KategoriSeeder`, `MenuSeeder`, `PesananSeeder`, `PengumumanSeeder`, dipanggil dari `DatabaseSeeder`. `WithoutModelEvents` bawaan Laravel dihapus dari `DatabaseSeeder` karena mematikan event model (slug dan kode pesanan dibuat lewat event).
+  - Data: 4 akun, 6 kategori, 19 menu (Rp 10.000 sampai Rp 65.000, 5 populer, 2 tidak tersedia), 8 pesanan milik budi mencakup semua 7 status (14 detail), 5 pembayaran (termasuk satu pesanan yang pembayaran pertamanya ditolak lalu diunggah ulang dan sedang menunggu verifikasi), 4 pengumuman (3 terbit, 1 draf, satu dengan video_url YouTube contoh).
+  - Waktu per pesanan dibekukan dengan `Carbon::setTestNow()`, jadi kode pesanan dan `created_at` mengikuti tanggal pesanan (misalnya `KRK-261119-0001`).
+  - Bukti pembayaran contoh berupa gambar JPG yang dibuat dengan GD di disk private (`storage/app/private/bukti-pembayaran`).
+  - `storage/app/public/menu/DAFTAR-FOTO.txt` dibuat otomatis oleh `MenuSeeder` (nama file foto yang harus diisi).
+  - Seeder aman dijalankan berulang (updateOrCreate; pesanan dan pengumuman dilewati bila sudah ada).
+- Akun contoh (kata sandi semuanya `password`): `admin@kriuk.test` (admin), `budi@kriuk.test` (diterima), `sari@kriuk.test` (menunggu), `andi@kriuk.test` (ditolak, dengan catatan).
+- Perintah penting yang dijalankan: `php artisan db:seed` (dua kali, untuk membuktikan idempoten), `php artisan tinker --execute=...`, `php artisan test`
+- File dibuat/diubah: `database/seeders/{DatabaseSeeder,UserSeeder,KategoriSeeder,MenuSeeder,PesananSeeder,PengumumanSeeder}.php`, `database/factories/{Kategori,Menu,Pesanan,Pengumuman}Factory.php`, `tests/Feature/SeederTest.php`; di storage (tidak masuk Git): `storage/app/public/menu/DAFTAR-FOTO.txt`, `storage/app/private/bukti-pembayaran/*.jpg`
+- Hasil verifikasi: jumlah baris di MySQL: users 4, kategori 6, menu 19, pesanan 8, detail_pesanan 14, pembayaran 5, pengumuman 4. Dibuktikan di tinker bahwa total ke-8 pesanan sama dengan jumlah subtotal detailnya. Seeder dijalankan kedua kali tanpa menambah baris. `php artisan test` 91 lulus (13 test seeder baru). Tidak ada `migrate:fresh`, `migrate:reset`, atau `DROP`.
+- Commit: feat(L13): seeder dan factory data contoh
+- Catatan & risiko: Menjalankan ulang `db:seed` mengatur ulang kata sandi 4 akun contoh ke `password`. File di `storage/app/public` dan `storage/app/private` diabaikan Git (bawaan Laravel), jadi `DAFTAR-FOTO.txt` dan gambar bukti hanya ada di mesin ini dan dibuat ulang oleh seeder. Foto menu belum ada sehingga `gambar_url` bernilai null dan UI memakai placeholder. Tautan YouTube pada pengumuman adalah video contoh. Untuk mengulang dari nol (`migrate:fresh --seed`) perlu izin eksplisit.
+- Screenshot: L13-S1-prompt, L13-S2-laporan, L13-S3-log; khusus: output `php artisan db:seed`, hasil tinker (jumlah baris dan kecocokan total), isi `DAFTAR-FOTO.txt`, dan tabel `pesanan`/`menu` di phpMyAdmin.

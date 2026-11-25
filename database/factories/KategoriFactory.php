@@ -12,9 +12,10 @@ class KategoriFactory extends Factory
 {
     public function definition(): array
     {
-        // slug tidak diisi: dibuat otomatis oleh trait MembuatSlug.
+        // Daftar nama nyata, bukan teks acak: Faker id_ID tidak punya data kata Indonesia dan jatuh ke lorem ipsum.
+        // slug tidak diisi: dibuat otomatis oleh trait MembuatSlug (nama kembar diberi akhiran -2, -3).
         return [
-            'nama' => fake()->unique()->words(2, true),
+            'nama' => fake()->randomElement(['Ayam goreng', 'Burger', 'Paket hemat', 'Rice bowl', 'Minuman', 'Dessert']),
             'urutan' => fake()->numberBetween(0, 9),
         ];
     }

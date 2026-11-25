@@ -2,24 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Data contoh untuk demo. Aman dijalankan berulang: user, kategori, dan menu memakai updateOrCreate,
+ * sedangkan pesanan dan pengumuman dilewati bila sudah ada.
+ *
+ * Catatan: seeder ini TIDAK memakai WithoutModelEvents (bawaan Laravel). Slug otomatis dan kode pesanan
+ * dibuat lewat event model, jadi event itu harus tetap aktif saat seeding.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            UserSeeder::class,
+            KategoriSeeder::class,
+            MenuSeeder::class,
+            PesananSeeder::class,
+            PengumumanSeeder::class,
         ]);
     }
 }
