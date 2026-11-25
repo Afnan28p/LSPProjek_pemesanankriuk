@@ -1,0 +1,75 @@
+# Log pengerjaan aplikasi Kriuk
+
+Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesanan menu restoran cepat saji untuk uji kompetensi LSP skema Pengembang Web (Case 17). Satu entri ditulis per langkah: tujuan, yang dikerjakan, perintah penting, hasil verifikasi, commit, dan screenshot yang perlu diambil. Semua waktu dalam WIB.
+
+## Langkah 1 – Cek lingkungan
+- Tanggal: 25 November 2026 (sebelum 11:52 WIB)
+- Tujuan: Memastikan Laragon, PHP, Composer, Node, Git, dan MySQL siap untuk proyek Laravel.
+- Yang dikerjakan:
+  - Cek versi PHP, ekstensi, Composer, Node, npm, Git, dan MySQL, serta akses database `lsp`.
+  - Temuan awal: PHP 8.1.10 terlalu rendah untuk Laravel 13 (butuh PHP 8.3+), ekstensi `zip` mati, dan `php`, `composer`, `mysql` belum ada di PATH.
+  - Perbaikan: PHP diganti ke 8.3.37, error `libssh2` pada Apache diatasi dengan mengganti `libssh2.dll` Apache, ekstensi `zip` diaktifkan di `php.ini`, Composer diperbarui, Laragon ditambahkan ke PATH.
+  - Database `lsp` ternyata kosong (0 tabel), sehingga tidak ada yang perlu diputuskan.
+- Perintah penting yang dijalankan: `php -v`, `php -m`, `composer -V`, `node -v`, `npm -v`, `git --version`, `mysql --version`, `SHOW TABLES FROM lsp;`, `composer self-update`
+- File dibuat/diubah: di luar proyek: `php.ini` PHP 8.3.37 (`extension=zip`) dan `libssh2.dll` Apache Laragon.
+- Hasil verifikasi: PHP 8.3.37, Composer 2.x, Node v24.11.1, npm 11.6.2, Git 2.55, MySQL 8.0.30; ekstensi pdo_mysql, mbstring, openssl, fileinfo, gd, zip, intl aktif; database `lsp` bisa diakses dengan user root tanpa password.
+- Commit: tidak ada (belum ada repositori git)
+- Catatan & risiko: Composer yang terpakai di PATH adalah 2.7.4 dari ComposerSetup; cukup untuk proyek ini.
+- Screenshot: L1-S1-prompt, L1-S2-laporan, L1-S3-log; khusus: tabel hasil cek lingkungan dan `php -v` setelah perbaikan.
+
+## Langkah 2 – Buat proyek Laravel
+- Tanggal: 25 November 2026 (sebelum 11:52 WIB)
+- Tujuan: Membuat kerangka proyek Laravel dengan Blade, Vite, dan Tailwind CSS v4, tanpa starter kit.
+- Yang dikerjakan:
+  - Membuat proyek Laravel 13.44.1 di folder kerja ini (bukan di `C:\laragon\www`, jadi `kriuk.test` tidak otomatis tersedia; alamat memakai `http://localhost:8000` lewat `php artisan serve`).
+  - Mengubah `.env`: `APP_NAME="Kriuk"` dan `APP_URL=http://localhost:8000`.
+  - Menjalankan `npm install` dan `npm run build`.
+- Perintah penting yang dijalankan: `composer create-project laravel/laravel .`, `npm install`, `npm run build`, `php artisan about`
+- File dibuat/diubah: seluruh kerangka Laravel, `.env`
+- Hasil verifikasi: `npm run build` sukses; `php artisan about` menampilkan Laravel 13.44.1, PHP 8.3.37, environment local.
+- Commit: chore(L2-L4): proyek Laravel, koneksi database lsp, dan lokalisasi Indonesia (digabung karena sudah tercampur sebelum git dibuat)
+- Catatan & risiko: Halaman welcome sempat 500 karena session `database` masih memakai SQLite yang drivernya tidak aktif; teratasi setelah Langkah 3.
+- Screenshot: L2-S1-prompt, L2-S2-laporan, L2-S3-log; khusus: A – output `php artisan about`, B – halaman welcome di `http://localhost:8000`, C – struktur folder di Explorer VS Code.
+
+## Langkah 3 – Hubungkan ke database `lsp`
+- Tanggal: 25 November 2026 (sebelum 11:52 WIB)
+- Tujuan: Menghubungkan aplikasi ke MySQL `lsp` dan membuat tabel bawaan Laravel.
+- Yang dikerjakan:
+  - Mengubah `.env` dan `.env.example`: `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=lsp`, `DB_USERNAME=root`, `DB_PASSWORD=` (kosong).
+  - Memastikan `lsp` kosong sebelum migrasi, lalu menjalankan `php artisan migrate`.
+- Perintah penting yang dijalankan: `php artisan db:show`, `php artisan migrate`, `php artisan migrate:status`
+- File dibuat/diubah: `.env`, `.env.example`
+- Hasil verifikasi: tiga migrasi bawaan berstatus Ran; database `lsp` berisi 9 tabel (`cache`, `cache_locks`, `failed_jobs`, `job_batches`, `jobs`, `migrations`, `password_reset_tokens`, `sessions`, `users`).
+- Commit: chore(L2-L4): proyek Laravel, koneksi database lsp, dan lokalisasi Indonesia
+- Catatan & risiko: `db:show` di Laravel 13 ini ikut menampilkan tabel database lain (`dbkerupuk`); data di sana tidak disentuh. Perintah destruktif tidak dijalankan.
+- Screenshot: L3-S1-prompt, L3-S2-laporan, L3-S3-log; khusus: `php artisan migrate:status` dan daftar tabel `lsp` di phpMyAdmin/HeidiSQL.
+
+## Langkah 4 – Lokalisasi dan penyimpanan file
+- Tanggal: 25 November 2026, 11:52 WIB
+- Tujuan: Mengatur aplikasi berbahasa Indonesia, berzona waktu Jakarta, dan menyiapkan symlink penyimpanan publik.
+- Yang dikerjakan:
+  - `.env` dan `.env.example`: `APP_LOCALE=id`, `APP_FAKER_LOCALE=id_ID`; timezone diatur `Asia/Jakarta` di `config/app.php` karena Laravel 13 tidak punya `APP_TIMEZONE`.
+  - `php artisan lang:publish`, lalu membuat `lang/id/validation.php`, `auth.php`, `passwords.php`, `pagination.php` beserta terjemahan atribut umum (nama, kata sandi, email, nomor HP).
+  - `Carbon::setLocale('id')` di `AppServiceProvider`.
+  - `php artisan storage:link`.
+- Perintah penting yang dijalankan: `php artisan lang:publish`, `php artisan storage:link`, `php artisan tinker --execute=...`
+- File dibuat/diubah: `.env`, `.env.example`, `config/app.php`, `app/Providers/AppServiceProvider.php`, `lang/en/*`, `lang/id/*`
+- Hasil verifikasi: tinker menampilkan "email wajib diisi.", "kata sandi harus terdiri dari minimal 8 karakter.", dan tanggal "Rabu, 25 November 2026 11:52".
+- Commit: chore(L2-L4): proyek Laravel, koneksi database lsp, dan lokalisasi Indonesia
+- Catatan & risiko: pesan validasi diawali huruf kecil karena nama atribut berada di awal kalimat (perilaku standar Laravel).
+- Screenshot: L4-S1-prompt, L4-S2-laporan, L4-S3-log; khusus: output tinker (pesan validasi dan tanggal Indonesia).
+
+## Langkah 5 – Git, CLAUDE.md, dan log pengerjaan
+- Tanggal: 25 November 2026
+- Tujuan: Menyiapkan version control dan aturan kerja proyek.
+- Yang dikerjakan:
+  - Membuat `docs/`, `docs/screenshots/proses/` (dengan `.gitkeep`), dan dokumen log ini.
+  - Menulis ulang `CLAUDE.md` sesuai aturan proyek; baris `@AGENTS.md` ditaruh di paling atas karena `AGENTS.md` ada di root.
+  - Menambah `/_referensi` dan `/.claude/settings.local.json` ke `.gitignore`; `.env` dan `*.log` sudah ter-ignore.
+  - `git init -b main` dan commit bertahap.
+- Perintah penting yang dijalankan: `git init -b main`, `git add`, `git commit`, `git log --oneline`, `git status`
+- File dibuat/diubah: `CLAUDE.md`, `.gitignore`, `docs/LOG-PENGERJAAN.md`, `docs/screenshots/proses/.gitkeep`
+- Hasil verifikasi: lihat `git log --oneline` dan `git status` (working tree bersih setelah commit).
+- Commit: docs(L5): CLAUDE.md, gitignore, dan log pengerjaan
+- Catatan & risiko: tidak ada push ke GitHub (dilakukan di langkah terakhir). Perubahan Langkah 3 dan 4 sudah tercampur di working tree sebelum git dibuat, sehingga Langkah 2 sampai 4 digabung dalam satu commit chore(L2-L4).
+- Screenshot: L5-S1-prompt, L5-S2-laporan, L5-S3-log; khusus: A – isi `CLAUDE.md` di VS Code, B – output `git log --oneline`, C – preview `docs/LOG-PENGERJAAN.md`.
