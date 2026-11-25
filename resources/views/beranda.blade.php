@@ -260,7 +260,7 @@
             <div class="flex flex-wrap gap-2">
                 <x-button href="{{ route('menu') }}" variant="brand" size="lg" pill>Pesan sekarang <x-icon name="arrow-right" /></x-button>
                 @guest
-                    <x-button href="{{ route('daftar') }}" variant="outline" size="lg" pill class="border-kuning-foreground/30 bg-transparent text-kuning-foreground hover:bg-black/5">Daftar</x-button>
+                    <a href="{{ route('daftar') }}" class="inline-flex h-12 items-center rounded-full border-2 border-kuning-foreground px-6 font-semibold outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Daftar</a>
                 @endguest
             </div>
         </div>

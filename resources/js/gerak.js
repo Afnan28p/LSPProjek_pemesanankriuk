@@ -132,6 +132,59 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
     }));
 });
 
+/** Badge jumlah keranjang (header dan navigasi bawah) memantul sekali. */
+export function pantulkanBadge() {
+    if (kurangiGerak()) return;
+
+    document.querySelectorAll('[data-badge-keranjang]').forEach((el) => {
+        el.classList.remove('pantul');
+        void el.offsetWidth; // memaksa reflow agar animasi bisa diputar ulang
+        el.classList.add('pantul');
+    });
+}
+
+/**
+ * Salinan kecil foto menu melayang dari kartu (atau popup detail) ke ikon keranjang yang sedang terlihat: header di
+ * desktop, navigasi bawah di mobile. Setelah sampai, badge memantul. Dilewati bila pengguna memilih "kurangi gerakan".
+ */
+export function terbangKeKeranjang(sumber) {
+    if (!sumber || kurangiGerak()) return;
+
+    const foto = sumber.matches?.('img') ? sumber : sumber.closest?.('[data-kartu-menu]')?.querySelector('[data-foto]');
+    const tujuan = [...document.querySelectorAll('[data-target-keranjang], [data-target-keranjang-mobile]')].find((el) => el.getClientRects().length > 0);
+
+    if (!foto || !tujuan) return;
+
+    const a = foto.getBoundingClientRect();
+    const b = tujuan.getBoundingClientRect();
+    const klon = foto.cloneNode();
+
+    klon.alt = '';
+    klon.removeAttribute('x-ref');
+    Object.assign(klon.style, {
+        position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`,
+        margin: 0, borderRadius: '1rem', objectFit: 'cover', zIndex: 80, pointerEvents: 'none',
+    });
+
+    // Dari dalam popup (<dialog> di top layer) salinannya ikut di dalam dialog agar tidak tertutup.
+    (foto.closest('dialog[open]') ?? document.body).append(klon);
+
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+
+    klon.animate(
+        [
+            { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+            { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(0.45)`, opacity: 0.95, offset: 0.5 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.08)`, opacity: 0.5 },
+        ],
+        { duration: 700, easing: 'cubic-bezier(0.45, 0, 0.7, 0.35)' },
+    ).finished.then(() => {
+        klon.remove();
+        pantulkanBadge();
+    });
+}
+
 // Elemen [data-muncul] memudar dan naik sedikit saat pertama kali masuk layar, sekali saja.
 function pasangMuncul() {
     const elemen = document.querySelectorAll('[data-muncul]:not(.terlihat)');

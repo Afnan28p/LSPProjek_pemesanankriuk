@@ -13,7 +13,7 @@
             <li class="flex gap-3 py-4">
                 <div class="w-16 shrink-0 sm:w-20">
                     <template x-if="item.gambar">
-                        <img x-bind:src="item.gambar" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-lg border border-line object-cover">
+                        <img x-bind:src="item.gambar" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-xl object-cover">
                     </template>
                     <template x-if="! item.gambar">
                         <div aria-hidden="true" class="diagonal-stripes flex aspect-[4/3] items-center justify-center rounded-lg border border-line bg-surface">
@@ -24,9 +24,10 @@
 
                 <div class="min-w-0 flex-1">
                     <div class="flex items-start justify-between gap-2">
-                        <p class="text-sm font-medium break-words" x-text="item.nama"></p>
-                        <button type="button" x-on:click="$store.keranjang.hapus(item.id)" x-bind:aria-label="'Hapus ' + item.nama + ' dari keranjang'"
-                                class="-m-1 shrink-0 rounded-md p-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                        <p class="text-sm font-bold break-words" x-text="item.nama"></p>
+                        {{-- Hapus lewat dialog konfirmasi (layouts.app); setelah dihapus, toast "Urungkan" bisa mengembalikannya. --}}
+                        <button type="button" x-on:click="$store.keranjang.calonHapus = item; $dispatch('modal-buka', 'hapus-item-keranjang')" x-bind:aria-label="'Hapus ' + item.nama + ' dari keranjang'"
+                                class="-m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-destructive/10 hover:text-destructive-text focus-visible:ring-2 focus-visible:ring-ring">
                             <x-icon name="trash-2" />
                         </button>
                     </div>

@@ -53,8 +53,10 @@
         @endif
 
         {{-- Header: mengecil dan mendapat bayangan saat halaman di-scroll. --}}
-        <header x-data="{ kecil: false, mega: false, tutupNanti: null,
-                          bukaMega() { clearTimeout(this.tutupNanti); this.mega = true },
+        <header x-data="{ kecil: false, mega: false, tutupNanti: null, dibukaPada: 0,
+                          bukaMega() { clearTimeout(this.tutupNanti); if (! this.mega) this.dibukaPada = Date.now(); this.mega = true },
+                          {{-- Klik sesaat setelah panel terbuka karena hover tidak boleh langsung menutupnya. --}}
+                          klikMega() { this.mega && Date.now() - this.dibukaPada > 400 ? this.tutupMega(true) : this.bukaMega() },
                           tutupMega(segera = false) { clearTimeout(this.tutupNanti); segera ? this.mega = false : this.tutupNanti = setTimeout(() => this.mega = false, 150) } }"
                 x-init="const cek = () => kecil = scrollY > 8; cek(); addEventListener('scroll', cek, { passive: true })"
                 x-on:keydown.escape="if (mega) { tutupMega(true); $refs.tombolMega.focus() }"
@@ -69,7 +71,7 @@
                     <ul class="flex items-center gap-1">
                         <li x-on:mouseenter="bukaMega()" x-on:mouseleave="tutupMega()">
                             <button type="button" x-ref="tombolMega" aria-controls="mega-menu" x-bind:aria-expanded="mega.toString()" aria-expanded="false"
-                                    x-on:click="mega ? tutupMega(true) : bukaMega()"
+                                    x-on:click="klikMega()"
                                     class="{{ $kelasNav }} {{ $menu[0]['aktif'] ? 'text-brand-text' : '' }}">
                                 Menu <x-icon name="chevron-down" class="size-4 transition-transform" x-bind:class="mega && 'rotate-180'" />
                             </button>
@@ -188,6 +190,9 @@
                 <p class="mt-8 border-t border-zinc-800 pt-6 text-xs text-zinc-400">&copy; {{ date('Y') }} Kriuk. Proyek uji kompetensi LSP. Semua data hanya untuk demo.</p>
             </div>
         </footer>
+
+        {{-- Ruang untuk bar total mobile agar tidak menutupi akhir halaman. --}}
+        <div x-cloak x-show="$store.keranjang.jumlah > 0" class="h-16 bg-zinc-950 md:hidden" aria-hidden="true"></div>
     </div>
 
     {{-- Navigasi bawah, hanya mobile. Keranjang di tengah: tujuan animasi "terbang ke keranjang" di mobile. --}}
@@ -279,6 +284,26 @@
             <x-button href="{{ route('menu') }}" variant="brand" pill size="lg" class="w-full">Pesan sekarang</x-button>
         </div>
     </dialog>
+
+    {{-- Bar total (mobile): meluncur naik saat keranjang terisi; tidak tampil di halaman keranjang dan checkout. --}}
+    @unless (request()->routeIs('keranjang', 'checkout'))
+        <div x-cloak x-show="$store.keranjang.jumlah > 0"
+             x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="translate-y-full opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+             x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="translate-y-full opacity-0"
+             class="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:hidden">
+            <button type="button" x-on:click="$dispatch('modal-buka', 'keranjang')"
+                    class="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-brand px-5 text-brand-foreground shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                <span class="text-sm font-semibold"><span class="tabular-nums" x-text="$store.keranjang.jumlah"></span> porsi di keranjang</span>
+                <span class="inline-flex items-center gap-2 font-extrabold tabular-nums"><span x-text="$store.keranjang.totalFormat"></span> <x-icon name="arrow-right" /></span>
+            </button>
+        </div>
+    @endunless
+
+    {{-- Konfirmasi hapus menu dari keranjang (tombol tempat sampah di sheet dan halaman keranjang). --}}
+    <x-modal name="hapus-item-keranjang" confirm tone="destructive" title="Hapus menu dari keranjang?" confirm-label="Ya, hapus" cancel-label="Batal">
+        <p>Menu <strong x-text="$store.keranjang.calonHapus?.nama"></strong> akan dikeluarkan dari keranjangmu. Kamu masih bisa mengurungkannya dari notifikasi selama 5 detik.</p>
+    </x-modal>
+    <div x-data hidden x-on:modal-lanjut.window="if ($event.detail === 'hapus-item-keranjang' && $store.keranjang.calonHapus) $store.keranjang.hapus($store.keranjang.calonHapus.id)"></div>
 
     {{-- Sheet keranjang: dibuka dari tombol keranjang (kanan di desktop, bawah di mobile). --}}
     <x-sheet name="keranjang" title="Keranjang belanja">
