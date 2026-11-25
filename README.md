@@ -1,58 +1,393 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Kriuk
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web pemesanan menu restoran cepat saji. Pelanggan mendaftar, memesan, membayar dengan mengunggah bukti, dan memantau status pesanannya; admin memverifikasi akun, pesanan, dan pembayaran, serta mengelola menu dan pengumuman.
 
-## About Laravel
+Proyek ini dibuat untuk **uji kompetensi LSP skema Pengembang Web (Web Developer)**, Case 17: **Pemesanan Menu Restoran**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| | |
+|---|---|
+| Pengembang | Afnan Putra Yulianto |
+| Framework | Laravel 13 (PHP 8.3) |
+| Database | MySQL 8, database `lsp` |
+| Tampilan | Blade, Tailwind CSS 4, Alpine.js |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Daftar isi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. [Screenshot](#screenshot)
+2. [Fitur per aktor](#fitur-per-aktor)
+3. [Spesifikasi dan teknologi](#spesifikasi-dan-teknologi)
+4. [Dependensi dan alasan pemakaiannya](#dependensi-dan-alasan-pemakaiannya)
+5. [Kebutuhan sistem](#kebutuhan-sistem)
+6. [Instalasi](#instalasi)
+7. [Akun demo](#akun-demo)
+8. [Struktur folder penting](#struktur-folder-penting)
+9. [Database](#database)
+10. [Alur status pesanan](#alur-status-pesanan)
+11. [Route utama](#route-utama)
+12. [Testing](#testing)
+13. [Keamanan, penanganan error, dan monitoring](#keamanan-penanganan-error-dan-monitoring)
+14. [Dokumentasi lain dan riwayat pengerjaan](#dokumentasi-lain-dan-riwayat-pengerjaan)
+15. [Lisensi dan kredit](#lisensi-dan-kredit)
 
-## Learning Laravel
+## Screenshot
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Gambar disimpan di `docs/screenshots/`. Folder ini masih kosong; isi dengan tangkapan layar berikut memakai nama file persis seperti di tabel (format PNG, lebar jendela sekitar 1280 px, kecuali disebut lain). Setelah file ada, gambar langsung tampil di README ini.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Nama file | Halaman yang di-screenshot | Cara membuka | Tampil di README |
+|---|---|---|---|
+| `beranda-light.png` | Beranda, tema terang | `/` dengan tema Terang | ![Beranda terang](docs/screenshots/beranda-light.png) |
+| `beranda-dark.png` | Beranda, tema gelap | `/` dengan tema Gelap (ikon tema di header) | ![Beranda gelap](docs/screenshots/beranda-dark.png) |
+| `menu.png` | Daftar menu | `/menu` | ![Daftar menu](docs/screenshots/menu.png) |
+| `keranjang.png` | Keranjang berisi beberapa item | `/keranjang` setelah menambah menu | ![Keranjang](docs/screenshots/keranjang.png) |
+| `detail-pesanan.png` | Detail pesanan dengan tahapan status | `/pesanan/KRK-261124-0001` (login Budi) | ![Detail pesanan](docs/screenshots/detail-pesanan.png) |
+| `pembayaran.png` | Form konfirmasi pembayaran dengan pratinjau bukti | `/pesanan/KRK-261125-0002/bayar` (login Budi) | ![Pembayaran](docs/screenshots/pembayaran.png) |
+| `dashboard-admin.png` | Dashboard ringkasan admin | `/admin` (login admin) | ![Dashboard admin](docs/screenshots/dashboard-admin.png) |
+| `verifikasi-pembayaran.png` | Detail verifikasi pembayaran dengan bukti | `/admin/pembayaran` lalu buka satu pembayaran | ![Verifikasi pembayaran](docs/screenshots/verifikasi-pembayaran.png) |
+| `kesehatan-sistem.png` | Halaman kesehatan sistem | `/admin/kesehatan` | ![Kesehatan sistem](docs/screenshots/kesehatan-sistem.png) |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Tangkapan layar bukti pengerjaan tiap langkah (S1 sampai S3) disimpan terpisah di `docs/screenshots/proses/` dan tidak dirujuk dari README ini.
 
-## Agentic Development
+## Fitur per aktor
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Pelanggan
+
+- [x] Mendaftar akun (menunggu verifikasi admin)
+- [x] Melihat status pendaftaran akun (menunggu, diterima, atau ditolak beserta alasannya)
+- [x] Login dan logout, dengan pembatasan percobaan login
+- [x] Memesan menu: cari dan filter kategori, keranjang (tambah, ubah jumlah, hapus), checkout dengan tipe layanan dan catatan
+- [x] Melihat status pesanan dengan pembaruan otomatis, dan membatalkan pesanan sebelum membayar
+- [x] Konfirmasi pembayaran dengan mengunggah bukti (JPG, PNG, atau WEBP, maksimal 2 MB), termasuk unggah ulang bila ditolak
+- [x] Melihat pengumuman (teks, gambar, dan video MP4 atau tautan YouTube)
+- [x] Mengubah profil dan kata sandi
+
+### Admin
+
+- [x] Login
+- [x] Verifikasi pendaftaran akun: terima atau tolak (alasan wajib)
+- [x] Verifikasi pesanan: terima atau tolak (alasan wajib), menandai selesai
+- [x] Verifikasi pembayaran: periksa bukti, terima atau tolak (catatan wajib)
+- [x] Kelola pengumuman: tambah, ubah, hapus (dengan gambar atau video)
+- [x] Kelola menu dan kategori (CRUD, foto, tersedia/habis, populer, hapus dan pulihkan)
+- [x] Dashboard ringkasan: pesanan dan pendapatan hari ini, antrean verifikasi, menu terlaris, grafik 7 hari
+- [x] Kesehatan sistem: status database, disk, waktu respons, dan peringatan konfigurasi
+
+### Ruang lingkup soal
+
+| Butir | Pemenuhan |
+|---|---|
+| Framework Laravel | Laravel 13.44 |
+| Database MySQL minimal 3 tabel | 7 tabel aplikasi: `users`, `kategori`, `menu`, `pesanan`, `detail_pesanan`, `pembayaran`, `pengumuman` |
+| Framework CSS | Tailwind CSS 4 |
+| Library eksternal | Alpine.js, Lucide, Geist, Debugbar, dan lainnya (lihat tabel dependensi) |
+| Otentikasi dan otorisasi | Auth manual (session, hash bcrypt), middleware `auth`, `akun.diterima`, `role`, serta Policy |
+| CRUD | Menu, kategori, pengumuman, dan keranjang |
+| Alert saat aplikasi bermasalah | Halaman error khusus, toast, banner alert admin, dan log alert |
+| Multimedia | Gambar (menu, pengumuman, bukti) dan video (pengumuman) |
+| GitHub | Repositori Git dengan riwayat commit per langkah |
+| README | Dokumen ini |
+
+## Spesifikasi dan teknologi
+
+Versi di bawah diambil dari `composer.lock` dan `package-lock.json` (versi yang benar-benar terpasang), serta dari lingkungan pengembangan.
+
+| Komponen | Versi |
+|---|---|
+| PHP | 8.3.37 (syarat `^8.3`) |
+| Laravel Framework | 13.44.1 |
+| MySQL | 8.0.30 (Laragon) |
+| Node.js / npm | 24.11.1 / 11.6.2 |
+| Vite | 8.3.8 |
+| Tailwind CSS | 4.3.5 |
+| Alpine.js | 3.17.5 |
+| PHPUnit | 12.5.45 |
+| Pengujian | SQLite di memori (test), MySQL (aplikasi) |
+
+Ciri teknis: otentikasi manual (tanpa Breeze, Jetstream, Fortify, Inertia, atau Livewire); status disimpan sebagai string dan dipetakan ke PHP enum; uang disimpan sebagai integer rupiah; transaksi database untuk operasi multi-tabel; bukti pembayaran di disk private; font dan ikon dilayani lokal (tanpa CDN).
+
+## Dependensi dan alasan pemakaiannya
+
+### Composer (PHP)
+
+| Paket | Versi terpasang | Jenis | Alasan |
+|---|---|---|---|
+| `laravel/framework` | 13.44.1 | runtime | Framework utama: routing, Eloquent, migration, validasi, session, Blade |
+| `laravel/tinker` | 3.2.0 | runtime | REPL untuk memeriksa data dan model saat pengembangan |
+| `barryvdh/laravel-debugbar` | 4.4.5 | dev | Menampilkan query SQL, waktu, dan session untuk mencari N+1 dan bug; hanya aktif bila `APP_ENV=local` dan `APP_DEBUG=true` |
+| `phpunit/phpunit` | 12.5.45 | dev | Menjalankan seluruh test otomatis |
+| `fakerphp/faker` | 1.24.1 | dev | Data palsu untuk factory dan test |
+| `mockery/mockery` | 1.6.15 | dev | Tiruan objek (mock) pada test |
+| `nunomaduro/collision` | 8.9.6 | dev | Tampilan galat yang mudah dibaca di terminal |
+| `laravel/pail` | 1.3.0 | dev | Membaca log aplikasi langsung di terminal (`php artisan pail`) |
+| `laravel/pint` | 1.32.3 | dev | Perapi gaya kode PHP |
+| `laravel/pao` | 1.1.6 | dev | Keluaran alat uji PHP yang ringkas (bawaan kerangka Laravel) |
+
+### npm (front-end)
+
+| Paket | Versi terpasang | Jenis | Alasan |
+|---|---|---|---|
+| `vite` | 8.3.8 | dev | Build dan dev server aset front-end |
+| `laravel-vite-plugin` | 3.2.1 | dev | Menghubungkan Vite dengan Blade (`@vite`) |
+| `tailwindcss` | 4.3.5 | dev | Framework CSS utility-first untuk seluruh tampilan |
+| `@tailwindcss/vite` | 4.3.5 | dev | Plugin Tailwind untuk Vite |
+| `concurrently` | 10.0.7 | dev | Menjalankan beberapa proses sekaligus (skrip `dev`) |
+| `alpinejs` | 3.17.5 | runtime | Interaksi kecil: keranjang, modal, toast, menu, polling status |
+| `lucide-static` | 1.79.0 | runtime | Ikon SVG (dipakai lewat komponen `x-icon`, bukan emoji) |
+| `@fontsource-variable/geist` | 5.3.0 | runtime | Font Geist Sans, dilayani lokal |
+| `@fontsource-variable/geist-mono` | 5.3.0 | runtime | Font Geist Mono untuk angka dan kode |
+| `@laravel/multiplex` | 0.4.5 | opsional | Bawaan kerangka Laravel; tidak dipakai aplikasi |
+
+Tidak ada dependensi yang ditambahkan tanpa alasan; paket tambahan di luar bawaan kerangka Laravel adalah Debugbar, Alpine.js, Lucide, dan font Geist.
+
+## Kebutuhan sistem
+
+- PHP 8.3 atau lebih baru dengan ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `ctype`, `gd`, `intl`, `zip`
+- Composer 2
+- MySQL 8 (atau MariaDB setara)
+- Node.js 20 atau lebih baru dan npm (untuk build aset; dikembangkan dengan Node 24)
+- Git
+- Peramban modern (Chrome, Edge, atau Firefox terbaru)
+- Disarankan Laragon (Windows) yang sudah memuat PHP, MySQL, dan Composer
+
+## Instalasi
+
+### A. Dengan Laragon (disarankan)
+
+1. Pasang Laragon Full, lalu jalankan: klik **Start All** (Apache atau Nginx dan MySQL harus hidup).
+2. Taruh proyek di folder `www` Laragon, misalnya:
+   ```bash
+   cd C:\laragon\www
+   git clone <url-repositori-github> kriuk
+   cd kriuk
+   ```
+3. Buat database kosong bernama `lsp`: klik kanan ikon Laragon, **Database**, **HeidiSQL**, buat database baru `lsp` (collation `utf8mb4_unicode_ci`). Atau lewat terminal Laragon:
+   ```bash
+   mysql -u root -e "CREATE DATABASE lsp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   ```
+4. Pasang dependensi PHP dan salin berkas konfigurasi:
+   ```bash
+   composer install
+   copy .env.example .env
+   php artisan key:generate
+   ```
+5. Periksa `.env`. Nilai bawaan sudah cocok dengan Laragon (MySQL `127.0.0.1:3306`, database `lsp`, pengguna `root`, tanpa kata sandi). Ubah `DB_PASSWORD` bila MySQL Anda memakai kata sandi, dan `APP_URL` bila memakai virtual host.
+6. Buat tabel dan isi data demo:
+   ```bash
+   php artisan migrate --seed
+   ```
+7. Tautkan penyimpanan publik (foto menu dan gambar pengumuman):
+   ```bash
+   php artisan storage:link
+   ```
+8. Pasang dependensi front-end dan bangun aset:
+   ```bash
+   npm install
+   npm run build
+   ```
+9. Buka aplikasi di `http://kriuk.test` (Laragon membuat virtual host otomatis dari nama folder; jalankan ulang **Start All** bila belum aktif), atau gunakan cara B di bawah.
+
+Untuk pengembangan dengan penyegaran otomatis, jalankan `npm run dev` di terminal terpisah (menggantikan `npm run build`).
+
+### B. Alternatif: `php artisan serve`
+
+Setelah langkah 3 sampai 8 di atas (proyek boleh berada di folder mana saja):
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka `http://127.0.0.1:8000`. Port lain: `php artisan serve --port=8001`.
 
-## Contributing
+### Perintah yang berguna
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Perintah | Fungsi |
+|---|---|
+| `php artisan migrate:fresh --seed` | Membangun ulang database dari nol dengan data demo. **Menghapus seluruh data**; hanya untuk lingkungan lokal |
+| `php artisan db:seed` | Mengisi ulang data demo |
+| `php artisan test` | Menjalankan seluruh test |
+| `php artisan optimize:clear` | Membersihkan cache konfigurasi, rute, dan tampilan |
+| `php artisan pail` | Memantau log aplikasi |
 
-## Code of Conduct
+### Catatan produksi
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Di server sebenarnya wajib `APP_ENV=production` dan `APP_DEBUG=false` (juga `SESSION_SECURE_COOKIE=true` bila memakai HTTPS), pasang dependensi dengan `composer install --no-dev --optimize-autoloader`, lalu jalankan `php artisan optimize`. Batas unggahan PHP (`upload_max_filesize` dan `post_max_size`) perlu minimal 25 MB bila video pengumuman (MP4, maksimal 20 MB) diunggah.
 
-## Security Vulnerabilities
+## Akun demo
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Dibuat oleh seeder. Kata sandi semua akun: `password`. Hanya untuk demo lokal.
 
-## License
+| Email | Peran | Status akun | Kegunaan |
+|---|---|---|---|
+| `admin@kriuk.test` | Admin | Diterima | Semua fitur admin |
+| `budi@kriuk.test` | Pelanggan | Diterima | Punya 8 pesanan contoh dengan berbagai status |
+| `sari@kriuk.test` | Pelanggan | Menunggu verifikasi | Mencoba login akun yang belum diterima |
+| `andi@kriuk.test` | Pelanggan | Ditolak | Mencoba login akun ditolak dan melihat alasannya |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Data contoh lain: 6 kategori, 19 menu, 8 pesanan (satu per status utama), 5 pembayaran, dan 4 pengumuman. Skenario pengujian oleh pengguna ada di [docs/UAT.md](docs/UAT.md).
+
+## Struktur folder penting
+
+```text
+app/
+  Enums/            Status dan peran sebagai PHP enum (StatusPesanan, StatusAkun, ...)
+  Http/
+    Controllers/    Controller tipis; subfolder Admin/ untuk fitur admin
+    Middleware/     PastikanRole, PastikanAkunDiterima, HeaderKeamanan, CatatWaktuRespons
+    Requests/       Validasi lewat Form Request
+  Models/           Eloquent: User, Kategori, Menu, Pesanan, DetailPesanan, Pembayaran, Pengumuman
+  Policies/         Otorisasi per model
+  Queries/          Query SQL dashboard (DashboardQuery)
+  Support/          Aturan bisnis kecil: Keranjang, BuatPesanan, UbahStatusPesanan, BayarPesanan, KesehatanSistem, AlertGalat, ...
+bootstrap/app.php   Middleware global dan penanganan exception
+config/             Konfigurasi (pembayaran.php, kesehatan.php, dan bawaan Laravel)
+database/
+  migrations/       Skema tabel
+  factories/        Pabrik data untuk test
+  seeders/          Data demo
+docs/               Dokumentasi: ERD, ALUR-STATUS, DESAIN, PENGUJIAN, DEBUGGING, AUDIT, UAT, LOG-PENGERJAAN
+resources/
+  css/ js/          Tailwind dan Alpine
+  views/            Blade: components/ (komponen x-*), layouts, halaman pelanggan dan admin/
+routes/web.php      Seluruh route aplikasi
+storage/app/private Bukti pembayaran (tidak bisa diakses langsung dari web)
+tests/              Feature dan Unit test
+```
+
+## Database
+
+Database `lsp` (MySQL 8) memiliki tujuh tabel aplikasi, semuanya dibuat lewat migration. Tabel `users` memakai tabel bawaan Laravel yang diperluas dengan kolom Kriuk.
+
+| Tabel | Isi | Relasi utama |
+|---|---|---|
+| `users` | Akun admin dan pelanggan: peran, status akun, no. HP, catatan verifikasi | Satu pengguna punya banyak `pesanan` |
+| `kategori` | Kategori menu (Ayam goreng, Burger, ...) | Satu kategori punya banyak `menu` |
+| `menu` | Menu: nama, slug, harga (integer rupiah), foto, tersedia, populer; `softDeletes` | Milik satu `kategori` |
+| `pesanan` | Pesanan: kode `KRK-...`, tipe layanan, status, total, catatan | Milik `users`; punya banyak `detail_pesanan` dan `pembayaran` |
+| `detail_pesanan` | Rincian item dengan snapshot nama dan harga saat dipesan | Milik `pesanan` dan `menu` |
+| `pembayaran` | Bukti pembayaran: metode, pengirim, jumlah, berkas bukti, status, catatan admin | Milik `pesanan` |
+| `pengumuman` | Pengumuman: judul, slug, isi, gambar, video | Dibuat oleh `users` (admin) |
+
+Diagram relasi, kamus data tiap kolom, keputusan desain, dan contoh query SQL (JOIN, GROUP BY) ada di [docs/ERD.md](docs/ERD.md).
+
+## Alur status pesanan
+
+```mermaid
+stateDiagram-v2
+    [*] --> menunggu_verifikasi: Pelanggan checkout
+
+    menunggu_verifikasi --> menunggu_pembayaran: Admin menerima pesanan
+    menunggu_verifikasi --> ditolak: Admin menolak pesanan
+    menunggu_verifikasi --> dibatalkan: Pelanggan membatalkan
+
+    menunggu_pembayaran --> menunggu_konfirmasi_pembayaran: Pelanggan upload bukti
+    menunggu_pembayaran --> dibatalkan: Pelanggan membatalkan
+
+    menunggu_konfirmasi_pembayaran --> diproses: Admin menerima pembayaran
+    menunggu_konfirmasi_pembayaran --> menunggu_pembayaran: Admin menolak pembayaran (upload ulang)
+
+    diproses --> selesai: Admin menandai selesai
+
+    ditolak --> [*]
+    dibatalkan --> [*]
+    selesai --> [*]
+```
+
+Hanya delapan transisi di atas yang sah; yang lain ditolak oleh `StatusPesanan::bisaBerubahKe()`. Penjelasan lengkap tiap status ada di [docs/ALUR-STATUS.md](docs/ALUR-STATUS.md).
+
+## Route utama
+
+Semua route berada di grup `web` (session dan perlindungan CSRF). Middleware di tabel adalah tambahan di atasnya. Daftar lengkap: `php artisan route:list`.
+
+### Publik dan tamu
+
+| Method | URI | Nama | Middleware | Keterangan |
+|---|---|---|---|---|
+| GET | `/` | `beranda` | - | Beranda dan menu populer |
+| GET | `/menu` | `menu` | - | Daftar menu, cari, filter kategori, urutkan |
+| GET | `/keranjang` | `keranjang` | - | Keranjang belanja |
+| POST, PATCH, DELETE | `/keranjang/tambah`, `/keranjang/{menuId}` | `keranjang.*` | `throttle:120,1` | Tambah, ubah, hapus item |
+| GET | `/pengumuman`, `/pengumuman/{slug}` | `pengumuman.*` | - | Daftar dan detail pengumuman |
+| GET, POST | `/daftar` | `daftar`, `daftar.simpan` | `guest`, `throttle:10,1` (POST) | Pendaftaran akun |
+| GET, POST | `/masuk` | `login`, `login.proses` | `guest` | Login (dibatasi 5 gagal per menit) |
+| GET, POST | `/status-pendaftaran` | `status-pendaftaran*` | `throttle:10,1` (POST) | Cek status pendaftaran akun |
+| POST | `/keluar` | `logout` | `auth` | Logout |
+
+### Pelanggan (`auth`, `akun.diterima`, `role:pelanggan`)
+
+| Method | URI | Nama | Keterangan |
+|---|---|---|---|
+| GET, POST | `/checkout` | `checkout`, `checkout.simpan` | Membuat pesanan (POST dibatasi `throttle:10,1`) |
+| GET | `/pesanan` | `pesanan.index` | Daftar pesanan sendiri (tab aktif, selesai, ditolak) |
+| GET | `/pesanan/{kode}` | `pesanan.show` | Detail dan tahapan status |
+| GET | `/pesanan/{kode}/status` | `pesanan.status` | Data status untuk polling (JSON, `throttle:30,1`) |
+| POST | `/pesanan/{kode}/batal` | `pesanan.batal` | Membatalkan pesanan |
+| GET, POST | `/pesanan/{kode}/bayar` | `pesanan.bayar`, `pesanan.bayar.simpan` | Form dan unggah bukti (POST `throttle:10,1`) |
+| GET, PATCH, PUT | `/akun`, `/akun/kata-sandi` | `akun*` | Profil dan kata sandi |
+| GET | `/pembayaran/{id}/bukti` | `pembayaran.bukti` | Bukti pembayaran (`auth`, `akun.diterima`; hanya pemilik atau admin) |
+
+### Admin (`auth`, `akun.diterima`, `role:admin`, prefiks `/admin`)
+
+| Method | URI | Nama | Keterangan |
+|---|---|---|---|
+| GET | `/admin` | `admin.dashboard` | Dashboard ringkasan |
+| GET | `/admin/menunggu` | `admin.menunggu` | Jumlah antrean (JSON, polling, `throttle:60,1`) |
+| GET | `/admin/akun` | `admin.akun.index` | Daftar pendaftaran akun |
+| POST | `/admin/akun/{user}/terima`, `/tolak` | `admin.akun.*` | Verifikasi akun |
+| GET | `/admin/pesanan`, `/admin/pesanan/{kode}` | `admin.pesanan.*` | Daftar dan detail pesanan |
+| POST | `/admin/pesanan/{kode}/terima`, `/tolak`, `/selesai` | `admin.pesanan.*` | Verifikasi dan penyelesaian pesanan |
+| GET | `/admin/pembayaran`, `/admin/pembayaran/{id}` | `admin.pembayaran.*` | Daftar dan detail pembayaran |
+| POST | `/admin/pembayaran/{id}/terima`, `/tolak` | `admin.pembayaran.*` | Verifikasi pembayaran |
+| Resource | `/admin/menu` (+ `/{menu}/pulihkan`, `/{menu}/toggle`) | `admin.menu.*` | CRUD menu |
+| POST, PUT, DELETE | `/admin/kategori`, `/admin/kategori/{kategori}` | `admin.kategori.*` | Kelola kategori |
+| Resource | `/admin/pengumuman` | `admin.pengumuman.*` | CRUD pengumuman |
+| GET | `/admin/kesehatan` | `admin.kesehatan` | Kesehatan sistem |
+
+Hanya pada `APP_ENV=local` tersedia halaman uji `/_desain*` dan `/_uji-error`; di lingkungan lain keduanya 404.
+
+## Testing
+
+```bash
+php artisan test                          # seluruh test
+php artisan test --filter=AlurLengkapTest # satu kelas
+```
+
+| Besaran | Nilai |
+|---|---|
+| Jumlah test | 727 |
+| Assertion | 3.267 |
+| Hasil | semua lulus |
+| Lingkungan | PHPUnit 12, SQLite di memori (`RefreshDatabase`), `Storage::fake()` dan `Mail::fake()` |
+
+Test mencakup tiap use case pelanggan dan admin, alur dua aktor dari pendaftaran sampai pesanan selesai, matriks hak akses, validasi upload, dan pemeriksaan keamanan. Tabel kaitan use case dengan test ada di [docs/PENGUJIAN.md](docs/PENGUJIAN.md); pengujian manual oleh pengguna ada di [docs/UAT.md](docs/UAT.md). Cakupan baris kode tidak diukur karena Xdebug dan PCOV tidak terpasang di PHP Laragon ini.
+
+## Keamanan, penanganan error, dan monitoring
+
+- **Alert saat bermasalah:** halaman error khusus (403, 404, 419, 429, 500, dan 503 saat database mati) tanpa stack trace; pesan galat dalam Bahasa Indonesia untuk permintaan JSON; toast untuk setiap aksi; banner alert merah di area admin; exception serius ditulis ke log `alert` dan diemailkan dengan pembatasan.
+- **Kesehatan sistem:** `/admin/kesehatan` menampilkan status database, disk, waktu respons, dan peringatan konfigurasi (misalnya `APP_DEBUG=true` di production).
+- **Debugging:** `laravel.log`, Debugbar (hanya lokal), `preventLazyLoading` untuk mendeteksi N+1, tinker; panduan dan contoh kasus nyata ada di [docs/DEBUGGING.md](docs/DEBUGGING.md).
+- **Keamanan:** hash bcrypt, perlindungan CSRF, escape output Blade, query ber-binding, validasi mime dan ukuran upload, bukti pembayaran di disk private, rate limit, header keamanan, dan perlindungan pengalihan terbuka. Hasil audit ada di [docs/AUDIT.md](docs/AUDIT.md).
+
+## Dokumentasi lain dan riwayat pengerjaan
+
+| Dokumen | Isi |
+|---|---|
+| [docs/ERD.md](docs/ERD.md) | Diagram relasi, kamus data, query SQL |
+| [docs/ALUR-STATUS.md](docs/ALUR-STATUS.md) | Alur status pesanan |
+| [docs/DESAIN.md](docs/DESAIN.md) | Sistem desain, komponen Blade, aksesibilitas |
+| [docs/PENGUJIAN.md](docs/PENGUJIAN.md) | Kaitan use case dengan test |
+| [docs/DEBUGGING.md](docs/DEBUGGING.md) | Penanganan error dan perangkat debugging |
+| [docs/AUDIT.md](docs/AUDIT.md) | Audit keamanan, performa, dan tampilan |
+| [docs/UAT.md](docs/UAT.md) | Skenario pengujian oleh pengguna |
+| [docs/LOG-PENGERJAAN.md](docs/LOG-PENGERJAAN.md) | Riwayat pengerjaan per langkah: tujuan, perintah, file, hasil verifikasi, commit |
+
+Proyek dikerjakan bertahap, satu langkah per commit dengan format `<tipe>(L<nomor>): <ringkasan>`; riwayat lengkapnya ada di `git log` dan [docs/LOG-PENGERJAAN.md](docs/LOG-PENGERJAAN.md).
+
+## Lisensi dan kredit
+
+Kriuk dirilis dengan lisensi **MIT** (lihat berkas [LICENSE](LICENSE)). Kerangka Laravel juga berlisensi MIT.
+
+Kredit:
+
+- Inspirasi desain visual (token warna, tipografi, gaya garis dan kolom): [chanhdai.com](https://chanhdai.com) karya Chánh Đại, lisensi MIT. Hanya dipakai sebagai acuan gaya; kode dan komponen Kriuk ditulis sendiri.
+- Aturan kerja AI "ponytail" (lisensi MIT) dipakai sebagai pedoman cara kerja asisten AI selama pengembangan.
+- Font [Geist](https://vercel.com/font) (SIL OFL) dan ikon [Lucide](https://lucide.dev) (ISC), dilayani lokal lewat npm.
+- [Laravel](https://laravel.com), [Tailwind CSS](https://tailwindcss.com), dan [Alpine.js](https://alpinejs.dev).

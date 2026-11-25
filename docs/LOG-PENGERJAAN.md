@@ -631,3 +631,17 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L37): dokumen UAT
 - Catatan & risiko: `migrate:fresh` menghapus data uji coba sebelumnya (pesanan, akun, pengumuman buatan sendiri) dan menggantinya dengan data seeder; file di `storage` tidak dihapus sehingga bukti pembayaran lama bisa menjadi file yatim. Skenario UAT belum dijalankan oleh penguji manusia; sebagian skenario saling bergantung dan harus berurutan, dan UAT-N01 memakai akun Sari yang bisa berubah status setelah UAT-13. Tidak ada kode aplikasi yang diubah, sehingga `php artisan test` dan `npm run build` tidak dijalankan ulang pada langkah ini.
 - Screenshot: L37-S1-prompt, L37-S2-laporan, L37-S3-log; khusus: halaman identitas dan tabel skenario di `docs/UAT.md`, keluaran `php artisan migrate:fresh --seed` dan hitungan tabel.
+
+
+## Langkah 38 – README lengkap
+- Tanggal: 25 November 2026, WIB
+- Tujuan: Mengganti README bawaan Laravel dengan README proyek Kriuk yang lengkap dalam Bahasa Indonesia.
+- Yang dikerjakan:
+  - `README.md` baru berisi: nama, deskripsi, konteks uji kompetensi LSP Case 17, pengembang; tabel 9 screenshot yang harus diisi (nama file, halaman, cara membuka) dengan rujukan gambar ke `docs/screenshots/`; checklist fitur pelanggan dan admin serta tabel ruang lingkup soal; spesifikasi dengan versi dari `composer.lock` dan `package-lock.json`; tabel dependensi composer (10 paket) dan npm (10 paket) beserta alasan; kebutuhan sistem; instalasi Laragon langkah demi langkah dan alternatif `php artisan serve`; akun demo; struktur folder; ringkasan 7 tabel dengan tautan `docs/ERD.md`; diagram Mermaid alur status dengan tautan `docs/ALUR-STATUS.md`; tabel route utama (publik, pelanggan, admin) dengan method, URI, nama, middleware, keterangan; testing (727 test, 3.267 assertion) dengan tautan `docs/PENGUJIAN.md`; penanganan error dan monitoring dengan tautan `docs/DEBUGGING.md`; riwayat pengerjaan dengan tautan `docs/LOG-PENGERJAAN.md`; lisensi dan kredit.
+  - `LICENSE` (MIT, atas nama Afnan Putra Yulianto, 2026) dibuat agar klaim lisensi MIT di README punya berkas rujukan.
+- Perintah penting yang dijalankan: `php artisan route:list --json`, pembacaan `composer.lock` dan `package-lock.json`, `php -m`, `php -v`
+- File dibuat/diubah: `README.md`, `LICENSE`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: Versi di README dicocokkan dengan lockfile (Laravel 13.44.1, Tailwind 4.3.5, Vite 8.3.8, Alpine 3.17.5, dan seterusnya); tabel route dari `route:list`; tidak ada emoji. Tidak ada kode aplikasi yang berubah sehingga `php artisan test` dan `npm run build` tidak dijalankan ulang (terakhir 727 lulus).
+- Commit: docs(L38): README lengkap
+- Catatan & risiko: Folder `docs/screenshots/` belum berisi gambar, jadi gambar di README tampil rusak sampai 9 file diisi. URL repositori GitHub belum ada (belum ada remote), jadi langkah clone memakai penanda `<url-repositori-github>` yang harus diganti. Kredit "aturan kerja AI ponytail" ditulis tanpa tautan karena alamat repositorinya tidak ada di proyek; tambahkan tautan bila perlu. Teks lisensi dan versi font/ikon (Geist SIL OFL, Lucide ISC) ditulis dari pengetahuan umum, bukan dibaca dari paket.
+- Screenshot: L38-S1-prompt, L38-S2-laporan, L38-S3-log; khusus: README di pratinjau Markdown (bagian atas, tabel dependensi, diagram Mermaid).
