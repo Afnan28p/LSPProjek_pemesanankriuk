@@ -456,3 +456,10 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Halaman `/pesanan/{kode}/bayar`: blok total (mono besar), `x-radio-card` untuk metode (`x-model` Alpine), panel instruksi per metode yang tampil sesuai pilihan (tanpa JavaScript semuanya tampil), lalu nama pengirim, jumlah, dan bukti. Data tujuan (rekening, QRIS, e-wallet) ada di `config/pembayaran.php` dan semuanya bertuliskan "contoh untuk demo". Gambar QRIS contoh adalah `public/images/qris-contoh.svg` buatan sendiri (bukan kode sungguhan).
 - Catatan admin dari pembayaran yang ditolak tampil sebagai alert di atas form. Teks di dalam alert berwarna tint memakai warna teks biasa, bukan `text-muted-foreground` (kontras 4,0:1 di atas tint merah).
 - Bukti pembayaran tidak pernah punya URL publik: file ada di `storage/app/private/bukti-pembayaran/` dan hanya dilayani rute `pembayaran.bukti` (PembayaranPolicy: pemilik pesanan dan admin).
+
+## Bagian 9 – Pengumuman publik (Langkah 25)
+
+- `/pengumuman`: daftar kartu (thumbnail 4:3 atau `x-image-placeholder`, tanggal mono `tabular-nums`, judul `h2` sebagai tautan dengan area klik seluruh kartu lewat `::after`, ringkasan), terbaru dulu, pagination `pagination/kriuk` 6 per halaman. Empty state bila belum ada yang terbit.
+- `/pengumuman/{slug}`: `<article>` dengan `h1`, tanggal lengkap (`<time>`), penulis, gambar 16:9, video, lalu isi. Isi memakai lebar baca `max-w-prose`, `text-base leading-7`, ringkasan sebagai paragraf pembuka berwarna muted, dan tiap paragraf `whitespace-pre-line` agar baris baru tunggal dipertahankan.
+- Video: tautan YouTube valid dipasang sebagai `iframe` `youtube-nocookie.com` (dengan `title` yang menyebut judul, `loading="lazy"`, `referrerpolicy`, dan `allow` yang minimal); file video unggahan memakai `<video controls preload="metadata">` dengan gambar pengumuman sebagai poster. Tautan yang bukan YouTube tidak pernah dipasang ke iframe.
+- Keamanan isi: isi diperlakukan sebagai teks biasa. `Pengumuman::paragrafIsi()` memecah per baris kosong dan view menampilkannya dengan `{{ }}` (di-escape), jadi HTML dan `<script>` tampil apa adanya dan tidak dijalankan.

@@ -67,6 +67,27 @@ class Pengumuman extends Model
         });
     }
 
+    /** true bila videoSrc adalah embed YouTube (dipasang di iframe), false bila file video unggahan (dipasang di <video>). */
+    public function videoYoutube(): bool
+    {
+        return $this->video_url !== null && $this->idYoutube($this->video_url) !== null;
+    }
+
+    /**
+     * Isi pengumuman dipecah menjadi paragraf (dipisah baris kosong). Tiap paragraf HARUS ditampilkan dengan {{ }}
+     * (di-escape) di view: isi berasal dari admin dan diperlakukan sebagai teks biasa, bukan HTML, sehingga tag
+     * seperti <script> tampil apa adanya dan tidak pernah dijalankan.
+     *
+     * @return array<int, string>
+     */
+    public function paragrafIsi(): array
+    {
+        return array_values(array_filter(
+            array_map('trim', preg_split('/\R{2,}/', trim($this->isi))),
+            fn (string $p) => $p !== '',
+        ));
+    }
+
     private function urlDariStorage(?string $path): ?string
     {
         if (! $path || ! Storage::disk('public')->exists($path)) {

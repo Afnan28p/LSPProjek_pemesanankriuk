@@ -129,7 +129,7 @@
                             <div class="min-w-0">
                                 <time datetime="{{ $p->diterbitkan_pada->toDateString() }}" class="font-mono text-xs text-muted-foreground tabular-nums">{{ $p->diterbitkan_pada->translatedFormat('d F Y') }}</time>
                                 <h3 class="mt-0.5 text-sm font-medium break-words">
-                                    <a href="{{ url('/pengumuman/'.$p->slug) }}" class="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">{{ $p->judul }}</a>
+                                    <a href="{{ route('pengumuman.show', $p->slug) }}" class="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">{{ $p->judul }}</a>
                                 </h3>
                                 <p class="mt-1 text-sm text-muted-foreground">{{ $p->ringkasan }}</p>
                             </div>
@@ -139,7 +139,7 @@
             </ul>
 
             <div class="mt-4">
-                <x-button href="{{ url('/pengumuman') }}" variant="link" class="px-0">Semua pengumuman <x-icon name="arrow-right" /></x-button>
+                <x-button href="{{ route('pengumuman.index') }}" variant="link" class="px-0">Semua pengumuman <x-icon name="arrow-right" /></x-button>
             </div>
         @endif
     </x-panel>

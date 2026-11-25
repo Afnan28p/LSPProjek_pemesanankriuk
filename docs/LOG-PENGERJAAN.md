@@ -414,3 +414,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L24): konfirmasi pembayaran dengan upload bukti
 - Catatan & risiko: Verifikasi pembayaran oleh admin (terima atau tolak) dikerjakan di langkah berikutnya, jadi pembayaran ditolak pada uji dibuat lewat database. Setelah galat validasi, browser tidak bisa mengisi ulang file, jadi bukti perlu dipilih lagi. Batas unggah PHP di Laragon 2 GB, jadi batas 2 MB dijaga oleh aturan validasi Laravel, bukan oleh php.ini. Akses `/storage/{path}` pada disk local dijawab 403 (rute `serve` Laravel hanya untuk URL bertanda tangan).
 - Screenshot: L24-S1-prompt, L24-S2-laporan, L24-S3-log; khusus: `/pesanan/KRK-.../bayar` (metode transfer, QRIS), pratinjau bukti, galat jumlah salah, galat file, detail pesanan setelah bayar (dengan tautan bukti), halaman bayar dengan catatan admin penolakan.
+
+
+## Langkah 25 – Halaman pengumuman
+- Tanggal: 25 November 2026, WIB
+- Tujuan: Pengunjung (tamu maupun pelanggan) bisa membaca pengumuman yang sudah terbit, lengkap dengan gambar dan video.
+- Yang dikerjakan:
+  - `GET /pengumuman`: daftar pengumuman terbit (`scopeTerbit`), terbaru dulu, pagination 6 per halaman, kartu berisi thumbnail (atau placeholder), judul, ringkasan, dan tanggal Indonesia. Kolom `isi` tidak diambil di daftar dan tidak ada relasi yang dimuat, jadi jumlah query tetap.
+  - `GET /pengumuman/{slug}`: judul, tanggal, penulis (eager load `penulis`), gambar, video, dan isi. Video YouTube dipasang sebagai iframe `youtube-nocookie` dengan `title` dan `loading="lazy"`; file video unggahan memakai `<video controls>`; tautan yang bukan YouTube diabaikan.
+  - Isi dirender aman dari XSS: `Pengumuman::paragrafIsi()` memecah teks menjadi paragraf dan view memakai `{{ }}` (di-escape), tanpa HTML mentah. Tipografi: lebar baca `max-w-prose`, `leading-7`.
+  - Draf dan pengumuman terjadwal (waktu terbit belum tiba) menghasilkan 404 di daftar maupun detail; isi draf tidak bocor lewat tebakan slug.
+  - Tautan di beranda kini memakai `route('pengumuman.index')` dan `route('pengumuman.show')`.
+- Perintah penting yang dijalankan: `php artisan test`, `npm run build`, `php artisan serve`, uji browser headless (Chrome + puppeteer-core) terhadap server dan database asli
+- File dibuat/diubah: `app/Http/Controllers/PengumumanController.php`, `app/Models/Pengumuman.php`, `routes/web.php`, `resources/views/pengumuman/{index,show}.blade.php`, `resources/views/beranda.blade.php`, `tests/Feature/PengumumanPublikTest.php`, `docs/DESAIN.md`
+- Hasil verifikasi: `php artisan test` 457 lulus (20 test baru: draf dan terjadwal 404, terbit tampil, urutan terbaru, pagination, thumbnail atau placeholder, jumlah query tetap, escape XSS pada judul, ringkasan, dan isi, iframe youtube-nocookie dengan title dan lazy, tautan non-YouTube ditolak, elemen video dengan controls); `npm run build` berhasil; uji browser 18 dari 18 lulus (tamu membuka daftar dan detail, urutan, klik kartu, iframe, draf 404, 375 dan 1280 px terang dan gelap tanpa scroll horizontal dan kontras AA). Tidak ada perubahan data di database.
+- Commit: feat(L25): halaman pengumuman
+- Catatan & risiko: Belum ada pengumuman bergambar atau berfile video di data contoh (seeder hanya punya satu video YouTube), jadi tampilan gambar dan `<video>` diuji lewat PHPUnit; keduanya terisi setelah admin mengelola pengumuman (Langkah berikutnya). Iframe YouTube memerlukan internet. Isi pengumuman berupa teks biasa, belum mendukung format tebal atau tautan.
+- Screenshot: L25-S1-prompt, L25-S2-laporan, L25-S3-log; khusus: `/pengumuman` (desktop dan 375 px), `/pengumuman/jam-buka-selama-libur-akhir-tahun` (dengan video), dan halaman 404 untuk draf (`/pengumuman/rencana-layanan-antar-ke-rumah`).

@@ -9,6 +9,7 @@ use App\Http\Controllers\MasukController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\StatusPendaftaranController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,10 @@ Route::get('/keranjang', [KeranjangController::class, 'show'])->name('keranjang'
 Route::post('/keranjang/tambah', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');
 Route::patch('/keranjang/{menuId}', [KeranjangController::class, 'ubah'])->whereNumber('menuId')->name('keranjang.ubah');
 Route::delete('/keranjang/{menuId}', [KeranjangController::class, 'hapus'])->whereNumber('menuId')->name('keranjang.hapus');
+
+// Pengumuman untuk umum: hanya yang sudah terbit. Draf dan yang terjadwal menghasilkan 404.
+Route::get('/pengumuman', [PengumumanController::class, 'index'])->name('pengumuman.index');
+Route::get('/pengumuman/{slug}', [PengumumanController::class, 'show'])->name('pengumuman.show');
 
 // Cek status pendaftaran: butuh email dan nomor HP yang cocok.
 Route::get('/status-pendaftaran', [StatusPendaftaranController::class, 'show'])->name('status-pendaftaran');
