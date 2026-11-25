@@ -31,7 +31,7 @@ Proyek ini dibuat untuk **uji kompetensi LSP skema Pengembang Web (Web Developer
 
 ## Screenshot
 
-Gambar disimpan di `docs/screenshots/`. Folder ini masih kosong; isi dengan tangkapan layar berikut memakai nama file persis seperti di tabel (format PNG, lebar jendela sekitar 1280 px, kecuali disebut lain). Setelah file ada, gambar langsung tampil di README ini.
+Gambar disimpan di `docs/screenshots/` (PNG, lebar 1280 px, diambil dari data seeder). Tabel di bawah juga menjadi daftar nama file bila gambar perlu diambil ulang.
 
 | Nama file | Halaman yang di-screenshot | Cara membuka | Tampil di README |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Gambar disimpan di `docs/screenshots/`. Folder ini masih kosong; isi dengan tang
 | `verifikasi-pembayaran.png` | Detail verifikasi pembayaran dengan bukti | `/admin/pembayaran` lalu buka satu pembayaran | ![Verifikasi pembayaran](docs/screenshots/verifikasi-pembayaran.png) |
 | `kesehatan-sistem.png` | Halaman kesehatan sistem | `/admin/kesehatan` | ![Kesehatan sistem](docs/screenshots/kesehatan-sistem.png) |
 
-Tangkapan layar bukti pengerjaan tiap langkah (S1 sampai S3) disimpan terpisah di `docs/screenshots/proses/` dan tidak dirujuk dari README ini.
+Gambar tambahan untuk [panduan pengguna](docs/PANDUAN-PENGGUNA.md): `daftar.png`, `masuk.png`, `status-pendaftaran.png`, `checkout.png`, `pesanan-saya.png`, `pengumuman.png`, `admin-verifikasi-akun.png`, `admin-verifikasi-pesanan.png`, `admin-menu.png`, dan `admin-pengumuman.png`. Tangkapan layar bukti pengerjaan tiap langkah (S1 sampai S3) disimpan terpisah di `docs/screenshots/proses/`.
 
 ## Fitur per aktor
 
