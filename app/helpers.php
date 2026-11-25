@@ -15,6 +15,25 @@ if (! function_exists('rupiah')) {
     }
 }
 
+if (! function_exists('rupiah_ringkas')) {
+    /**
+     * Rupiah singkat untuk label sempit (misalnya di atas batang grafik): 950 menjadi "950", 125000 menjadi "125 rb",
+     * 1250000 menjadi "1,3 jt". Hanya untuk tampilan ringkas; angka lengkapnya tetap lewat rupiah().
+     */
+    function rupiah_ringkas(int $n): string
+    {
+        if ($n >= 1_000_000) {
+            return rtrim(rtrim(number_format($n / 1_000_000, 1, ',', '.'), '0'), ',').' jt';
+        }
+
+        if ($n >= 1_000) {
+            return round($n / 1_000).' rb';
+        }
+
+        return (string) $n;
+    }
+}
+
 if (! function_exists('lucide_icon')) {
     /**
      * Ambil isi (elemen di dalam <svg>) ikon Lucide dari paket npm lucide-static.

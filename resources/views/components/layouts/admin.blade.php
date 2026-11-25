@@ -1,11 +1,14 @@
 @props(['title' => null, 'badges' => [], 'admin' => 'Admin Kriuk'])
 
 @php
-    // Jumlah badge: akun menunggu diisi view composer (AppServiceProvider) di semua halaman admin; prop $badges
-    // dari pemanggil menimpa nilai itu. key dipakai untuk mencocokkan, misalnya ['akun' => 2, 'pesanan' => 5].
-    $badgeSemua = array_merge(['akun' => (int) ($akunMenunggu ?? 0)], $badges);
+    // Jumlah badge: akun, pesanan, dan pembayaran menunggu diisi view composer (AppServiceProvider) di semua halaman admin;
+    // prop $badges dari pemanggil menimpa nilai itu. key dipakai untuk mencocokkan, misalnya ['akun' => 2, 'pesanan' => 5].
+    $badgeSemua = array_merge($menunggu ?? ['akun' => 0, 'pesanan' => 0, 'pembayaran' => 0], $badges);
+    // Badge yang diperbarui polling lewat store Alpine "menunggu". Halaman uji desain (yang mengirim $badges sendiri) tidak dipoling.
+    $berhubungan = ['akun', 'pesanan', 'pembayaran'];
+    $pantau = auth()->check() && $badges === [];
     $menu = [
-        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => url('/admin'), 'ikon' => 'layout-dashboard', 'aktif' => request()->is('admin')],
+        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => route('admin.dashboard'), 'ikon' => 'layout-dashboard', 'aktif' => request()->is('admin')],
         ['key' => 'akun', 'label' => 'Akun', 'href' => route('admin.akun.index'), 'ikon' => 'users', 'aktif' => request()->is('admin/akun*')],
         ['key' => 'pesanan', 'label' => 'Pesanan', 'href' => url('/admin/pesanan'), 'ikon' => 'receipt-text', 'aktif' => request()->is('admin/pesanan*')],
         ['key' => 'pembayaran', 'label' => 'Pembayaran', 'href' => url('/admin/pembayaran'), 'ikon' => 'credit-card', 'aktif' => request()->is('admin/pembayaran*')],
@@ -19,7 +22,8 @@
 <head>
     @include('partials.head', ['title' => $title ? $title.' (Admin)' : 'Admin'])
 </head>
-<body class="bg-background font-sans" x-data="{ menu: false }" x-on:keydown.escape="menu = false">
+<body class="bg-background font-sans" x-data="{ menu: false }" x-on:keydown.escape="menu = false"
+      x-init="$store.menunggu.isi(@js($badgeSemua))">
     <a href="#konten" class="sr-only z-[70] rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Lewati ke konten</a>
 
     {{-- Mobile: header, lalu sidebar (bisa dilipat), lalu konten. Desktop (md+): sidebar di kolom kiri, header dan konten di kolom kanan. --}}
@@ -72,7 +76,12 @@
                                class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">
                                 <x-icon :name="$item['ikon']" />
                                 <span class="flex-1">{{ $item['label'] }}</span>
-                                @if ($jumlah > 0)
+                                @if ($pantau && in_array($item['key'], $berhubungan, true))
+                                    {{-- Angka dari store Alpine (diperbarui polling); nilai dari server tampil dulu dan tanpa JavaScript. --}}
+                                    <x-badge tone="brand" class="font-mono tabular-nums" x-show="$store.menunggu.{{ $item['key'] }} > 0" :x-cloak="$jumlah === 0">
+                                        <span x-text="$store.menunggu.{{ $item['key'] }}">{{ $jumlah }}</span><span class="sr-only"> menunggu</span>
+                                    </x-badge>
+                                @elseif ($jumlah > 0)
                                     <x-badge tone="brand" class="font-mono tabular-nums">{{ $jumlah }}<span class="sr-only"> menunggu</span></x-badge>
                                 @endif
                             </a>
@@ -86,6 +95,10 @@
             {{ $slot }}
         </main>
     </div>
+
+    @if ($pantau)
+        <div x-data="pantauAdmin(@js(['url' => route('admin.menunggu')]))" x-on:visibilitychange.document="kembaliTerlihat()" hidden></div>
+    @endif
 
     <x-toast />
 </body>

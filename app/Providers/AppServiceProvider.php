@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\StatusAkun;
 use App\Models\User;
+use App\Queries\DashboardQuery;
 use App\Support\Keranjang;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
@@ -42,10 +43,10 @@ class AppServiceProvider extends ServiceProvider
         // Tampilan pagination sendiri (Indonesia, kontras AA) menggantikan bawaan Laravel.
         Paginator::defaultView('pagination.kriuk');
 
-        // Jumlah akun menunggu verifikasi untuk badge di sidebar admin. Dijalankan setiap layout admin dirender,
+        // Jumlah akun, pesanan, dan pembayaran yang menunggu tindakan admin, untuk badge di sidebar. Dijalankan setiap layout admin dirender,
         // jadi badge muncul di semua halaman admin tanpa tiap controller harus mengirimnya.
         View::composer('components.layouts.admin', function ($view) {
-            $view->with('akunMenunggu', User::pelanggan()->where('status_akun', StatusAkun::Menunggu)->count());
+            $view->with('menunggu', (new DashboardQuery)->menunggu());
         });
 
         // Gate "admin": dipakai lewat Gate::allows('admin'), $user->can('admin'), atau @can('admin') di Blade.

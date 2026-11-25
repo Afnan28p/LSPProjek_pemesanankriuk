@@ -463,3 +463,11 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - `/pengumuman/{slug}`: `<article>` dengan `h1`, tanggal lengkap (`<time>`), penulis, gambar 16:9, video, lalu isi. Isi memakai lebar baca `max-w-prose`, `text-base leading-7`, ringkasan sebagai paragraf pembuka berwarna muted, dan tiap paragraf `whitespace-pre-line` agar baris baru tunggal dipertahankan.
 - Video: tautan YouTube valid dipasang sebagai `iframe` `youtube-nocookie.com` (dengan `title` yang menyebut judul, `loading="lazy"`, `referrerpolicy`, dan `allow` yang minimal); file video unggahan memakai `<video controls preload="metadata">` dengan gambar pengumuman sebagai poster. Tautan yang bukan YouTube tidak pernah dipasang ke iframe.
 - Keamanan isi: isi diperlakukan sebagai teks biasa. `Pengumuman::paragrafIsi()` memecah per baris kosong dan view menampilkannya dengan `{{ }}` (di-escape), jadi HTML dan `<script>` tampil apa adanya dan tidak dijalankan.
+
+## Bagian 10 – Dashboard admin (Langkah 26)
+
+- Kartu stat: `x-stat` dibungkus tautan ke halaman yang menanganinya (cincin fokus pada tautan, `group-hover:bg-muted/50`). Prop baru `xText` menggantikan angka dengan ekspresi Alpine (`$store.menunggu.pesanan`, dst.) sehingga tiga kartu "menunggu" ikut berubah saat polling; angka dari server tetap tampil tanpa JavaScript.
+- Badge sidebar admin: untuk akun, pesanan, dan pembayaran angkanya dibaca dari store Alpine `menunggu` (`x-show` bila lebih dari 0, `x-cloak` bila server mengirim 0), sedangkan badge lain tetap statis. Halaman uji desain yang mengirim `$badges` sendiri tidak dipoling.
+- Grafik batang CSS (`<ol>` tujuh kolom): batang monokrom `bg-foreground/70`, batang hari ini `bg-brand`, tinggi maksimum 112 px dan hari tanpa pendapatan diberi garis 2 px, label angka ringkas (`rupiah_ringkas`: "60 rb", "1,3 jt") di atas batang, nama hari dan tanggal di bawah. Batang dan label singkat `aria-hidden`; pembaca layar mendapat kalimat lengkap per hari ("Selasa, 24 November: Rp 50.000").
+- Tabel menu terlaris memakai `x-table` (kolom rata kanan mono untuk Terjual dan Omzet); empty state bila belum ada penjualan.
+- Polling (`resources/js/admin.js`, `pantauAdmin`): tiap 15 detik ke `/admin/menunggu`, hanya saat tab terlihat; toast "Ada pesanan baru", "Ada bukti pembayaran baru", atau "Ada pendaftar akun baru" hanya bila jumlahnya naik.

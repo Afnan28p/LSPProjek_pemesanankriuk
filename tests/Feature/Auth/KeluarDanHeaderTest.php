@@ -79,7 +79,7 @@ class KeluarDanHeaderTest extends TestCase
         $this->actingAs(User::factory()->admin()->create(['name' => 'Admin Kriuk']))
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Dashboard (Langkah 26)')
+            ->assertSee('Ringkasan')
             ->assertSee('Admin Kriuk')
             ->assertSee('action="'.route('logout').'"', false)
             ->assertSee('Keluar');

@@ -423,20 +423,21 @@ class VerifikasiAkunTest extends TestCase
         // Dashboard adalah halaman lain di luar daftar akun.
         $this->actingAs($this->admin)->get('/admin')
             ->assertOk()
-            ->assertSee('3<span class="sr-only"> menunggu</span>', false);
+            ->assertSee('$store.menunggu.akun">3</span><span class="sr-only"> menunggu</span>', false);
 
-        $this->get('/admin/akun')->assertSee('3<span class="sr-only"> menunggu</span>', false);
+        $this->get('/admin/akun')->assertSee('$store.menunggu.akun">3</span><span class="sr-only"> menunggu</span>', false);
     }
 
     public function test_badge_hilang_bila_tidak_ada_akun_menunggu_dan_berkurang_setelah_aksi(): void
     {
         $target = $this->menunggu();
 
-        $this->actingAs($this->admin)->get('/admin')->assertSee('<span class="sr-only"> menunggu</span>', false);
+        // Badge selalu ada di HTML (angkanya diperbarui polling); tanpa akun menunggu ia disembunyikan (x-cloak) dan angkanya 0.
+        $this->actingAs($this->admin)->get('/admin')->assertSee('$store.menunggu.akun">1</span>', false);
 
         $this->post("/admin/akun/{$target->id}/terima");
 
-        $this->get('/admin')->assertDontSee('<span class="sr-only"> menunggu</span>', false);
+        $this->get('/admin')->assertSee('$store.menunggu.akun">0</span>', false)->assertDontSee('$store.menunggu.akun">1</span>', false);
     }
 
     // ---- alur lengkap -------------------------------------------------------------------------
