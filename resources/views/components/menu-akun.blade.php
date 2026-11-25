@@ -5,7 +5,7 @@
 
 {{-- Menu akun di header untuk pengguna yang sudah login. Keluar memakai form POST (bukan tautan GET). --}}
 <div x-data="{ buka: false }" class="relative" x-on:keydown.escape="if (buka) { buka = false; $refs.tombol.focus() }" x-on:click.outside="buka = false">
-    <x-button x-ref="tombol" variant="ghost" size="sm" class="max-sm:size-8 max-sm:px-0" aria-haspopup="true"
+    <x-button x-ref="tombol" variant="ghost" size="sm" class="max-sm:size-10 max-sm:px-0" aria-haspopup="true"
               x-on:click="buka = !buka" x-bind:aria-expanded="buka.toString()" aria-label="Menu akun {{ $user->name }}">
         <x-icon name="user" />
         <span class="max-w-24 truncate max-sm:hidden">{{ $namaDepan }}</span>
@@ -21,16 +21,16 @@
 
         <ul class="py-1">
             @if ($user->isAdmin())
-                <li><a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="layout-dashboard" />Dashboard admin</a></li>
+                <li><a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 rounded-lg px-2 py-2.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="layout-dashboard" />Dashboard admin</a></li>
             @else
-                <li><a href="{{ url('/pesanan') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="receipt-text" />Pesanan saya</a></li>
-                <li><a href="{{ route('akun') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="user" />Akun saya</a></li>
+                <li><a href="{{ url('/pesanan') }}" class="flex items-center gap-2 rounded-lg px-2 py-2.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="receipt-text" />Pesanan saya</a></li>
+                <li><a href="{{ route('akun') }}" class="flex items-center gap-2 rounded-lg px-2 py-2.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><x-icon name="user" />Akun saya</a></li>
             @endif
         </ul>
 
         <form method="POST" action="{{ route('logout') }}" class="border-t border-line pt-1">
             @csrf
-            <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+            <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
                 <x-icon name="log-out" />
                 Keluar
             </button>

@@ -4,7 +4,7 @@
      jumlah = ekspresi angka, kurang/tambah = aksi saat tombol ditekan.
      Nama menu untuk label aksesibilitas: "nama" (teks tetap) atau "namaExpr" (ekspresi Alpine, di dalam x-for). --}}
 @php
-    $kelasTombol = 'inline-flex size-8 items-center justify-center outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-40';
+    $kelasTombol = 'inline-flex size-10 items-center justify-center outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-40';
 @endphp
 
 <div role="group" {{ $attributes->merge(['class' => 'inline-flex items-center rounded-lg border border-control bg-background']) }}>

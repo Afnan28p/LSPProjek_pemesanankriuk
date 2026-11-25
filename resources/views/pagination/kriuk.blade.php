@@ -2,7 +2,7 @@
      Menggantikan tampilan bawaan Laravel yang berbahasa Inggris. Didaftarkan di AppServiceProvider (Paginator::defaultView). --}}
 @if ($paginator->hasPages())
     @php
-        $kelasTombol = 'inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
+        $kelasTombol = 'inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
     @endphp
 
     <nav role="navigation" aria-label="Navigasi halaman" class="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">

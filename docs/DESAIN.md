@@ -518,3 +518,7 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Kartu: `<section>` bergaris dengan judul, badge status (`success` OK, `warning` Peringatan, `destructive` Gagal), ringkasan satu kalimat, daftar `dl` berisi label muted dan nilai mono `tabular-nums` rata kanan. Disk punya batang pemakaian tipis sebagai pelengkap (angkanya tetap tertulis). Jumlah baris per tabel berupa daftar tiga kolom, permintaan terlambat berupa daftar jalur mono dengan durasi.
 - Log alert: `<pre tabindex="0">` mono kecil, `max-h-72 overflow-auto`, isi di-escape.
 - Auto-refresh 30 detik dan tombol Periksa ulang memuat `?partial=1` dan mengganti isinya tanpa reload (hanya saat tab terlihat).
+
+### Ukuran target sentuh (Langkah 36)
+
+Semua kontrol yang bisa diklik (tombol, input, select, tab, tautan navigasi, sakelar, tombol tutup toast) minimal 40 x 40 px: `x-button` default, `sm`, dan `xs` setinggi `h-10`, ikon `size-10`, lebar minimum `min-w-10`; `x-input` dan `x-select` `h-10`. Tautan di dalam kalimat dikecualikan (WCAG 2.5.8).

@@ -133,6 +133,7 @@
 
                 <form method="POST" action="{{ route('admin.pembayaran.tolak', $pembayaran) }}" class="mt-4 grid gap-4" novalidate>
                     @csrf
+                    <x-ringkasan-galat :kolom="['catatan']" />
                     <input type="hidden" name="ke" value="detail">
 
                     <x-field label="Catatan penolakan" name="catatan" hint="Catatan ini terlihat oleh pelanggan di atas form unggah ulang." required>

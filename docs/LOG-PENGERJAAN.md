@@ -600,3 +600,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(L35): perbaikan hasil audit keamanan dan performa
 - Catatan & risiko: Content-Security-Policy belum dipasang karena Alpine.js membutuhkan `unsafe-eval`. Waktu diukur di PHP CLI tanpa opcache sehingga bermakna sebagai perbandingan, bukan angka produksi. Satu putaran ukur sempat lebih lambat karena kebisingan mesin dan diulang. Agregasi menu terlaris ±55 ms pada ~2.300 pesanan per 7 hari, tidak di-cache. Tidak ada `migrate:fresh` dan tidak ada push.
 - Screenshot: L35-S1-prompt, L35-S2-laporan, L35-S3-log; khusus: isi `docs/AUDIT.md` (dua tabel), header respons di tab Network (`X-Content-Type-Options`, `Referrer-Policy`), dan respons 429 pada `/daftar` setelah 10 percobaan.
+
+
+## Langkah 36 – Audit tampilan
+- Tanggal: 25 November 2026, WIB
+- Tujuan: Memeriksa dan memperbaiki tampilan semua halaman di 375/768/1280 px, tema terang dan gelap, tanpa menambah fitur.
+- Yang dikerjakan:
+  - Skrip Chrome headless (di luar repository) mengukur 30 halaman dari `route:list` x 3 lebar x 2 tema = 180 kombinasi: overflow, teks terpotong, target sentuh, `alt`, nama tombol, kontras AA dari warna terrender, dan 10 halaman ditelusuri dengan Tab untuk indikator fokus.
+  - Temuan nyata: target sentuh di bawah 40 px di hampir semua halaman (tombol 32-36 px, input 36 px, tab 38 px, wordmark, sakelar, tombol tutup toast 24 px) dan lima form tolak tanpa ringkasan galat. Overflow, kontras, `alt`, dan fokus keyboard sudah bersih.
+  - Perbaikan di komponen bersama (`x-button`, `x-input`, `x-select`, `x-checkbox`, wordmark, toast, tema, menu akun, stepper, pagination) dan kelas pada navigasi dan tab, bukan per halaman. Ringkasan galat ditambahkan pada kelima form tolak.
+  - Pemindaian larangan anti "AI slop" (bayangan tebal, gradien, blur, emoji, Title Case, lorem ipsum): bersih. Empty state dan toast: konsisten. `/_desain` dan `/_uji-error` hanya di `local`; test diperluas.
+  - Tabel "Tampilan" ditambahkan ke `docs/AUDIT.md`; catatan ukuran target sentuh ke `docs/DESAIN.md`.
+- Perintah penting yang dijalankan: `php artisan route:list --json`, `php artisan serve --port=8001` (debugbar mati, sementara), skrip puppeteer-core, `php artisan test`, `npm run build`
+- File dibuat/diubah: `resources/views/components/{button,input,select,checkbox,wordmark,toast,theme-toggle,menu-akun,password-input,stepper}.blade.php`, `resources/views/components/layouts/{admin,app,galat}.blade.php`, `resources/views/{beranda,desain}.blade.php`, `resources/views/menu/index.blade.php`, `resources/views/pagination/kriuk.blade.php`, `resources/views/pesanan/index.blade.php`, `resources/views/admin/{akun,menu,pembayaran,pesanan}/*.blade.php`, `tests/Feature/LayoutTest.php`, `docs/AUDIT.md`, `docs/DESAIN.md`
+- Hasil verifikasi: `php artisan test` 727 lulus; `npm run build` berhasil. Pengukuran ulang: dari 180 kombinasi bermasalah menjadi 22 yang semuanya false positive (tautan kartu dengan area klik seluruh kartu, label sakelar `max-lg:sr-only`). Tampilan 375 px beranda dan dashboard admin diperiksa visual, header tidak sesak.
+- Commit: style(L36): perbaikan hasil audit tampilan
+- Catatan & risiko: Kontrol lebih besar membuat tombol kecil di tabel admin sedikit lebih tinggi. Tidak diuji dengan pembaca layar atau perangkat sentuh fisik. Skrip audit tidak ikut repository.
+- Screenshot: L36-S1-prompt, L36-S2-laporan, L36-S3-log; khusus: `/` dan `/menu` di 375 px (header dan chip kategori), `/admin/menu` (sakelar), modal tolak di `/admin/pembayaran` dengan ringkasan galat, tabel "Tampilan" di `docs/AUDIT.md`.

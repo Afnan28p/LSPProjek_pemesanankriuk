@@ -143,7 +143,7 @@
                 <div>
                     <p class="font-mono text-xs text-muted-foreground">Aksen brand, dipakai hemat</p>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                        <button type="button" class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:opacity-90">Tambah ke keranjang</button>
+                        <button type="button" class="rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-brand-foreground hover:opacity-90">Tambah ke keranjang</button>
                         <x-badge tone="brand">Promo</x-badge>
                         <x-badge tone="success">Diterima</x-badge>
                         <x-badge tone="warning">Menunggu</x-badge>

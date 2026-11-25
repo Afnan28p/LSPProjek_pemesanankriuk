@@ -31,7 +31,7 @@
         <nav aria-label="Filter status menu" class="mt-6 flex flex-wrap gap-x-1 border-b border-line">
             @foreach ([[false, 'Aktif', $jumlahAktif], [true, 'Terhapus', $jumlahTerhapus]] as [$nilai, $label, $jumlah])
                 <a href="{{ route('admin.menu.index', $filter(['status' => $nilai ? 'terhapus' : null])) }}" @if ($terhapus === $nilai) aria-current="page" @endif
-                   class="-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $terhapus === $nilai ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground' }}">
+                   class="-mb-px flex min-h-10 items-center gap-1.5 border-b-2 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $terhapus === $nilai ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground' }}">
                     {{ $label }}
                     <span class="rounded-md bg-muted px-1.5 font-mono text-xs text-foreground tabular-nums">{{ $jumlah }}</span>
                 </a>
@@ -115,7 +115,7 @@
                                         <x-table.td>
                                             <button type="button" role="switch" x-on:click="ubah('{{ $kolom }}')" x-bind:aria-checked="{{ $kolom }}.toString()" aria-checked="{{ $m->{$kolom} ? 'true' : 'false' }}"
                                                     x-bind:disabled="sibuk" aria-label="{{ $kolom === 'tersedia' ? 'Tersedia' : 'Populer' }}: {{ $m->nama }}"
-                                                    class="group inline-flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
+                                                    class="group inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
                                                 <span class="relative inline-block h-5 w-9 shrink-0 rounded-full border border-control transition-colors {{ $m->{$kolom} ? 'bg-foreground' : 'bg-muted' }}"
                                                       x-bind:class="{{ $kolom }} ? 'bg-foreground' : 'bg-muted'">
                                                     <span class="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-background transition-transform {{ $m->{$kolom} ? 'translate-x-4' : 'bg-muted-foreground' }}"

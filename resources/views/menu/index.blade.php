@@ -66,12 +66,12 @@
             <ul class="flex gap-2 overflow-x-auto p-4 [scrollbar-width:thin]">
                 <li class="shrink-0">
                     <a href="{{ $tautan(['kategori' => null]) }}" @if (! $kategoriAktif) aria-current="page" @endif
-                       class="inline-flex h-9 items-center rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring {{ ! $kategoriAktif ? 'border-foreground bg-foreground font-medium text-background' : 'border-border bg-background hover:bg-muted' }}">Semua menu</a>
+                       class="inline-flex h-10 items-center rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring {{ ! $kategoriAktif ? 'border-foreground bg-foreground font-medium text-background' : 'border-border bg-background hover:bg-muted' }}">Semua menu</a>
                 </li>
                 @foreach ($kategori as $k)
                     <li class="shrink-0">
                         <a href="{{ $tautan(['kategori' => $k->slug]) }}" @if ($kategoriAktif?->is($k)) aria-current="page" @endif
-                           class="inline-flex h-9 items-center rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $kategoriAktif?->is($k) ? 'border-foreground bg-foreground font-medium text-background' : 'border-border bg-background hover:bg-muted' }}">{{ $k->nama }}</a>
+                           class="inline-flex h-10 items-center rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $kategoriAktif?->is($k) ? 'border-foreground bg-foreground font-medium text-background' : 'border-border bg-background hover:bg-muted' }}">{{ $k->nama }}</a>
                     </li>
                 @endforeach
             </ul>

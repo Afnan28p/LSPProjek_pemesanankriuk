@@ -52,11 +52,11 @@
         <h2 id="judul-kategori" class="sr-only">Kategori menu</h2>
         <ul class="flex gap-2 overflow-x-auto p-4 [scrollbar-width:thin]">
             <li class="shrink-0">
-                <a href="{{ route('menu') }}" class="inline-flex h-9 items-center rounded-lg border border-foreground bg-foreground px-3 text-sm font-medium whitespace-nowrap text-background outline-none focus-visible:ring-2 focus-visible:ring-ring">Semua menu</a>
+                <a href="{{ route('menu') }}" class="inline-flex h-10 items-center rounded-lg border border-foreground bg-foreground px-3 text-sm font-medium whitespace-nowrap text-background outline-none focus-visible:ring-2 focus-visible:ring-ring">Semua menu</a>
             </li>
             @foreach ($kategori as $k)
                 <li class="shrink-0">
-                    <a href="{{ route('menu', ['kategori' => $k->slug]) }}" class="inline-flex h-9 items-center rounded-lg border border-border bg-background px-3 text-sm whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{{ $k->nama }}</a>
+                    <a href="{{ route('menu', ['kategori' => $k->slug]) }}" class="inline-flex h-10 items-center rounded-lg border border-border bg-background px-3 text-sm whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{{ $k->nama }}</a>
                 </li>
             @endforeach
         </ul>

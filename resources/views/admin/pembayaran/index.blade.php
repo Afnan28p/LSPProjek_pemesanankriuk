@@ -33,7 +33,7 @@
             @foreach ($tabs as $nilai => $label)
                 <a href="{{ route('admin.pembayaran.index', array_filter(['status' => $nilai === 'menunggu' ? null : $nilai, 'q' => $cari])) }}"
                    @if ($status === $nilai) aria-current="page" @endif
-                   class="-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $status === $nilai ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground' }}">
+                   class="-mb-px flex min-h-10 items-center gap-1.5 border-b-2 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $status === $nilai ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground' }}">
                     {{ $label }}
                     <span class="rounded-md bg-muted px-1.5 font-mono text-xs text-foreground tabular-nums">{{ $hitung[$nilai] }}</span>
                 </a>
@@ -141,6 +141,7 @@
 
             <form method="POST" x-bind:action="bayar.tolak" class="mt-4 grid gap-4" novalidate>
                 @csrf
+                <x-ringkasan-galat :kolom="['catatan']" />
                 @foreach ($filterForm as $nama => $nilai)
                     <input type="hidden" name="{{ $nama }}" value="{{ $nilai }}">
                 @endforeach

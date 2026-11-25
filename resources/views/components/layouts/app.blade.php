@@ -40,7 +40,7 @@
                         @foreach ($menu as $item)
                             <li>
                                 <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
-                                   class="rounded-lg px-2.5 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">{{ $item['label'] }}</a>
+                                   class="inline-flex min-h-10 items-center rounded-lg px-2.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">{{ $item['label'] }}</a>
                             </li>
                         @endforeach
                     </ul>

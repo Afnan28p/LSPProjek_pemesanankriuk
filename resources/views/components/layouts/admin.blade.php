@@ -81,7 +81,7 @@
                         @php $jumlah = (int) ($badgeSemua[$item['key']] ?? 0); @endphp
                         <li>
                             <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
-                               class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">
+                               class="flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">
                                 <x-icon :name="$item['ikon']" />
                                 <span class="flex-1">{{ $item['label'] }}</span>
                                 @if ($pantau && in_array($item['key'], $berhubungan, true))

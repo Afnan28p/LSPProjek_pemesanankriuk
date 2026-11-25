@@ -6,7 +6,7 @@
 ])
 
 @php
-    $dasar = 'inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4';
+    $dasar = 'inline-flex min-w-10 shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4';
 
     $varian = [
         'default' => 'bg-primary text-primary-foreground hover:bg-primary/80',
@@ -19,11 +19,11 @@
     ];
 
     $ukuran = [
-        'default' => 'h-9 gap-1.5 px-2.5',
-        'xs' => 'h-6 gap-1 rounded-md px-2 text-xs [&_svg:not([class*=size-])]:size-3',
-        'sm' => 'h-8 gap-1 rounded-md px-2.5',
+        'default' => 'h-10 gap-1.5 px-2.5',
+        'xs' => 'h-10 gap-1 rounded-md px-2 text-xs [&_svg:not([class*=size-])]:size-3',
+        'sm' => 'h-10 gap-1 rounded-md px-2.5',
         'lg' => 'h-10 gap-1.5 px-3',
-        'icon' => 'size-9',
+        'icon' => 'size-10',
     ];
 
     throw_unless(isset($varian[$variant]), InvalidArgumentException::class, "Varian button tidak dikenal: {$variant}");

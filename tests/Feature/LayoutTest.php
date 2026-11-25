@@ -33,7 +33,13 @@ class LayoutTest extends TestCase
     public function test_halaman_uji_desain_hanya_ada_di_lingkungan_local(): void
     {
         // Lingkungan tes bukan "local", jadi route /_desain tidak didaftarkan.
-        $this->get('/_desain')->assertNotFound();
+        foreach (['/_desain', '/_desain/admin', '/_desain/auth', '/_uji-error'] as $url) {
+            $this->get($url)->assertNotFound();
+        }
+
+        // Tidak ada satu pun rute berawalan underscore (rute khusus pengembangan) di luar lingkungan local.
+        $rute = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->map->uri()->filter(fn ($uri) => str_starts_with($uri, '_'));
+        $this->assertSame([], $rute->values()->all());
     }
 
     public function test_modal_konfirmasi_dengan_action_menyertakan_csrf_dan_method_spoofing(): void

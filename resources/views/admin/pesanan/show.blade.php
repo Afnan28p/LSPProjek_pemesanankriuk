@@ -176,6 +176,7 @@
 
                 <form method="POST" action="{{ route('admin.pesanan.tolak', $pesanan) }}" class="mt-4 grid gap-4" novalidate>
                     @csrf
+                    <x-ringkasan-galat :kolom="['alasan']" />
                     <input type="hidden" name="ke" value="detail">
 
                     <x-field label="Alasan penolakan" name="alasan" hint="Alasan ini terlihat oleh pelanggan di halaman pesanannya." required>

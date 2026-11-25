@@ -63,3 +63,30 @@ Perbaikan: migration `2026_11_25_210238_tambah_index_performa.php` (indeks `pesa
 - Agregasi "menu terlaris" di dashboard sekitar 55 ms pada ~2.300 pesanan dalam 7 hari. Wajar untuk skala ujian; bila lalu lintas besar, hasilnya bisa disimpan di cache beberapa menit. Tidak dibuat karena itu fitur baru dan data dashboard sebaiknya real-time.
 - Angka waktu diambil dari PHP CLI tanpa opcache dan `config:cache`/`route:cache`; di server produksi akan lebih kecil. Jalankan `php artisan optimize` saat deploy.
 - Rate limit memakai penyimpan cache bawaan (database); di balik proxy, pastikan IP klien diteruskan dengan benar (trusted proxies) agar pembatasan per IP tidak menghitung semua orang sebagai satu.
+
+## 4. Tampilan (Langkah 36)
+
+Pengukuran otomatis dengan Chrome headless terhadap 30 halaman dari `route:list` (12 publik termasuk 404 dan tiga halaman `/_desain`, 5 pelanggan, 13 admin) pada 375, 768, dan 1280 px, tema terang dan gelap: 180 kombinasi. Yang diperiksa: overflow horizontal, teks terpotong, target sentuh minimal 40 px, `alt` gambar, tombol/tautan tanpa nama, kontras teks AA (4,5:1; 3:1 untuk teks besar) dari warna yang benar-benar dirender, serta tab keyboard (10 halaman, 375 terang dan 1280 gelap) untuk indikator fokus. Debugbar dimatikan saat mengukur karena elemennya hanya ada di lingkungan lokal. Sebelum perbaikan semua 180 kombinasi memuat temuan target sentuh; sesudahnya 22 sisa yang semuanya false positive (dijelaskan di bawah tabel).
+
+| Halaman | Temuan | Perbaikan |
+|---|---|---|
+| Semua halaman (header) | Tombol tema, keranjang, menu akun, wordmark "Kriuk." dan tautan navigasi berukuran 26-36 px | `x-button`: default dan `sm` menjadi `h-10`, `icon` `size-10`, `xs` `h-10`, lebar minimum `min-w-10`; wordmark `min-h-10`; tautan navigasi dan item menu akun/tema `min-h-10` atau `py-2.5` |
+| Semua form | Input, select, dan checkbox setinggi 36 px atau label 20 px; tombol tampilkan kata sandi 28 px | `x-input` dan `x-select` `h-10`; `x-checkbox` `min-h-10`; tombol mata `size-10` |
+| `/`, `/menu` | Chip kategori 36 px, tombol Cari/Tambah 32-36 px, pagination 32 px | Chip `h-10`; tombol lewat `x-button`; pagination `h-10 min-w-10` |
+| `/keranjang` | Tombol stepper `size-8` | `size-10` |
+| `/pesanan`, `/admin/*` (tab) | Tab status 38 px | `min-h-10` |
+| `/admin/*` (sidebar) | Tautan sidebar 36 px | `min-h-10` |
+| `/admin/menu` | Sakelar Tersedia/Populer 36x20 px | `min-h-10 min-w-10` |
+| Toast (semua halaman) | Tombol tutup 24 px | `size-10` dengan margin negatif agar tinggi toast tetap |
+| 404/500 (`layouts/galat`) | Wordmark 36 px | `min-h-10` |
+| `/admin/akun`, `/admin/pembayaran`, `/admin/pembayaran/{id}`, `/admin/pesanan`, `/admin/pesanan/{kode}` | Form tolak (alasan/catatan wajib) hanya menampilkan pesan di bawah kolom, tanpa ringkasan galat seperti form lain | `x-ringkasan-galat` ditambahkan pada kelima form tolak |
+| Larangan anti "AI slop" (semua view, CSS, JS) | Dipindai: `shadow-xl/2xl`, `rounded-3xl`, `backdrop-blur`, gradien, `bg-clip-text`, Inter/Poppins, lorem ipsum, emoji, heading Title Case | Tidak ada pelanggaran ("Menu Kriuk" memakai nama diri) |
+| Kontras AA | Tidak ada teks di bawah 4,5:1 (3:1 untuk teks besar) di 180 kombinasi | Tidak perlu |
+| Overflow horizontal dan teks terpotong | Tidak ada pada 375, 768, 1280 | Tidak perlu |
+| `alt` gambar dan nama tombol | Semua `<img>` punya `alt`; semua tombol dan tautan punya nama | Tidak perlu |
+| Fokus keyboard | 10 halaman ditelusuri dengan Tab: semua elemen menampilkan indikator (kartu menu memakai cincin pada kartu) | Tidak perlu |
+| Konsistensi: empty state | Semua daftar (menu, pesanan, pengumuman, keranjang, akun, pembayaran, pesanan admin, pengumuman admin, menu admin) memakai `x-empty-state` | Tidak perlu |
+| Konsistensi: toast | Semua aksi pengubah data mengalihkan dengan flash `success`/`error` atau membalas JSON yang ditampilkan wrapper fetch sebagai toast | Tidak perlu |
+| `/_desain`, `/_desain/admin`, `/_desain/auth`, `/_uji-error` | Hanya didaftarkan bila `APP_ENV=local` | Test diperluas: keempat alamat 404 di luar local dan tidak ada rute berawalan `_` |
+
+Hasil pengukuran yang bukan masalah (false positive skrip): tautan atau tombol judul kartu di `/menu` dan `/pesanan` tampak 20 px karena area kliknya seluruh kartu lewat `::after`, dan fokusnya tampil sebagai cincin di kartu (`has-focus-within:ring-2`); label sakelar `/admin/menu` memakai `max-lg:sr-only`, sehingga terdeteksi "terpotong" di layar kecil padahal tetap terbaca pembaca layar. Tidak diuji: pembaca layar sungguhan dan perangkat sentuh fisik.
