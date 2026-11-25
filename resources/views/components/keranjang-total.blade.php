@@ -6,8 +6,8 @@
         <output class="font-mono text-lg font-semibold tabular-nums" x-text="$store.keranjang.totalFormat"></output>
     </div>
 
-    {{-- Halaman checkout dibuat di Langkah 22. Tamu otomatis diminta masuk dulu. --}}
-    <x-button href="{{ url('/checkout') }}" variant="brand" size="lg" class="w-full">Lanjut ke checkout</x-button>
+    {{-- Tamu otomatis diminta masuk dulu, lalu dikembalikan ke checkout. --}}
+    <x-button href="{{ route('checkout') }}" variant="brand" size="lg" class="w-full">Lanjut ke checkout</x-button>
 
     {{ $slot }}
 </div>

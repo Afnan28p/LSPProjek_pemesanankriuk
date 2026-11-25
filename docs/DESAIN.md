@@ -433,3 +433,9 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Bar total di `/keranjang` pada mobile `fixed` tepat di atas navigasi bawah (`bottom: 3.5rem + 1px border + safe-area`).
 - Aturan interaksi: tampilan hanya berubah setelah server membalas (server sumber kebenaran). Permintaan diantre satu per satu, dan tombol "+" menghitung jumlah barunya saat giliran tiba, bukan saat diklik, supaya klik cepat tidak mengirim angka yang sama.
 
+
+## Bagian 6 – Checkout (Langkah 22)
+
+- Halaman `/checkout` satu kolom di dalam `x-panel`: tipe layanan (`x-radio-card` dalam `fieldset` + `legend`, bawaan "Makan di tempat"), catatan (`x-field` + `x-textarea`, maksimal 255, placeholder contoh, penghitung `0/255`), ringkasan pesanan (nama, `jumlah x harga`, subtotal, total mono `tabular-nums`), lalu tombol "Kembali ke keranjang" dan "Kirim pesanan" (varian `brand`).
+- Mencegah kirim ganda: tombol kirim `disabled` dan berubah menjadi "Mengirim pesanan..." begitu form dikirim (Alpine); event `pageshow` mengaktifkannya lagi bila pengguna kembali dengan tombol back. Pengaman sebenarnya ada di server (token sekali pakai).
+- Halaman `/pesanan/{kode}` sementara memakai `x-badge` dari `status->tone()` dan daftar isi pesanan dari snapshot detail. Tampilan lengkap menyusul di Langkah 23.

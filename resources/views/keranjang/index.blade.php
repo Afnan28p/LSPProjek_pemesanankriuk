@@ -45,7 +45,7 @@
                         <span class="text-sm text-muted-foreground">Total ({{ $ringkasan['jumlah'] }} porsi)</span>
                         <span class="font-mono text-lg font-semibold tabular-nums">{{ $ringkasan['totalFormat'] }}</span>
                     </div>
-                    <x-button href="{{ url('/checkout') }}" variant="brand" size="lg" class="mt-3 w-full">Lanjut ke checkout</x-button>
+                    <x-button href="{{ route('checkout') }}" variant="brand" size="lg" class="mt-3 w-full">Lanjut ke checkout</x-button>
                 @endif
             </noscript>
         </x-panel>

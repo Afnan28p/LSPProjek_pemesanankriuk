@@ -3,10 +3,12 @@
 use App\Http\Controllers\Admin\VerifikasiAkunController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\MasukController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\PesananController;
 use App\Http\Controllers\StatusPendaftaranController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +64,13 @@ Route::middleware(['auth', 'akun.diterima', 'role:pelanggan'])->group(function (
     Route::get('/akun', [AkunController::class, 'show'])->name('akun');
     Route::patch('/akun', [AkunController::class, 'perbaruiProfil'])->name('akun.profil');
     Route::put('/akun/kata-sandi', [AkunController::class, 'gantiKataSandi'])->name('akun.kata-sandi');
+
+    // Checkout: tamu diarahkan ke /masuk lalu kembali ke sini (url.intended).
+    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.simpan');
+
+    // Dicari lewat kolom kode (KRK-...), bukan id. Kepemilikan diperiksa oleh PesananPolicy.
+    Route::get('/pesanan/{pesanan:kode}', [PesananController::class, 'show'])->name('pesanan.show');
 });
 
 /*
