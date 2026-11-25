@@ -49,9 +49,13 @@
 
                     <x-theme-toggle />
 
-                    {{-- Tombol Masuk/Daftar masih statis; logika otentikasi dibuat di fase berikutnya. --}}
-                    <x-button href="{{ url('/masuk') }}" variant="ghost" size="sm">Masuk</x-button>
-                    <x-button href="{{ url('/daftar') }}" size="sm" class="max-sm:hidden">Daftar</x-button>
+                    {{-- Tamu: tombol Masuk dan Daftar. Sudah login: nama dan menu akun (termasuk Keluar). --}}
+                    @auth
+                        <x-menu-akun />
+                    @else
+                        <x-button href="{{ route('login') }}" variant="ghost" size="sm">Masuk</x-button>
+                        <x-button href="{{ route('daftar') }}" size="sm" class="max-sm:hidden">Daftar</x-button>
+                    @endauth
                 </div>
             </div>
         </header>
@@ -89,7 +93,9 @@
                     <ul class="flex gap-4">
                         <li><a href="{{ url('/menu') }}" class="link-underline">Menu</a></li>
                         <li><a href="{{ url('/pengumuman') }}" class="link-underline">Pengumuman</a></li>
-                        <li><a href="{{ url('/masuk') }}" class="link-underline">Masuk</a></li>
+                        @guest
+                            <li><a href="{{ route('login') }}" class="link-underline">Masuk</a></li>
+                        @endguest
                     </ul>
                 </nav>
             </div>
@@ -99,7 +105,10 @@
     {{-- Navigasi bawah, hanya mobile. Tombol keranjang sudah ada di header, jadi 4 tujuan saja. --}}
     <nav aria-label="Navigasi bawah" class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul class="mx-auto grid max-w-3xl grid-cols-4">
-            @foreach ([...$menu, ['label' => 'Masuk', 'href' => url('/masuk'), 'ikon' => 'user', 'aktif' => request()->is('masuk*')]] as $item)
+            {{-- Item keempat: "Masuk" untuk tamu, "Akun" untuk pengguna yang sudah login (Keluar ada di menu akun header). --}}
+            @foreach ([...$menu, auth()->check()
+                ? ['label' => 'Akun', 'href' => url('/akun'), 'ikon' => 'user', 'aktif' => request()->is('akun*')]
+                : ['label' => 'Masuk', 'href' => route('login'), 'ikon' => 'user', 'aktif' => request()->is('masuk*')]] as $item)
                 <li>
                     <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
                        class="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset {{ $item['aktif'] ? 'font-medium text-foreground' : 'text-muted-foreground' }}">

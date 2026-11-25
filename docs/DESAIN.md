@@ -343,6 +343,14 @@ Kolom `max-w-sm` di tengah di atas latar `dot-grid` samar, wordmark besar di ata
 
 Timeline vertikal berbasis utility `step`. Warna nomor: `selesai` memakai `primary`, `aktif` memakai `brand`, `belum` netral (variabel `--step-bg` dan `--step-fg`). Langkah aktif bertanda `aria-current="step"`, dan setiap langkah punya teks status tersembunyi untuk pembaca layar.
 
+### Menu akun dan status login di header
+
+- **Tamu:** header menampilkan tombol Masuk dan Daftar (Daftar disembunyikan di bawah `sm`), dan item keempat navigasi bawah adalah "Masuk".
+- **Pelanggan yang login:** `x-menu-akun` menggantikan kedua tombol: tombol ber-ikon dengan nama depan (di mobile hanya ikon, `aria-label` memuat nama lengkap) yang membuka kartu berisi nama, email, "Pesanan saya", "Akun saya", dan "Keluar". Item keempat navigasi bawah menjadi "Akun". Menu bisa ditutup dengan `Esc` dan fokus kembali ke tombolnya.
+- **Admin:** `layouts.admin` menampilkan nama akun yang sedang login dan tombol Keluar. Menu akun pelanggan menampilkan "Dashboard admin" sebagai pengganti "Pesanan saya" dan "Akun saya" bila yang login adalah admin.
+- **Keluar selalu lewat form `POST` dengan `@csrf`**, tidak pernah tautan `GET`, supaya tidak bisa dipicu dari situs lain.
+- Halaman tamu saja (`/masuk`, `/daftar`) mengalihkan pengguna yang sudah login ke halaman utamanya.
+
 ### Pemilih tema: `x-theme-toggle`
 
 Tombol ikon (menampilkan tema saat ini) yang membuka pilihan Terang / Gelap / Ikuti sistem. Pilihan disimpan di `localStorage` kunci `tema` dan diterapkan ulang saat pengaturan OS berubah (jika memilih "Ikuti sistem"). Logikanya di `resources/js/tema.js`.

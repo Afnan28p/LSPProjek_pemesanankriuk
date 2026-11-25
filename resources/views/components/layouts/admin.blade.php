@@ -35,13 +35,22 @@
 
             <div class="flex-1"></div>
 
-            {{-- Nama admin dan tombol Keluar masih statis; logout (POST) dibuat di fase otentikasi. --}}
+            {{-- Nama admin diambil dari akun yang sedang login ($admin hanya cadangan untuk halaman uji desain). --}}
             <span class="flex items-center gap-1.5 text-sm text-muted-foreground max-sm:hidden">
                 <x-icon name="user" />
-                {{ $admin }}
+                {{ auth()->user()?->name ?? $admin }}
             </span>
             <x-theme-toggle />
-            <x-button variant="outline" size="sm"><x-icon name="log-out" />Keluar</x-button>
+
+            @auth
+                {{-- Keluar lewat form POST, bukan tautan. --}}
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-button type="submit" variant="outline" size="sm"><x-icon name="log-out" />Keluar</x-button>
+                </form>
+            @else
+                <x-button variant="outline" size="sm"><x-icon name="log-out" />Keluar</x-button>
+            @endauth
         </header>
 
         <aside id="sidebar-admin" aria-label="Menu admin"

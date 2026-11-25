@@ -34,7 +34,7 @@
     </form>
 
     <div class="mt-6 grid gap-1.5 border-t border-line pt-4 text-center text-sm text-muted-foreground">
-        <p>Sudah punya akun? <a href="{{ url('/masuk') }}" class="link-underline text-foreground">Masuk</a></p>
+        <p>Sudah punya akun? <a href="{{ route('login') }}" class="link-underline text-foreground">Masuk</a></p>
         <p>Sudah mendaftar? <a href="{{ route('status-pendaftaran') }}" class="link-underline text-foreground">Cek status pendaftaran</a></p>
     </div>
 </x-layouts.auth>

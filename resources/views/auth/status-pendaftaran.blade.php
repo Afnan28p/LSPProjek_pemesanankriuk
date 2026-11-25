@@ -44,7 +44,7 @@
                 <p class="mt-4 text-sm">Admin sedang memeriksa pendaftaranmu, biasanya selesai dalam hitungan jam. Kamu bisa membuka halaman ini lagi kapan saja.</p>
             @elseif ($status === \App\Enums\StatusAkun::Diterima)
                 <p class="mt-4 text-sm">Akunmu sudah aktif. Masuk untuk melihat menu dan membuat pesanan.</p>
-                <x-button href="{{ url('/masuk') }}" variant="brand" class="mt-4 w-full">Masuk sekarang</x-button>
+                <x-button href="{{ route('login') }}" variant="brand" class="mt-4 w-full">Masuk sekarang</x-button>
             @else
                 <div class="mt-4 rounded-lg border border-border bg-muted p-3 text-sm">
                     <p class="font-medium">Catatan admin</p>
