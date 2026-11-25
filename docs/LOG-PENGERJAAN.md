@@ -145,3 +145,18 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: style(L9): review dan perbaikan sistem desain
 - Catatan & risiko: `--ring` light dan indikator fokus sengaja lebih gelap dari acuan visual demi kontras 3:1. `muted-foreground` di atas `muted` (light) tetap 4,39:1; dicatat sebagai pasangan yang dihindari. Audit hanya mencakup `/_desain` dan layout; halaman fitur diaudit lagi saat dibuat (daftar periksa ada di DESAIN.md bagian 4).
 - Screenshot: L9-S1-prompt, L9-S2-laporan, L9-S3-log; khusus: tabel pelanggaran dan tabel kontras di laporan, `/_desain` light dan dark (bagian formulir), fokus keyboard pada input dan radio-card, `docs/DESAIN.md` bagian 4.
+
+## Langkah 10 – Enum status dan aturan transisi pesanan
+- Tanggal: 25 November 2026
+- Tujuan: Membuat PHP enum untuk semua status dan aturan perpindahan status pesanan, sebelum ada migration.
+- Yang dikerjakan:
+  - Enum di `app/Enums` (backed string) dengan `label()` Bahasa Indonesia dan `tone()` yang cocok dengan `<x-badge>`: `Role`, `StatusAkun`, `StatusPesanan`, `StatusPembayaran`, `TipeLayanan`, `MetodePembayaran`.
+  - `StatusPesanan`: `bisaBerubahKe(self $tujuan)`, `isFinal()`, dan `tujuanSah()` sebagai satu-satunya sumber aturan transisi (8 transisi sah; `ditolak`, `selesai`, `dibatalkan` final).
+  - Unit test: seluruh transisi sah lulus, 12 contoh transisi tidak sah ditolak, uji matriks 7 x 7 (tepat 8 sah), status final, label, nilai string database, dan validasi tone untuk semua enum.
+  - `docs/ALUR-STATUS.md`: diagram Mermaid `stateDiagram-v2`, tabel penjelasan tiap status, dan aturan penting.
+- Perintah penting yang dijalankan: `composer dump-autoload`, `php artisan test`
+- File dibuat/diubah: `app/Enums/{Role,StatusAkun,StatusPesanan,StatusPembayaran,TipeLayanan,MetodePembayaran}.php`, `tests/Unit/Enums/{StatusPesananTest,EnumLabelTest}.php`, `docs/ALUR-STATUS.md`
+- Hasil verifikasi: `php artisan test` 48 lulus (149 assertion); belum ada migration dan tidak ada perubahan front-end sehingga `npm run build` tidak dijalankan.
+- Commit: feat(L10): enum status dan aturan transisi pesanan
+- Catatan & risiko: Label `StatusAkun::Menunggu` dan `StatusPembayaran::Menunggu` ditulis "Menunggu verifikasi" agar jelas bagi pelanggan; nilai di database tetap `menunggu`. Pilihan tone (misalnya `menunggu_pembayaran` info, `dibatalkan` neutral) adalah keputusan desain yang bisa diubah di satu tempat. Diagram Mermaid belum dirender di sini; pratinjau lewat VS Code (ekstensi Markdown Preview Mermaid Support) atau GitHub.
+- Screenshot: L10-S1-prompt, L10-S2-laporan, L10-S3-log; khusus: isi `app/Enums/StatusPesanan.php`, output `php artisan test` (hasil lulus), dan pratinjau diagram di `docs/ALUR-STATUS.md`.
