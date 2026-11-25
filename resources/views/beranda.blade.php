@@ -1,180 +1,311 @@
-<x-layouts.app title="Beranda">
+@php
+    // Slide hero: slide merek (selalu pertama, berisi video/poster), lalu pengumuman terbit yang punya gambar (maks. 5).
+    // Tanpa pengumuman bergambar: dua slide tetap yang isinya diambil dari data nyata (menu populer termurah, metode bayar).
+    $slidePengumuman = $pengumumanTerbaru->filter(fn ($p) => $p->gambar_url)->take(5)->values();
+    $menuHemat = $populer->filter(fn ($m) => $m->gambar_url)->sortBy('harga')->first();
+    $promo = $pengumumanTerbaru->take(3);
+    $jumlahSlide = 1 + ($slidePengumuman->isNotEmpty() ? $slidePengumuman->count() : 1 + ($menuHemat ? 1 : 0));
+    $nomorSlide = 1;
+    $kelasSlide = 'relative w-full shrink-0 snap-start';
+@endphp
 
-    {{-- 1. Hero --}}
-    <section aria-labelledby="judul-hero" class="screen-line-top screen-line-bottom border-x border-x-line">
-        <div class="grid gap-6 p-4 md:grid-cols-2 md:items-center md:gap-8 md:p-6">
-            <div>
-                <p class="font-mono text-sm text-muted-foreground">Buka setiap hari, 10.00 - 22.00 WIB</p>
-                <h1 id="judul-hero" class="mt-2 text-4xl font-semibold tracking-tight text-balance md:text-5xl">Ayam kriuk, panas dari dapur.</h1>
-                <p class="mt-4 text-base text-pretty text-muted-foreground">
-                    Pesan dari meja atau dari rumah. Setelah pesananmu dikonfirmasi dan dibayar, biasanya siap dalam 15 menit.
-                </p>
+<x-layouts.app title="Beranda" penuh>
 
-                <div class="mt-6 flex flex-wrap gap-2">
-                    <x-button href="{{ route('menu') }}" variant="brand" size="lg">Lihat menu <x-icon name="arrow-right" /></x-button>
-                    <x-button href="{{ url('/pesanan') }}" variant="outline" size="lg">Cek status pesanan</x-button>
+    {{-- 1. Hero carousel: CSS scroll-snap (geser jari di mobile) + Alpine untuk tombol, titik, dan autoplay (resources/js/gerak.js). --}}
+    <section aria-roledescription="carousel" aria-label="Sorotan Kriuk" class="bg-krem"
+             x-data="carousel({ jumlah: {{ $jumlahSlide }} })"
+             x-on:mouseenter="jeda('hover')" x-on:mouseleave="lanjut('hover')"
+             x-on:focusin="jeda('fokus')" x-on:focusout="lanjut('fokus')">
+        <div class="mx-auto max-w-6xl px-4 py-6 md:py-10">
+            <div x-ref="jalur" x-on:scroll.debounce.80ms="sinkron()" class="tanpa-scrollbar flex snap-x snap-mandatory overflow-x-auto scroll-smooth" aria-live="off" tabindex="-1">
+
+                {{-- Slide 1: merek, dengan video/poster hero. --}}
+                <div class="{{ $kelasSlide }}" role="group" aria-roledescription="slide" aria-label="{{ $nomorSlide++ }} dari {{ $jumlahSlide }}">
+                    <div class="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+                        <div>
+                            <p class="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-sm font-semibold"><x-icon name="clock" class="text-brand-text" /> Buka setiap hari, 10.00 - 22.00 WIB</p>
+                            <h1 class="judul-besar mt-4">Ayam kriuk, panas dari dapur.</h1>
+                            <p class="mt-4 max-w-md text-lg text-pretty text-muted-foreground">
+                                Pesan dari meja atau dari rumah. Setelah pesananmu dikonfirmasi dan dibayar, biasanya siap dalam 15 menit.
+                            </p>
+                            <div class="mt-6 flex flex-wrap gap-2">
+                                <x-button href="{{ route('menu') }}" variant="brand" size="lg" pill>Lihat menu <x-icon name="arrow-right" /></x-button>
+                                <x-button href="{{ url('/pesanan') }}" variant="outline" size="lg" pill>Cek status pesanan</x-button>
+                            </div>
+                        </div>
+
+                        {{-- Video hero (multimedia). Tiga keadaan: ada video, hanya ada poster, atau belum ada keduanya. --}}
+                        @if ($videoAda)
+                            <div class="relative aspect-video overflow-hidden rounded-2xl bg-surface shadow-lg"
+                                 x-data="{ main: true }"
+                                 x-init="if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { $refs.video.pause(); main = false }">
+                                <video x-ref="video" class="size-full object-cover" autoplay muted loop playsinline preload="metadata"
+                                       @if ($posterAda) poster="{{ asset('images/hero-poster.jpg') }}" @endif
+                                       aria-label="Video suasana dapur Kriuk">
+                                    <source src="{{ asset('videos/hero.mp4') }}" type="video/mp4">
+                                </video>
+
+                                {{-- Tombol jeda/putar: video bergerak otomatis lebih dari 5 detik, jadi pengguna harus bisa menghentikannya (WCAG 2.2.2). --}}
+                                <x-button size="icon" variant="outline" class="absolute right-3 bottom-3 bg-background/90"
+                                          aria-label="Jeda video" x-bind:aria-label="main ? 'Jeda video' : 'Putar video'"
+                                          x-on:click="main ? $refs.video.pause() : $refs.video.play().catch(() => {}); main = ! main">
+                                    <x-icon name="pause" x-show="main" />
+                                    <x-icon name="play" x-show="! main" x-cloak />
+                                </x-button>
+                            </div>
+                        @elseif ($posterAda)
+                            {{-- Slide pertama tidak lazy: gambar ini yang pertama dilihat pengunjung. --}}
+                            <img src="{{ asset('images/hero-poster.jpg') }}" alt="Ayam goreng kriuk yang baru diangkat dari wajan"
+                                 class="aspect-video w-full rounded-2xl object-cover shadow-lg" width="1280" height="720" fetchpriority="high">
+                        @else
+                            <x-image-placeholder name="Kriuk" class="aspect-video rounded-2xl" />
+                        @endif
+                    </div>
                 </div>
+
+                @forelse ($slidePengumuman as $p)
+                    <div class="{{ $kelasSlide }}" role="group" aria-roledescription="slide" aria-label="{{ $nomorSlide++ }} dari {{ $jumlahSlide }}">
+                        <div class="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+                            <div>
+                                <p class="inline-flex rounded-full bg-kuning px-3 py-1 text-sm font-bold text-kuning-foreground">Kabar terbaru</p>
+                                <h2 class="judul-besar mt-4">{{ $p->judul }}</h2>
+                                <p class="mt-4 max-w-md text-lg text-pretty text-muted-foreground">{{ $p->ringkasan }}</p>
+                                <x-button href="{{ route('pengumuman.show', $p->slug) }}" variant="kuning" size="lg" pill class="mt-6">Lihat promo <x-icon name="arrow-right" /></x-button>
+                            </div>
+                            <img src="{{ $p->gambar_url }}" alt="" loading="lazy" width="1280" height="720" class="aspect-video w-full rounded-2xl object-cover shadow-lg">
+                        </div>
+                    </div>
+                @empty
+                    @if ($menuHemat)
+                        <div class="{{ $kelasSlide }}" role="group" aria-roledescription="slide" aria-label="{{ $nomorSlide++ }} dari {{ $jumlahSlide }}">
+                            <div class="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+                                <div>
+                                    <p class="inline-flex rounded-full bg-kuning px-3 py-1 text-sm font-bold text-kuning-foreground">Menu favorit paling hemat</p>
+                                    <h2 class="judul-besar mt-4">{{ $menuHemat->nama }}, cuma {{ rupiah($menuHemat->harga) }}</h2>
+                                    <p class="mt-4 max-w-md text-lg text-pretty text-muted-foreground">{{ $menuHemat->deskripsi }}</p>
+                                    <x-button href="{{ route('menu', ['kategori' => $menuHemat->kategori->slug]) }}" variant="brand" size="lg" pill class="mt-6">Pesan sekarang <x-icon name="arrow-right" /></x-button>
+                                </div>
+                                <img src="{{ $menuHemat->gambar_url }}" alt="{{ $menuHemat->nama }}" loading="lazy" width="1200" height="900" class="aspect-video w-full rounded-2xl object-cover shadow-lg">
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="{{ $kelasSlide }}" role="group" aria-roledescription="slide" aria-label="{{ $nomorSlide++ }} dari {{ $jumlahSlide }}">
+                        <div class="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+                            <div>
+                                <p class="inline-flex rounded-full bg-kuning px-3 py-1 text-sm font-bold text-kuning-foreground">Bayar tanpa ribet</p>
+                                <h2 class="judul-besar mt-4">Transfer bank, QRIS, atau e-wallet.</h2>
+                                <p class="mt-4 max-w-md text-lg text-pretty text-muted-foreground">Setelah pesanan diterima admin, bayar lalu unggah buktinya dari halaman pesananmu. Pesanan langsung diproses setelah diverifikasi.</p>
+                                <x-button href="{{ url('/').'#cara-pesan' }}" variant="kuning" size="lg" pill class="mt-6">Lihat cara pesan <x-icon name="arrow-right" /></x-button>
+                            </div>
+                            <div class="flex aspect-video items-center justify-center gap-6 rounded-2xl bg-brand text-brand-foreground shadow-lg">
+                                @foreach (['landmark' => 'Transfer', 'qr-code' => 'QRIS', 'wallet' => 'E-wallet'] as $ikon => $label)
+                                    <span class="flex flex-col items-center gap-2 text-sm font-bold"><span class="flex size-16 items-center justify-center rounded-full bg-background/15 md:size-20"><x-icon :name="$ikon" class="size-8 md:size-10" /></span>{{ $label }}</span>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endforelse
             </div>
 
-            {{-- Video hero (multimedia). Tiga keadaan: ada video, hanya ada poster, atau belum ada keduanya. --}}
-            @if ($videoAda)
-                <div class="relative aspect-video overflow-hidden rounded-xl border border-line bg-surface"
-                     x-data="{ main: true }"
-                     x-init="if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { $refs.video.pause(); main = false }">
-                    <video x-ref="video" class="size-full object-cover" autoplay muted loop playsinline preload="metadata"
-                           @if ($posterAda) poster="{{ asset('images/hero-poster.jpg') }}" @endif
-                           aria-label="Video suasana dapur Kriuk">
-                        <source src="{{ asset('videos/hero.mp4') }}" type="video/mp4">
-                    </video>
-
-                    {{-- Tombol jeda/putar: video bergerak otomatis lebih dari 5 detik, jadi pengguna harus bisa menghentikannya (WCAG 2.2.2).
-                         Pengguna yang memilih "kurangi gerakan" di sistemnya mendapat video dalam keadaan berhenti. --}}
-                    <x-button size="icon" variant="outline" class="absolute right-2 bottom-2 bg-background/90"
-                              aria-label="Jeda video" x-bind:aria-label="main ? 'Jeda video' : 'Putar video'"
-                              x-on:click="main ? $refs.video.pause() : $refs.video.play().catch(() => {}); main = ! main">
-                        <x-icon name="pause" x-show="main" />
-                        <x-icon name="play" x-show="! main" x-cloak />
-                    </x-button>
+            {{-- Kontrol: sebelumnya/berikutnya, titik indikator, dan jeda autoplay (WCAG 2.2.2: gerakan otomatis harus bisa dihentikan). --}}
+            <div class="mt-5 flex items-center justify-center gap-2">
+                <x-button size="icon" variant="outline" aria-label="Slide sebelumnya" x-on:click="ke(indeks - 1)"><x-icon name="chevron-left" /></x-button>
+                <div class="flex items-center">
+                    @for ($i = 0; $i < $jumlahSlide; $i++)
+                        <button type="button" x-on:click="ke({{ $i }})" aria-label="Ke slide {{ $i + 1 }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}" x-bind:aria-current="indeks === {{ $i }} ? 'true' : 'false'"
+                                class="group flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <span class="h-2.5 w-2.5 rounded-full bg-foreground/25 transition-all group-aria-[current=true]:w-7 group-aria-[current=true]:bg-brand"></span>
+                        </button>
+                    @endfor
                 </div>
-            @elseif ($posterAda)
-                <img src="{{ asset('images/hero-poster.jpg') }}" alt="Ayam goreng kriuk yang baru diangkat dari wajan"
-                     class="aspect-video w-full rounded-xl border border-line object-cover" width="1280" height="720" fetchpriority="high">
+                <x-button size="icon" variant="outline" aria-label="Slide berikutnya" x-on:click="ke(indeks + 1)"><x-icon name="chevron-right" /></x-button>
+                <x-button size="icon" variant="ghost" x-show="bisaAutoplay" x-cloak
+                          aria-label="Hentikan putar otomatis" x-bind:aria-label="dihentikan ? 'Putar otomatis' : 'Hentikan putar otomatis'"
+                          x-on:click="dihentikan = ! dihentikan">
+                    <x-icon name="pause" x-show="! dihentikan" />
+                    <x-icon name="play" x-show="dihentikan" x-cloak />
+                </x-button>
+            </div>
+        </div>
+    </section>
+
+    {{-- 2. Promo menarik: dari pengumuman terbit terbaru. --}}
+    <section id="promo" aria-labelledby="judul-promo" class="scroll-mt-24 py-12" data-muncul>
+        <div class="mx-auto max-w-6xl px-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 id="judul-promo" class="judul-section">Promo menarik</h2>
+                    <p class="mt-1 text-muted-foreground">Kabar menu baru, jam buka, dan cara pembayaran terbaru.</p>
+                </div>
+                <x-button href="{{ route('pengumuman.index') }}" variant="outline" pill class="max-sm:hidden">Lihat semua promo <x-icon name="arrow-right" /></x-button>
+            </div>
+
+            @if ($promo->isEmpty())
+                <div class="mt-6">
+                    <x-empty-state title="Belum ada pengumuman" description="Pengumuman dan promo dari admin akan muncul di sini." icon="megaphone" />
+                </div>
             @else
-                <x-image-placeholder name="Kriuk" class="aspect-video" />
+                <ul class="tanpa-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+                    @foreach ($promo as $p)
+                        <li class="w-[82%] shrink-0 snap-start md:w-auto">
+                            <article class="kartu-angkat group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card has-focus-visible:ring-2 has-focus-visible:ring-ring">
+                                <div class="overflow-hidden">
+                                    @if ($p->gambar_url)
+                                        <img src="{{ $p->gambar_url }}" alt="" loading="lazy" width="640" height="360" data-zoom class="aspect-video w-full object-cover">
+                                    @else
+                                        <div class="flex aspect-video items-center justify-center bg-kuning text-kuning-foreground" data-zoom aria-hidden="true">
+                                            <x-icon name="megaphone" class="size-14" />
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="flex flex-1 flex-col p-4">
+                                    <h3 class="text-lg leading-snug font-bold break-words">
+                                        <a href="{{ route('pengumuman.show', $p->slug) }}" class="outline-none after:absolute after:inset-0 hover:underline">{{ $p->judul }}</a>
+                                    </h3>
+                                    <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{{ $p->ringkasan }}</p>
+                                    <p class="mt-auto flex items-center gap-1.5 pt-3 text-xs text-muted-foreground">
+                                        <x-icon name="calendar" class="size-3.5" />
+                                        Diterbitkan <time datetime="{{ $p->diterbitkan_pada->toDateString() }}" class="tabular-nums">{{ $p->diterbitkan_pada->translatedFormat('d F Y') }}</time>
+                                    </p>
+                                </div>
+                            </article>
+                        </li>
+                    @endforeach
+                </ul>
+                <x-button href="{{ route('pengumuman.index') }}" variant="outline" pill class="mt-4 w-full sm:hidden">Lihat semua promo <x-icon name="arrow-right" /></x-button>
             @endif
         </div>
     </section>
 
-    <div class="stripe-divider border-x border-x-line"></div>
+    {{-- 3. Menu favorit: menu populer, tombol Tambah langsung di kartu. --}}
+    <section aria-labelledby="judul-favorit" class="bg-krem py-12" data-muncul>
+        <div class="mx-auto max-w-6xl px-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 id="judul-favorit" class="judul-section">Menu favorit<sup class="top-[-0.9em] ml-1 text-sm font-bold tracking-normal text-muted-foreground">{{ $populer->count() }}</sup></h2>
+                    <p class="mt-1 text-muted-foreground">Yang paling sering dipesan pelanggan Kriuk.</p>
+                </div>
+                <x-button href="{{ route('menu') }}" variant="outline" pill class="max-sm:hidden">Lihat semua menu <x-icon name="arrow-right" /></x-button>
+            </div>
 
-    {{-- 2. Strip kategori: chip horizontal, bisa digeser di layar sempit --}}
-    <section aria-labelledby="judul-kategori" class="screen-line-top screen-line-bottom border-x border-x-line">
-        <h2 id="judul-kategori" class="sr-only">Kategori menu</h2>
-        <ul class="flex gap-2 overflow-x-auto p-4 [scrollbar-width:thin]">
-            <li class="shrink-0">
-                <a href="{{ route('menu') }}" class="inline-flex h-10 items-center rounded-lg border border-foreground bg-foreground px-3 text-sm font-medium whitespace-nowrap text-background outline-none focus-visible:ring-2 focus-visible:ring-ring">Semua menu</a>
-            </li>
-            @foreach ($kategori as $k)
-                <li class="shrink-0">
-                    <a href="{{ route('menu', ['kategori' => $k->slug]) }}" class="inline-flex h-10 items-center rounded-lg border border-border bg-background px-3 text-sm whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{{ $k->nama }}</a>
-                </li>
-            @endforeach
-        </ul>
+            @if ($populer->isEmpty())
+                <div class="mt-6">
+                    <x-empty-state title="Belum ada menu populer" description="Menu yang ditandai populer oleh admin akan muncul di sini." icon="utensils">
+                        <x-button href="{{ route('menu') }}" variant="outline" pill>Lihat semua menu</x-button>
+                    </x-empty-state>
+                </div>
+            @else
+                <ul class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+                    @foreach ($populer as $m)
+                        <x-kartu-menu :item="$m" />
+                    @endforeach
+                </ul>
+                <x-button href="{{ route('menu') }}" variant="outline" pill class="mt-4 w-full sm:hidden">Lihat semua menu <x-icon name="arrow-right" /></x-button>
+            @endif
+        </div>
     </section>
 
-    <div class="stripe-divider border-x border-x-line"></div>
-
-    {{-- 3. Menu populer --}}
-    <x-panel>
-        <x-slot:title>Menu populer</x-slot:title>
-        <x-slot:sup>{{ $populer->count() }}</x-slot:sup>
-        <x-slot:description>Yang paling sering dipesan pelanggan Kriuk.</x-slot:description>
-
-        @if ($populer->isEmpty())
-            <x-empty-state title="Belum ada menu populer" description="Menu yang ditandai populer oleh admin akan muncul di sini." icon="utensils">
-                <x-button href="{{ route('menu') }}" variant="outline">Lihat semua menu</x-button>
-            </x-empty-state>
-        @else
-            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                @foreach ($populer as $m)
-                    <li class="flex flex-col rounded-xl border border-border bg-card p-2 text-card-foreground">
-                        @if ($m->gambar_url)
-                            <img src="{{ $m->gambar_url }}" alt="{{ $m->nama }}" loading="lazy" width="400" height="300"
-                                 class="aspect-[4/3] w-full rounded-lg border border-line object-cover">
-                        @else
-                            <x-image-placeholder :name="$m->nama" />
-                        @endif
-
-                        <div class="flex flex-1 flex-col gap-1 px-1 pt-3 pb-1">
-                            <p class="text-xs text-muted-foreground">{{ $m->kategori->nama }}</p>
-                            <h3 class="text-sm font-medium break-words">{{ $m->nama }}</h3>
-                            <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-                                <x-price :value="$m->harga" class="text-sm" />
-                                {{-- Tombol tambah ke keranjang dibuat di Langkah 21; sementara menautkan ke halaman menu. --}}
-                                <x-button href="{{ route('menu') }}" size="sm" variant="outline" aria-label="Pesan {{ $m->nama }} di halaman menu">Pesan</x-button>
-                            </div>
-                        </div>
-                    </li>
+    {{-- 4. Ubin kategori bergambar. --}}
+    <section aria-labelledby="judul-kategori" class="py-12" data-muncul>
+        <div class="mx-auto max-w-6xl px-4">
+            <h2 id="judul-kategori" class="judul-section">Mau makan apa hari ini?</h2>
+            <ul class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+                <li>
+                    <a href="{{ route('menu') }}" class="kartu-angkat flex h-full flex-col items-center justify-center gap-2 rounded-2xl bg-brand p-3 text-center text-brand-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                        <span class="flex aspect-square w-full max-w-32 items-center justify-center rounded-full bg-background/15"><x-icon name="utensils" class="size-1/2" /></span>
+                        <span class="text-base font-bold">Semua menu</span>
+                    </a>
+                </li>
+                @foreach ($navKategori as $k)
+                    <li><x-ubin-kategori :kategori="$k" class="h-full" /></li>
                 @endforeach
             </ul>
+        </div>
+    </section>
 
-            <div class="mt-4">
-                <x-button href="{{ route('menu') }}" variant="link" class="px-0">Lihat semua menu <x-icon name="arrow-right" /></x-button>
-            </div>
-        @endif
-    </x-panel>
+    {{-- 5. Cara pesan: empat langkah sesuai alur status pesanan (docs/ALUR-STATUS.md). --}}
+    <section id="cara-pesan" aria-labelledby="judul-cara" class="scroll-mt-24 bg-krem py-12" data-muncul>
+        <div class="mx-auto max-w-6xl px-4">
+            <h2 id="judul-cara" class="judul-section">Cara pesan</h2>
+            <p class="mt-1 text-muted-foreground">Empat langkah dari memilih menu sampai pesananmu diproses.</p>
 
-    <div class="stripe-divider border-x border-x-line"></div>
-
-    {{-- 4. Pengumuman terbaru --}}
-    <x-panel>
-        <x-slot:title>Pengumuman terbaru</x-slot:title>
-        <x-slot:description>Kabar menu baru, jam buka, dan cara pembayaran.</x-slot:description>
-
-        @if ($pengumuman->isEmpty())
-            <x-empty-state title="Belum ada pengumuman" description="Pengumuman dari admin akan muncul di sini." icon="megaphone" />
-        @else
-            <ul class="grid gap-3">
-                @foreach ($pengumuman as $p)
-                    <li>
-                        <article class="flex gap-3 rounded-xl border border-border bg-card p-3 text-card-foreground">
-                            <div class="w-24 shrink-0 max-sm:w-20">
-                                @if ($p->gambar_url)
-                                    <img src="{{ $p->gambar_url }}" alt="" loading="lazy" width="200" height="150"
-                                         class="aspect-[4/3] w-full rounded-lg border border-line object-cover">
-                                @else
-                                    <x-image-placeholder :name="$p->judul" class="[&_span]:text-base" />
-                                @endif
-                            </div>
-                            <div class="min-w-0">
-                                <time datetime="{{ $p->diterbitkan_pada->toDateString() }}" class="font-mono text-xs text-muted-foreground tabular-nums">{{ $p->diterbitkan_pada->translatedFormat('d F Y') }}</time>
-                                <h3 class="mt-0.5 text-sm font-medium break-words">
-                                    <a href="{{ route('pengumuman.show', $p->slug) }}" class="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">{{ $p->judul }}</a>
-                                </h3>
-                                <p class="mt-1 text-sm text-muted-foreground">{{ $p->ringkasan }}</p>
-                            </div>
-                        </article>
+            <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ([
+                    ['utensils', 'Pilih menu', 'Telusuri menu, masukkan ke keranjang, lalu pilih makan di tempat atau bawa pulang.'],
+                    ['send', 'Kirim pesanan', 'Periksa keranjang, tambahkan catatan bila perlu, lalu kirim. Kamu perlu akun yang sudah diterima admin.'],
+                    ['badge-check', 'Admin mengonfirmasi', 'Admin memeriksa pesananmu. Bila diterima, statusnya berubah menjadi menunggu pembayaran.'],
+                    ['wallet', 'Bayar dan unggah bukti', 'Bayar lewat transfer bank, QRIS, atau e-wallet, lalu unggah buktinya. Setelah diverifikasi, pesananmu diproses.'],
+                ] as $i => [$ikon, $judul, $teks])
+                    <li class="langkah-pesan relative rounded-2xl bg-card p-5 text-card-foreground shadow-sm">
+                        <span class="absolute top-4 right-5 text-4xl font-extrabold text-brand/15 tabular-nums" aria-hidden="true">{{ $i + 1 }}</span>
+                        <span class="flex size-14 items-center justify-center rounded-full bg-brand text-brand-foreground"><x-icon :name="$ikon" class="size-7" /></span>
+                        <h3 class="mt-4 text-lg font-bold"><span class="sr-only">Langkah {{ $i + 1 }}: </span>{{ $judul }}</h3>
+                        <p class="mt-1 text-sm text-muted-foreground">{{ $teks }}</p>
                     </li>
                 @endforeach
-            </ul>
+            </ol>
+        </div>
+    </section>
 
-            <div class="mt-4">
-                <x-button href="{{ route('pengumuman.index') }}" variant="link" class="px-0">Semua pengumuman <x-icon name="arrow-right" /></x-button>
+    {{-- 6. Band ajakan bertindak berwarna kuning. --}}
+    <section aria-labelledby="judul-ajakan" class="bg-kuning py-12 text-kuning-foreground" data-muncul>
+        <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 md:flex-row md:items-center md:justify-between">
+            <div>
+                <h2 id="judul-ajakan" class="judul-section">Pesan dari meja atau bawa pulang, tanpa antre.</h2>
+                @guest
+                    <p class="mt-2 font-medium">Belum punya akun? Admin biasanya memverifikasinya dalam hitungan jam.</p>
+                @endguest
             </div>
-        @endif
-    </x-panel>
-
-    <div class="stripe-divider border-x border-x-line"></div>
-
-    {{-- 5. Cara pesan: empat langkah sesuai alur status pesanan (docs/ALUR-STATUS.md) --}}
-    <x-panel>
-        <x-slot:title>Cara pesan</x-slot:title>
-        <x-slot:description>Empat langkah dari memilih menu sampai pesananmu diproses.</x-slot:description>
-
-        <ol class="[counter-reset:step] space-y-5 md:pl-10">
-            <li class="step relative">
-                <h3 class="text-sm leading-6 font-medium">Pilih menu</h3>
-                <p class="text-sm text-muted-foreground">Telusuri menu, masukkan ke keranjang, lalu pilih makan di tempat atau bawa pulang.</p>
-            </li>
-            <li class="step relative">
-                <h3 class="text-sm leading-6 font-medium">Kirim pesanan</h3>
-                <p class="text-sm text-muted-foreground">Periksa keranjang, tambahkan catatan bila perlu, lalu kirim. Kamu perlu akun yang sudah diterima admin.</p>
-            </li>
-            <li class="step relative">
-                <h3 class="text-sm leading-6 font-medium">Admin mengonfirmasi</h3>
-                <p class="text-sm text-muted-foreground">Admin memeriksa pesananmu. Bila diterima, statusnya berubah menjadi menunggu pembayaran.</p>
-            </li>
-            <li class="step relative">
-                <h3 class="text-sm leading-6 font-medium">Bayar dan unggah bukti</h3>
-                <p class="text-sm text-muted-foreground">Bayar lewat transfer bank, QRIS, atau e-wallet, lalu unggah buktinya. Setelah diverifikasi, pesananmu diproses.</p>
-            </li>
-        </ol>
-
-        @guest
-            <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-                <p class="text-sm text-muted-foreground">Belum punya akun? Admin biasanya memverifikasinya dalam hitungan jam.</p>
-                <x-button href="{{ route('daftar') }}" variant="outline" size="sm">Daftar</x-button>
+            <div class="flex flex-wrap gap-2">
+                <x-button href="{{ route('menu') }}" variant="brand" size="lg" pill>Pesan sekarang <x-icon name="arrow-right" /></x-button>
+                @guest
+                    <x-button href="{{ route('daftar') }}" variant="outline" size="lg" pill class="border-kuning-foreground/30 bg-transparent text-kuning-foreground hover:bg-black/5">Daftar</x-button>
+                @endguest
             </div>
-        @endguest
-    </x-panel>
+        </div>
+    </section>
+
+    {{-- 7. Lokasi dan jam buka. Peta dari Google Maps (dimuat saat mendekati layar). --}}
+    <section aria-labelledby="judul-lokasi" class="py-12" data-muncul>
+        <div class="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-[1fr_1.5fr] md:items-center">
+            <div>
+                <h2 id="judul-lokasi" class="judul-section">Datang langsung ke Kriuk</h2>
+                <dl class="mt-6 grid gap-4">
+                    <div class="flex gap-3">
+                        <dt><x-icon name="map-pin" class="mt-0.5 size-6 text-brand-text" /><span class="sr-only">Alamat</span></dt>
+                        <dd><address class="not-italic">Jl. Contoh No. 12, Bandung 40123</address><span class="text-sm text-muted-foreground">Alamat contoh untuk demo</span></dd>
+                    </div>
+                    <div class="flex gap-3">
+                        <dt><x-icon name="clock" class="mt-0.5 size-6 text-brand-text" /><span class="sr-only">Jam buka</span></dt>
+                        <dd>Setiap hari, <span class="font-bold tabular-nums">10.00 - 22.00</span> WIB</dd>
+                    </div>
+                    <div class="flex gap-3">
+                        <dt><x-icon name="store" class="mt-0.5 size-6 text-brand-text" /><span class="sr-only">Layanan</span></dt>
+                        <dd>Makan di tempat atau bawa pulang</dd>
+                    </div>
+                </dl>
+            </div>
+            <iframe src="https://www.google.com/maps?q=Bandung&amp;output=embed" title="Peta lokasi Kriuk (contoh: Bandung)" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade" class="aspect-video w-full rounded-2xl border border-border bg-muted"></iframe>
+        </div>
+    </section>
+
+    {{-- Popup promo kunjungan pertama: 3 detik setelah beranda dibuka, sekali saja per promo, tidak untuk admin. --}}
+    @if ($pengumumanBaru && ! auth()->user()?->isAdmin())
+        <x-modal name="promo-pertama" title="{{ $pengumumanBaru->judul }}" description="{{ $pengumumanBaru->ringkasan }}">
+            @php $kunciPromo = 'promo-dilihat-'.$pengumumanBaru->id; @endphp
+            <div x-data x-init="if (! bacaLokal(@js($kunciPromo))) setTimeout(() => { simpanLokal(@js($kunciPromo), '1'); $dispatch('modal-buka', 'promo-pertama') }, 3000)">
+                @if ($pengumumanBaru->gambar_url)
+                    <img src="{{ $pengumumanBaru->gambar_url }}" alt="" loading="lazy" width="640" height="360" class="aspect-video w-full rounded-xl object-cover">
+                @else
+                    <div class="flex aspect-video items-center justify-center rounded-xl bg-kuning text-kuning-foreground" aria-hidden="true"><x-icon name="megaphone" class="size-14" /></div>
+                @endif
+            </div>
+            <x-slot:footer>
+                <x-button variant="outline" pill x-on:click="$el.closest('dialog').close()">Nanti saja</x-button>
+                <x-button href="{{ route('pengumuman.show', $pengumumanBaru->slug) }}" variant="kuning" pill>Lihat promo</x-button>
+            </x-slot:footer>
+        </x-modal>
+    @endif
 </x-layouts.app>

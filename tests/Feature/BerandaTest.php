@@ -77,14 +77,14 @@ class BerandaTest extends TestCase
         Menu::factory()->populer()->for($kategori)->create(['nama' => 'Burger Dihapus'])->delete();
 
         $this->get('/')
-            ->assertSee('Menu populer')
+            ->assertSee('Menu favorit')
             ->assertSee('Kriuk Burger Pedas')
             ->assertSee('Rp 26.000')
             ->assertSee('Burger')
             ->assertDontSee('Burger Habis')
             ->assertDontSee('Burger Biasa Saja')
             ->assertDontSee('Burger Dihapus')
-            ->assertSee('aria-label="Pesan Kriuk Burger Pedas di halaman menu"', false);
+            ->assertSee('aria-label="Tambah Kriuk Burger Pedas ke keranjang"', false);
     }
 
     public function test_jumlah_menu_populer_tampil_sebagai_sup_dan_dibatasi_enam(): void
@@ -93,8 +93,8 @@ class BerandaTest extends TestCase
 
         $html = $this->get('/')->getContent();
 
-        $this->assertSame(6, substr_count($html, 'aria-label="Pesan '));
-        $this->assertMatchesRegularExpression('~Menu populer\s*<sup[^>]*>\s*6\s*</sup>~', $html);
+        $this->assertSame(6, substr_count($html, 'data-aksi="tambah-keranjang"'));
+        $this->assertMatchesRegularExpression('~Menu favorit\s*<sup[^>]*>\s*6\s*</sup>~', $html);
     }
 
     public function test_tanpa_menu_populer_menampilkan_empty_state(): void
@@ -126,7 +126,7 @@ class BerandaTest extends TestCase
         Pengumuman::factory()->create(['judul' => 'Pengumuman Terjadwal', 'diterbitkan_pada' => now()->addDay()]);
 
         $this->get('/')
-            ->assertSee('Pengumuman terbaru')
+            ->assertSee('Promo menarik')
             ->assertSeeInOrder(['Pengumuman Terbaru', 'Pengumuman Kedua', 'Pengumuman Ketiga'])
             ->assertDontSee('Pengumuman Tertua')
             ->assertDontSee('Pengumuman Draf')
@@ -143,7 +143,7 @@ class BerandaTest extends TestCase
     {
         $html = $this->get('/')->assertSee('Cara pesan')->getContent();
 
-        $this->assertSame(4, substr_count($html, 'class="step relative"'));
+        $this->assertSame(4, substr_count($html, 'class="langkah-pesan '));
 
         $this->get('/')->assertSeeInOrder([
             'Pilih menu', 'Kirim pesanan', 'Admin mengonfirmasi', 'Bayar dan unggah bukti',
@@ -157,9 +157,33 @@ class BerandaTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Belum punya akun?');
     }
 
-    public function test_section_dipisahkan_stripe_divider(): void
+    public function test_urutan_section_mengikuti_rancangan_beranda(): void
     {
-        $this->assertGreaterThanOrEqual(4, substr_count($this->get('/')->getContent(), 'stripe-divider'));
+        $this->get('/')->assertSeeInOrder([
+            'aria-roledescription="carousel"', 'Promo menarik', 'Menu favorit', 'Mau makan apa hari ini?', 'Cara pesan',
+            'Pesan dari meja atau bawa pulang, tanpa antre.', 'Datang langsung ke Kriuk',
+        ], false);
+    }
+
+    public function test_carousel_punya_label_slide_tombol_dan_titik(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        // Tanpa pengumuman bergambar dan tanpa menu populer: slide merek + slide cara bayar.
+        $this->assertSame(2, substr_count($html, 'aria-roledescription="slide"'));
+        $this->assertStringContainsString('aria-label="1 dari 2"', $html);
+        $this->assertStringContainsString('aria-label="Slide sebelumnya"', $html);
+        $this->assertStringContainsString('aria-label="Slide berikutnya"', $html);
+        $this->assertStringContainsString('aria-label="Ke slide 2"', $html);
+    }
+
+    public function test_popup_promo_kunjungan_pertama_tidak_untuk_admin(): void
+    {
+        Pengumuman::factory()->create(['judul' => 'Promo Sundae Akhir Pekan']);
+
+        $this->get('/')->assertSee('promo-pertama', false)->assertSee('Lihat promo');
+        $this->actingAs(User::factory()->create())->get('/')->assertSee('promo-pertama', false);
+        $this->actingAs(User::factory()->admin()->create())->get('/')->assertDontSee('promo-pertama', false);
     }
 
     // ---- video hero ---------------------------------------------------------------------------
