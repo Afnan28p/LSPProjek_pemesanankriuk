@@ -342,3 +342,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L20): katalog menu dengan filter dan pencarian
 - Catatan & risiko: Foto menu belum ada (placeholder tampil sampai diisi sesuai `DAFTAR-FOTO.txt`). Tombol Tambah belum melakukan apa pun sampai Langkah 21. Pencarian hanya pada nama menu (sesuai spesifikasi), bukan deskripsi. Judul modal statis "Detail menu"; nama menu tampil sebagai judul kedua di dalam modal. Data modal dikirim sebagai JSON di atribut tiap kartu (12 per halaman), cukup ringan untuk skala ini.
 - Screenshot: L20-S1-prompt, L20-S2-laporan, L20-S3-log; khusus: `/menu` (semua kategori), `/menu?kategori=burger`, hasil pencarian kosong, modal detail menu, dan halaman 2 dengan menu "Habis".
+
+
+## Langkah 21 – Keranjang belanja
+- Tanggal: 25 November 2026, WIB
+- Tujuan: Pelanggan atau tamu bisa mengisi keranjang berbasis session, tanpa memuat ulang halaman, dengan harga dan ketersediaan selalu dari database.
+- Yang dikerjakan:
+  - Class `App\Support\Keranjang` (tambah, ubah, hapus, kosongkan, items, jumlahItem, total, ringkasan). Session hanya menyimpan `[menu_id => jumlah]`; harga dan ketersediaan dibaca dari DB lewat satu query `whereIn`. Menu habis atau terhapus otomatis dikeluarkan dengan pesan; jumlah dibatasi 1-20 dan data session yang dimanipulasi dikoreksi. Didaftarkan `scoped` di `AppServiceProvider`.
+  - Endpoint JSON `GET /keranjang`, `POST /keranjang/tambah`, `PATCH /keranjang/{menuId}`, `DELETE /keranjang/{menuId}` (CSRF, validasi di Form Request, balasan berisi keranjang terbaru; 422 bila aturan bisnis dilanggar).
+  - Front-end: wrapper `resources/js/http.js` (`kirimJson`, toast error untuk jaringan putus, 419, 422, 429, 5xx), store Alpine `keranjang` dengan antrean permintaan, tombol Tambah berubah menjadi stepper, badge header, toast "Ditambahkan ke keranjang."
+  - Sheet keranjang (kanan di desktop, bawah di mobile) dan halaman `/keranjang` (bar total menempel di atas navigasi bawah pada mobile, empty state ke menu). Tanpa JavaScript: form biasa tetap bekerja dan `/keranjang` menyediakan versi `<noscript>`.
+  - Bug yang ditemukan uji browser dan diperbaiki: klik cepat pada "+" mengirim jumlah yang sama (jumlah dihitung saat klik). Kini dihitung di dalam antrean (`naikkan`, `kurangi`, `tambahSekali`).
+- Perintah penting yang dijalankan: `php artisan test`, `npm run build`, `php artisan serve`, uji browser headless (Chrome + puppeteer-core) terhadap server dan database asli
+- File dibuat/diubah: `app/Support/Keranjang.php`, `app/Support/BarisKeranjang.php`, `app/Support/KeranjangException.php`, `app/Http/Controllers/KeranjangController.php`, `app/Http/Requests/*KeranjangRequest.php`, `app/Providers/AppServiceProvider.php`, `routes/web.php`, `resources/js/{http,keranjang,app}.js`, `resources/views/components/{stepper,sheet,keranjang-daftar,keranjang-total}.blade.php`, `resources/views/components/layouts/app.blade.php`, `resources/views/keranjang/index.blade.php`, `resources/views/menu/index.blade.php`, `resources/views/partials/head.blade.php`, `tests/Unit/KeranjangTest.php`, `tests/Feature/KeranjangTest.php`, `docs/DESAIN.md`
+- Hasil verifikasi: `php artisan test` 331 lulus; `npm run build` berhasil; uji browser 47 dari 47 lulus (tambah, stepper, klik cepat 5x, sheet desktop dan mobile, modal detail, menu habis saat di keranjang, jaringan putus, respons 419, halaman /keranjang 375 dan 1280 px terang dan gelap, alur tanpa JS, fokus keyboard). Data menu dipulihkan (19 menu, 2 tidak tersedia).
+- Commit: feat(L21): keranjang belanja
+- Catatan & risiko: Tombol "Lanjut ke checkout" mengarah ke `/checkout` yang baru dibuat di langkah berikutnya. Race klik cepat hanya diuji di browser, bukan di PHPUnit. Laravel 13 menerima request same-origin lewat header `Sec-Fetch-Site` walau token CSRF salah, jadi respons 419 pada uji browser disimulasikan; token tetap wajib untuk request lintas situs.
+- Screenshot: L21-S1-prompt, L21-S2-laporan, L21-S3-log; khusus: `/menu` dengan stepper aktif, sheet keranjang di desktop, bottom sheet di mobile, `/keranjang` (isi dan empty state) di 375 px, toast jaringan putus.

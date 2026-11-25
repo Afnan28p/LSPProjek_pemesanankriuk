@@ -1,6 +1,14 @@
-@props(['title' => null, 'cartCount' => 0])
+@props(['title' => null, 'cartCount' => null])
 
 @php
+    // Keadaan keranjang dari server (satu query, objek Keranjang dipakai bersama selama permintaan ini).
+    // Dikirim ke store Alpine lewat x-init di <body>, dan jumlahnya ikut dirender di badge agar benar tanpa JavaScript.
+    $ringkasan = app(\App\Support\Keranjang::class)->ringkasan();
+    $cartCount ??= $ringkasan['jumlah'];
+
+    // Di halaman /keranjang tombol keranjang di header cukup menautkan ke halaman itu; di halaman lain membuka sheet.
+    $bukaSheet = request()->routeIs('keranjang') ? null : "\$dispatch('modal-buka', 'keranjang')";
+
     // Menu utama; dipakai oleh navigasi header (desktop) dan navigasi bawah (mobile).
     $menu = [
         ['label' => 'Menu', 'href' => url('/menu'), 'ikon' => 'utensils', 'aktif' => request()->is('menu*')],
@@ -14,7 +22,7 @@
     @include('partials.head', ['title' => $title])
 </head>
 {{-- x-data di <body>: membuat seluruh halaman menjadi area Alpine, jadi x-on:click="$dispatch('modal-buka', ...)" dan sejenisnya bisa dipakai di mana saja. --}}
-<body class="bg-background font-sans" x-data>
+<body class="bg-background font-sans" x-data x-init="$store.keranjang.isi({{ \Illuminate\Support\Js::from($ringkasan) }})">
     <a href="#konten" class="sr-only z-[70] rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Lewati ke konten</a>
 
     {{-- pb pada mobile: ruang untuk navigasi bawah yang menempel di dasar layar. --}}
@@ -41,10 +49,14 @@
                 <span class="h-5 w-px bg-line max-md:hidden" aria-hidden="true"></span>
 
                 <div class="flex items-center gap-1">
-                    {{-- Jumlah keranjang sementara 0; diisi dari session di Langkah 21. --}}
-                    <x-button href="{{ url('/keranjang') }}" variant="ghost" size="icon" class="relative" aria-label="Keranjang belanja, {{ $cartCount }} item">
+                    {{-- Keranjang: tautan ke /keranjang (berfungsi tanpa JavaScript) yang dengan JavaScript membuka sheet.
+                         Angka di badge diperbarui store Alpine; nilai awalnya dari server. --}}
+                    <x-button href="{{ route('keranjang') }}" variant="ghost" size="icon" class="relative"
+                              aria-label="Keranjang belanja, {{ $cartCount }} item"
+                              x-bind:aria-label="'Keranjang belanja, ' + $store.keranjang.jumlah + ' item'"
+                              :x-on:click.prevent="$bukaSheet">
                         <x-icon name="shopping-bag" />
-                        <span class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-md bg-brand px-1 font-mono text-[10px] leading-none font-medium text-brand-foreground tabular-nums" aria-hidden="true">{{ $cartCount }}</span>
+                        <span class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-md bg-brand px-1 font-mono text-[10px] leading-none font-medium text-brand-foreground tabular-nums" aria-hidden="true" x-text="$store.keranjang.jumlah">{{ $cartCount }}</span>
                     </x-button>
 
                     <x-theme-toggle />
@@ -119,6 +131,17 @@
             @endforeach
         </ul>
     </nav>
+
+    {{-- Sheet keranjang: dibuka dari tombol keranjang di header (kanan di desktop, bawah di mobile). --}}
+    <x-sheet name="keranjang" title="Keranjang belanja">
+        <x-keranjang-daftar />
+
+        <x-slot:footer>
+            <x-keranjang-total>
+                <x-button href="{{ route('keranjang') }}" variant="outline" class="w-full">Buka halaman keranjang</x-button>
+            </x-keranjang-total>
+        </x-slot:footer>
+    </x-sheet>
 
     <x-toast />
 </body>

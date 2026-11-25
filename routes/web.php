@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\VerifikasiAkunController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\MasukController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PendaftaranController;
@@ -18,6 +19,12 @@ Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 
 // Katalog menu dengan filter kategori, pencarian, dan urutan.
 Route::get('/menu', [MenuController::class, 'index'])->name('menu');
+
+// Keranjang belanja (berbasis session, jadi tamu pun bisa mengisi; login baru diwajibkan saat checkout).
+Route::get('/keranjang', [KeranjangController::class, 'show'])->name('keranjang');
+Route::post('/keranjang/tambah', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');
+Route::patch('/keranjang/{menuId}', [KeranjangController::class, 'ubah'])->whereNumber('menuId')->name('keranjang.ubah');
+Route::delete('/keranjang/{menuId}', [KeranjangController::class, 'hapus'])->whereNumber('menuId')->name('keranjang.hapus');
 
 // Cek status pendaftaran: butuh email dan nomor HP yang cocok.
 Route::get('/status-pendaftaran', [StatusPendaftaranController::class, 'show'])->name('status-pendaftaran');

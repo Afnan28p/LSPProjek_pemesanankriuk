@@ -139,10 +139,25 @@
                                     <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
                                         <x-price :value="$item->harga" class="text-sm" />
 
-                                        {{-- Belum berfungsi (keranjang dibuat di Langkah 21). Atribut data-* dibaca JavaScript keranjang nanti. --}}
-                                        <x-button size="sm" variant="outline" class="relative z-10"
-                                                  data-aksi="tambah-keranjang" data-menu-id="{{ $item->id }}" data-menu-nama="{{ $item->nama }}" data-menu-harga="{{ $item->harga }}"
-                                                  aria-label="Tambah {{ $item->nama }} ke keranjang" :disabled="! $item->tersedia">Tambah</x-button>
+                                        {{-- Belum ada di keranjang: tombol Tambah. Tanpa JavaScript ini form POST biasa yang kembali ke halaman ini;
+                                             dengan JavaScript, pengiriman dicegah dan dilakukan lewat fetch (tanpa memuat ulang halaman). --}}
+                                        <form method="POST" action="{{ route('keranjang.tambah') }}" class="relative z-10"
+                                              x-show="$store.keranjang.qty({{ $item->id }}) === 0"
+                                              x-on:submit.prevent="$store.keranjang.tambahSekali({{ $item->id }})">
+                                            @csrf
+                                            <input type="hidden" name="menu_id" value="{{ $item->id }}">
+                                            <x-button type="submit" size="sm" variant="outline"
+                                                      data-aksi="tambah-keranjang" data-menu-id="{{ $item->id }}" data-menu-nama="{{ $item->nama }}" data-menu-harga="{{ $item->harga }}"
+                                                      aria-label="Tambah {{ $item->nama }} ke keranjang" :disabled="! $item->tersedia">Tambah</x-button>
+                                        </form>
+
+                                        {{-- Sudah di keranjang: berubah menjadi stepper. "-" pada jumlah 1 menghapus dari keranjang. --}}
+                                        <div class="relative z-10" x-cloak x-show="$store.keranjang.qty({{ $item->id }}) > 0">
+                                            <x-stepper jumlah="$store.keranjang.qty({{ $item->id }})"
+                                                       kurang="$store.keranjang.kurangi({{ $item->id }})"
+                                                       tambah="$store.keranjang.naikkan({{ $item->id }})"
+                                                       nama="{{ $item->nama }}" />
+                                        </div>
                                     </div>
                                 </div>
                             </li>
@@ -178,7 +193,8 @@
 
                 <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
                     <span class="font-mono text-lg font-medium tabular-nums" x-text="m.harga"></span>
-                    <x-button variant="brand" data-aksi="tambah-keranjang" x-bind:data-menu-id="m.id" x-bind:disabled="! m.tersedia">Tambah ke keranjang</x-button>
+                    <x-button variant="brand" data-aksi="tambah-keranjang" x-bind:data-menu-id="m.id" x-bind:disabled="! m.tersedia"
+                              x-on:click="$store.keranjang.tambah(m.id); $dispatch('modal-tutup', 'detail-menu')">Tambah ke keranjang</x-button>
                 </div>
             </div>
         </x-modal>

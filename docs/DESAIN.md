@@ -423,3 +423,13 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Tombol ikon memakai `aria-label`; formulir memakai `x-field` agar error dan hint tersambung.
 - Garis input `border-control`; cincin fokus `ring-2 ring-ring`.
 - Setelah membuat halaman baru: cek 375px dan 1280px (tanpa scroll horizontal, tanpa error console), light dan dark, dan Tab sampai akhir.
+
+## Bagian 5 – Komponen keranjang (Langkah 21)
+
+- `x-stepper` (props `jumlah`, `kurang`, `tambah`, `nama` atau `nama-expr`): kontrol jumlah (kurangi, angka, tambah). Angka memakai `tabular-nums`, tombol punya `aria-label` ("Kurangi jumlah ...", "Tambah jumlah ..."). Ekspresi `kurang`/`tambah` adalah kode Alpine yang dipanggil saat tombol diklik.
+- `x-sheet` (prop `name`, `title`; slot default dan `footer`): panel dari `<dialog>` bawaan. Di layar md ke atas muncul dari kanan (lebar maks 28rem), di mobile menjadi bottom sheet. Dibuka dengan event `modal-buka`, ditutup dengan `modal-tutup`; Esc menutup dan fokus kembali ke pemicu.
+- `x-keranjang-daftar`: daftar isi keranjang yang dirender Alpine dari store `keranjang` (foto atau placeholder inisial, nama, harga per porsi, stepper, subtotal, tombol hapus) lengkap dengan empty state.
+- `x-keranjang-total`: total dan tombol "Lanjut ke checkout" (tersembunyi saat keranjang kosong).
+- Bar total di `/keranjang` pada mobile `fixed` tepat di atas navigasi bawah (`bottom: 3.5rem + 1px border + safe-area`).
+- Aturan interaksi: tampilan hanya berubah setelah server membalas (server sumber kebenaran). Permintaan diantre satu per satu, dan tombol "+" menghitung jumlah barunya saat giliran tiba, bukan saat diklik, supaya klik cepat tidak mengirim angka yang sama.
+

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\StatusAkun;
 use App\Models\User;
+use App\Support\Keranjang;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
@@ -20,7 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Satu keranjang per permintaan: header, halaman, dan endpoint memakai objek yang sama, jadi isi keranjang
+        // hanya dibaca dari database sekali.
+        $this->app->scoped(Keranjang::class, fn ($app) => new Keranjang($app->make('session.store')));
     }
 
     /**
