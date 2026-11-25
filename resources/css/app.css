@@ -52,6 +52,9 @@
     --color-brand-text: var(--brand-text);
     --color-selection: var(--selection);
     --color-selection-foreground: var(--selection-foreground);
+    --color-kuning: var(--accent-kuning);
+    --color-kuning-foreground: var(--accent-kuning-foreground);
+    --color-krem: var(--krem);
 }
 
 /* ------------------------------------------------------------------
@@ -88,9 +91,13 @@
     --selection: oklch(0.141 0.005 285.823);
     --selection-foreground: oklch(0.985 0 0);
 
-    /* Tambahan Kriuk: aksen merah fast food dan peringatan amber. */
-    --brand: oklch(0.577 0.245 27.325);
+    /* Warna merek Kriuk (Langkah R1): merah tomat hangat untuk aksi utama, kuning mustard untuk promo dan ajakan,
+       krem untuk latar section. Teks di atas kuning selalu gelap; teks di atas merah selalu putih (lolos AA). */
+    --brand: oklch(0.56 0.215 28);
     --brand-foreground: oklch(1 0 0);
+    --accent-kuning: oklch(0.85 0.17 85);
+    --accent-kuning-foreground: oklch(0.21 0.02 60);
+    --krem: oklch(0.98 0.02 85);
     --warning: oklch(0.769 0.188 70.08);
 
     /* Varian "teks" untuk status: warna status mentah terlalu terang untuk teks kecil di atas latar putih
@@ -131,8 +138,12 @@
 
     /* --line tidak ditulis ulang: rumusnya di :root otomatis memakai --border dan --background versi dark. */
     /* Sedikit lebih terang dari mode light, tetapi dibatasi agar teks putih di atasnya tetap lolos kontras AA (4,59:1). */
-    --brand: oklch(0.59 0.245 27.325);
+    --brand: oklch(0.58 0.215 28);
     --brand-foreground: oklch(1 0 0);
+    --accent-kuning: oklch(0.84 0.16 85);
+    --accent-kuning-foreground: oklch(0.21 0.02 60);
+    /* Krem versi gelap: zinc hangat sedikit lebih terang dari latar, supaya section tetap terasa hangat. */
+    --krem: oklch(0.19 0.012 60);
     --warning: oklch(0.828 0.189 84.429);
 
     /* Teks status di dark: success dan warning sudah lolos AA di atas latar gelap. Info (biru) hanya 4,2:1 di atas kartu (latar lebih terang + tint badge), jadi dicampur putih; merah juga lebih terang. */
@@ -346,6 +357,157 @@
     transition: text-decoration-color 150ms;
     &:hover {
         text-decoration-color: currentColor;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Langkah R1: tipografi berani, gerak, dan pola interaksi
+   ------------------------------------------------------------------ */
+
+/* Judul besar yang ukurannya mengikuti lebar layar (clamp: minimum, ideal, maksimum). */
+@utility judul-besar {
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 3.75rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+@utility judul-section {
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+/* Scroll horizontal tanpa scrollbar (chip kategori, kartu promo di mobile); tetap bisa digeser dan dipakai keyboard. */
+@utility tanpa-scrollbar {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* Kartu yang terangkat saat hover; bayangan halus membesar. Gambar di dalamnya ([data-zoom]) membesar sedikit. */
+@utility kartu-angkat {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px -12px oklch(0.3 0.05 40 / 0.35);
+    }
+    & [data-zoom] {
+        transition: transform 300ms ease;
+    }
+    &:hover [data-zoom] {
+        transform: scale(1.05);
+    }
+}
+
+/* Elemen yang muncul halus saat masuk layar. Kelas .terlihat dipasang sekali oleh resources/js/gerak.js. */
+[data-muncul] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 500ms ease, transform 500ms ease;
+}
+
+[data-muncul].terlihat,
+html:not(.js) [data-muncul] {
+    opacity: 1;
+    transform: none;
+}
+
+/* Modal dan sheet (<dialog>): muncul dengan skala + pudar, latar ikut memudar. */
+dialog[open] {
+    animation: dialog-masuk 200ms ease-out;
+}
+
+dialog[open]::backdrop {
+    animation: pudar-masuk 200ms ease-out;
+}
+
+/* Bottom sheet di mobile naik dari bawah, bukan membesar. */
+@media (width < 48rem) {
+    dialog[open][data-sheet] {
+        animation: sheet-naik 250ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+}
+
+@keyframes dialog-masuk {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+@keyframes sheet-naik {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes pudar-masuk {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Dialog bergetar saat isian wajib di dalamnya kosong. */
+.getar {
+    animation: getar 350ms ease-in-out;
+}
+
+@keyframes getar {
+    20%,
+    60% {
+        transform: translateX(-8px);
+    }
+    40%,
+    80% {
+        transform: translateX(8px);
+    }
+}
+
+/* Toast masuk dengan sedikit pantulan; ikonnya membesar kecil. */
+.toast-masuk {
+    animation: toast-masuk 450ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes toast-masuk {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+    }
+}
+
+.ikon-pop {
+    animation: ikon-pop 500ms 150ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes ikon-pop {
+    from {
+        transform: scale(0.4) rotate(-20deg);
+    }
+}
+
+/* Batang progres hitung mundur toast: lebarnya menyusut; animation-play-state dijeda saat hover/fokus. */
+@keyframes hitung-mundur {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+/* Badge keranjang memantul saat jumlahnya bertambah. */
+.pantul {
+    animation: pantul 450ms cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+@keyframes pantul {
+    40% {
+        transform: scale(1.45);
     }
 }
 

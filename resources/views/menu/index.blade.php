@@ -32,7 +32,7 @@
         {{-- Judul dan pencarian --}}
         <section aria-labelledby="judul-menu" class="screen-line-top screen-line-bottom border-x border-x-line">
             <div class="p-4 md:p-6">
-                <h1 id="judul-menu" class="text-3xl font-semibold tracking-tight">Menu Kriuk</h1>
+                <h1 id="judul-menu" class="judul-section">Menu Kriuk</h1>
                 <p class="mt-1 text-muted-foreground">Pilih ayam, burger, paket hemat, rice bowl, minuman, dan dessert.</p>
 
                 <form method="GET" action="{{ route('menu') }}" role="search" class="mt-5 grid gap-2 sm:grid-cols-[1fr_auto_auto]">

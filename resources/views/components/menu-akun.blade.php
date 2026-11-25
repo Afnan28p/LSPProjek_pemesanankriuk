@@ -5,7 +5,7 @@
 
 {{-- Menu akun di header untuk pengguna yang sudah login. Keluar memakai form POST (bukan tautan GET). --}}
 <div x-data="{ buka: false }" class="relative" x-on:keydown.escape="if (buka) { buka = false; $refs.tombol.focus() }" x-on:click.outside="buka = false">
-    <x-button x-ref="tombol" variant="ghost" size="sm" class="max-sm:size-10 max-sm:px-0" aria-haspopup="true"
+    <x-button x-ref="tombol" variant="ghost" size="sm" class="max-sm:size-11 max-sm:px-0" aria-haspopup="true"
               x-on:click="buka = !buka" x-bind:aria-expanded="buka.toString()" aria-label="Menu akun {{ $user->name }}">
         <x-icon name="user" />
         <span class="max-w-24 truncate max-sm:hidden">{{ $namaDepan }}</span>

@@ -3,14 +3,17 @@
     'size' => 'default',
     'href' => null,
     'type' => 'button',
+    'pill' => false,
 ])
 
 @php
-    $dasar = 'inline-flex min-w-10 shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4';
+    $dasar = 'inline-flex min-w-11 shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4';
 
+    // Hierarki (docs/DESAIN.md): brand (merah) untuk aksi utama, kuning untuk promo dan ajakan, outline untuk aksi lain.
     $varian = [
-        'default' => 'bg-primary text-primary-foreground hover:bg-primary/80',
-        'brand' => 'bg-brand text-brand-foreground hover:bg-brand/90',
+        'default' => 'bg-primary text-primary-foreground hover:bg-primary/85',
+        'brand' => 'bg-brand text-brand-foreground shadow-sm hover:bg-brand/90 hover:shadow-md',
+        'kuning' => 'bg-kuning text-kuning-foreground shadow-sm hover:bg-kuning/90 hover:shadow-md',
         'outline' => 'border-border bg-background hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
         'secondary' => 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         'ghost' => 'hover:bg-muted hover:text-foreground dark:hover:bg-muted/50',
@@ -18,12 +21,13 @@
         'link' => 'text-primary decoration-1 underline-offset-3 hover:underline active:scale-none',
     ];
 
+    // Tinggi minimal 44px (h-11) di semua ukuran: target sentuh nyaman di layar sentuh (Langkah R1).
     $ukuran = [
-        'default' => 'h-10 gap-1.5 px-2.5',
-        'xs' => 'h-10 gap-1 rounded-md px-2 text-xs [&_svg:not([class*=size-])]:size-3',
-        'sm' => 'h-10 gap-1 rounded-md px-2.5',
-        'lg' => 'h-10 gap-1.5 px-3',
-        'icon' => 'size-10',
+        'default' => 'h-11 gap-1.5 px-4',
+        'xs' => 'h-11 gap-1 px-2 text-xs [&_svg:not([class*=size-])]:size-3',
+        'sm' => 'h-11 gap-1 px-3',
+        'lg' => 'h-12 gap-2 px-6 text-base',
+        'icon' => 'size-11',
     ];
 
     throw_unless(isset($varian[$variant]), InvalidArgumentException::class, "Varian button tidak dikenal: {$variant}");
@@ -34,7 +38,10 @@
         throw new InvalidArgumentException('Button ukuran icon wajib memakai atribut aria-label.');
     }
 
-    $kelas = "{$dasar} {$varian[$variant]} {$ukuran[$size]}";
+    // Pill (rounded-full) untuk ajakan utama seperti "Pesan sekarang"; selain itu sudut membulat biasa.
+    $bentuk = $pill || $size === 'icon' ? 'rounded-full' : 'rounded-xl';
+
+    $kelas = "{$dasar} {$bentuk} {$varian[$variant]} {$ukuran[$size]}";
 @endphp
 
 @if ($href)

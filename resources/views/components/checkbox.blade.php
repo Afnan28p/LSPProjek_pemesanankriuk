@@ -5,7 +5,7 @@
     $dicentang = ($name && session()->hasOldInput()) ? filled(old($name)) : (bool) $checked;
 @endphp
 
-<label class="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm leading-5">
+<label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm leading-5">
     <input type="checkbox"
            @if ($name) name="{{ $name }}" @endif
            value="{{ $value }}"

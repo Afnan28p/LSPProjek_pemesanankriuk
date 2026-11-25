@@ -3,12 +3,12 @@
 @endphp
 
 <x-layouts.app :title="$pengumuman->judul">
-    <article class="screen-line-top screen-line-bottom border-x border-x-line" aria-labelledby="judul-pengumuman">
-        <header class="screen-line-bottom px-4 py-6">
+    <article class="py-6" aria-labelledby="judul-pengumuman">
+        <header class="px-4 py-6">
             <p class="text-sm">
                 <a href="{{ route('pengumuman.index') }}" class="link-underline text-muted-foreground hover:text-foreground">Semua pengumuman</a>
             </p>
-            <h1 id="judul-pengumuman" class="mt-3 text-3xl font-semibold tracking-tight text-balance break-words">{{ $pengumuman->judul }}</h1>
+            <h1 id="judul-pengumuman" class="mt-3 judul-section text-balance break-words">{{ $pengumuman->judul }}</h1>
 
             <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                 <time datetime="{{ $pengumuman->diterbitkan_pada->toIso8601String() }}" class="tabular-nums">{{ $pengumuman->diterbitkan_pada->translatedFormat('l, d F Y') }}</time>
