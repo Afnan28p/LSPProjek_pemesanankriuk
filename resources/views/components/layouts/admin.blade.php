@@ -1,0 +1,81 @@
+@props(['title' => null, 'badges' => [], 'admin' => 'Admin Kriuk'])
+
+@php
+    // key dipakai untuk mencocokkan jumlah di $badges, misalnya ['akun' => 2, 'pesanan' => 5].
+    $menu = [
+        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => url('/admin'), 'ikon' => 'layout-dashboard', 'aktif' => request()->is('admin')],
+        ['key' => 'akun', 'label' => 'Akun', 'href' => url('/admin/akun'), 'ikon' => 'users', 'aktif' => request()->is('admin/akun*')],
+        ['key' => 'pesanan', 'label' => 'Pesanan', 'href' => url('/admin/pesanan'), 'ikon' => 'receipt-text', 'aktif' => request()->is('admin/pesanan*')],
+        ['key' => 'pembayaran', 'label' => 'Pembayaran', 'href' => url('/admin/pembayaran'), 'ikon' => 'credit-card', 'aktif' => request()->is('admin/pembayaran*')],
+        ['key' => 'menu', 'label' => 'Menu', 'href' => url('/admin/menu'), 'ikon' => 'utensils', 'aktif' => request()->is('admin/menu*')],
+        ['key' => 'pengumuman', 'label' => 'Pengumuman', 'href' => url('/admin/pengumuman'), 'ikon' => 'megaphone', 'aktif' => request()->is('admin/pengumuman*')],
+        ['key' => 'kesehatan', 'label' => 'Kesehatan sistem', 'href' => url('/admin/kesehatan'), 'ikon' => 'activity', 'aktif' => request()->is('admin/kesehatan*')],
+    ];
+@endphp
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    @include('partials.head', ['title' => $title ? $title.' (Admin)' : 'Admin'])
+</head>
+<body class="bg-background font-sans" x-data="{ menu: false }" x-on:keydown.escape="menu = false">
+    <a href="#konten" class="sr-only z-[70] rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Lewati ke konten</a>
+
+    {{-- Mobile: header, lalu sidebar (bisa dilipat), lalu konten. Desktop (md+): sidebar di kolom kiri, header dan konten di kolom kanan. --}}
+    <div class="min-h-dvh md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
+
+        <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-background px-3 md:col-start-2 md:row-start-1 md:px-6">
+            <x-button size="icon" variant="ghost" class="md:hidden" aria-label="Buka menu admin" aria-controls="sidebar-admin"
+                      x-on:click="menu = !menu" x-bind:aria-expanded="menu.toString()">
+                <x-icon name="menu" x-show="!menu" />
+                <x-icon name="x" x-show="menu" x-cloak />
+            </x-button>
+
+            <x-wordmark href="{{ url('/admin') }}" class="md:hidden" />
+            <p class="text-sm font-medium max-md:hidden">{{ $title ?? 'Admin' }}</p>
+
+            <div class="flex-1"></div>
+
+            {{-- Nama admin dan tombol Keluar masih statis; logout (POST) dibuat di fase otentikasi. --}}
+            <span class="flex items-center gap-1.5 text-sm text-muted-foreground max-sm:hidden">
+                <x-icon name="user" />
+                {{ $admin }}
+            </span>
+            <x-theme-toggle />
+            <x-button variant="outline" size="sm"><x-icon name="log-out" />Keluar</x-button>
+        </header>
+
+        <aside id="sidebar-admin" aria-label="Menu admin"
+               class="flex-col border-b border-line bg-background max-md:hidden md:sticky md:top-0 md:col-start-1 md:row-span-2 md:row-start-1 md:flex md:h-dvh md:self-start md:overflow-y-auto md:border-r md:border-b-0"
+               x-bind:class="menu && 'max-md:flex!'">
+            <div class="hidden h-14 items-center gap-2 border-b border-line px-4 md:flex">
+                <x-wordmark href="{{ url('/admin') }}" />
+                <span class="rounded-md border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">admin</span>
+            </div>
+
+            <nav aria-label="Navigasi admin" class="p-2">
+                <ul class="space-y-0.5">
+                    @foreach ($menu as $item)
+                        @php $jumlah = (int) ($badges[$item['key']] ?? 0); @endphp
+                        <li>
+                            <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
+                               class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 {{ $item['aktif'] ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">
+                                <x-icon :name="$item['ikon']" />
+                                <span class="flex-1">{{ $item['label'] }}</span>
+                                @if ($jumlah > 0)
+                                    <x-badge tone="brand" class="font-mono tabular-nums">{{ $jumlah }}<span class="sr-only"> menunggu</span></x-badge>
+                                @endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </nav>
+        </aside>
+
+        <main id="konten" class="min-w-0 p-4 md:col-start-2 md:row-start-2 md:p-6">
+            {{ $slot }}
+        </main>
+    </div>
+
+    <x-toast />
+</body>
+</html>

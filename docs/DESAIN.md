@@ -241,3 +241,103 @@ Header menempel di atas (`sticky`) saat pembungkus diberi tinggi maksimal. Sel `
 - Teks status memakai token `*-text` agar lolos kontras AA.
 - Tombol ikon wajib `aria-label`; ikon dekoratif `aria-hidden`.
 - Error formulir dihubungkan ke kontrol dengan `aria-invalid` dan `aria-describedby`.
+
+## Bagian 3 – Layout dan pola halaman
+
+Tiga layout adalah komponen anonim di `resources/views/components/layouts/`. Halaman memakainya sebagai pembungkus:
+
+```blade
+<x-layouts.app title="Menu">
+    <x-panel>
+        <x-slot:title>Menu</x-slot:title>
+        ...
+    </x-panel>
+</x-layouts.app>
+```
+
+| Layout | Dipakai untuk | Props |
+|---|---|---|
+| `x-layouts.app` | Halaman publik dan pelanggan | `title`, `cart-count` (angka badge keranjang, sementara 0) |
+| `x-layouts.admin` | Semua halaman admin | `title`, `badges` (mis. `['akun' => 2, 'pesanan' => 5]`), `admin` (nama admin) |
+| `x-layouts.auth` | Masuk dan daftar | `title` |
+
+Ketiganya memuat `partials.head` (meta, `theme-script`, Vite), tautan "Lewati ke konten" untuk pengguna keyboard, dan `<x-toast />`. `<body>` selalu berisi `x-data`, sehingga `x-on:click`, `$dispatch`, dan sejenisnya bisa dipakai di mana saja di isi halaman (Alpine hanya memproses direktif di dalam elemen `x-data`).
+
+### Layout app (publik dan pelanggan)
+
+- **Header** menempel di atas (`sticky`, tinggi `h-14`). Kolom tengahnya selebar `max-w-3xl`, ber-`border-x border-line`, dengan garis `screen-line-top` dan `screen-line-bottom`.
+- **Isi header:** wordmark "Kriuk." (titiknya `text-brand-text`), navigasi Menu / Pengumuman / Pesanan saya (hanya `md` ke atas), tombol keranjang dengan badge jumlah, pemilih tema, tombol Masuk dan Daftar. Di bawah `sm`, tombol Daftar disembunyikan (Masuk tetap ada, dan juga ada di navigasi bawah).
+- **Navigasi bawah** (hanya di bawah `md`): empat tujuan (Menu, Pengumuman, Pesanan saya, Masuk) dengan ikon dan label. Halaman aktif ditandai `aria-current="page"`. Ruang di dasar halaman sudah disediakan (`pb-[calc(3.5rem+env(safe-area-inset-bottom))]`).
+- **Footer:** berisi blurb, alamat contoh (diberi tulisan "contoh untuk demo"), jam buka, dan tautan. Kolomnya sama ber-border-x dengan header.
+- **Isi halaman** dibungkus `mx-auto max-w-3xl`, jadi panel (`x-panel`) otomatis sejajar dengan kolom header.
+
+### Layout admin
+
+- **Desktop (`md` ke atas):** grid dua kolom `15rem | 1fr`. Sidebar di kiri (menempel, setinggi layar, garis kanan tipis); header dan isi di kanan.
+- **Mobile:** header di atas dengan tombol menu (`aria-expanded`, `aria-controls="sidebar-admin"`). Menekannya membuka sidebar di bawah header; `Esc` menutupnya.
+- **Menu:** Dashboard, Akun, Pesanan, Pembayaran, Menu, Pengumuman, Kesehatan sistem. Badge jumlah muncul bila `badges[key] > 0` (teks tambahan "menunggu" untuk pembaca layar).
+- **Header:** judul halaman, nama admin, pemilih tema, tombol Keluar. Nama admin dan Keluar masih statis; logout (POST) dibuat di fase otentikasi.
+
+### Layout auth
+
+Kolom `max-w-sm` di tengah di atas latar `dot-grid` samar, wordmark besar di atas, dan formulir di dalam kartu. Pemilih tema ada di pojok kanan atas.
+
+### Toast: `x-toast` dan `window.toast()`
+
+- **Dari server:** `return back()->with('success', 'Menu disimpan.');`. Kunci yang dibaca: `success`, `error`, `warning`, `info`. Jika JavaScript mati, pesannya tetap tampil lewat `<noscript>`.
+- **Dari JavaScript:** `window.toast('Gagal menyimpan', 'error')` (tipe: `success`, `error`, `warning`, `info`; selain itu dianggap `info`). Cocok dipakai di blok `catch` setelah `fetch`.
+- **Tampilan:** kanan bawah di desktop, atas di mobile; border tipis, tanpa shadow; ikon Lucide dengan warna `*-text`. Maksimal 4 toast sekaligus.
+- **Perilaku:** hilang otomatis setelah 5 detik, tetapi timer berhenti saat kursor atau fokus berada di toast (WCAG 2.2.1). Bisa ditutup dengan tombol "Tutup notifikasi".
+- **Aksesibilitas:** wadah `role="status"` dengan `aria-live="polite"`, sehingga pembaca layar membacakan toast baru tanpa memindahkan fokus.
+
+### Modal: `x-modal`
+
+```blade
+{{-- Pemicu (di mana saja di halaman) --}}
+<x-button x-on:click="$dispatch('modal-buka', 'hapus-menu')">Hapus</x-button>
+
+{{-- Konfirmasi dengan form (CSRF + method spoofing otomatis) --}}
+<x-modal name="hapus-menu" confirm tone="destructive"
+         title="Hapus menu Ayam Kriuk Original?"
+         description="Menu disembunyikan dari katalog."
+         confirm-label="Ya, hapus"
+         :action="route('admin.menu.destroy', $menu)" method="DELETE" />
+
+{{-- Konfirmasi tanpa form: memicu event 'modal-lanjut' dengan detail = nama modal --}}
+<x-modal name="batal-pesanan" confirm title="Batalkan pesanan?" confirm-label="Ya, batalkan" />
+
+{{-- Modal informasi: isi di slot, tombol di slot footer --}}
+<x-modal name="detail-menu" title="Ayam Kriuk Original" description="...">
+    Isi modal.
+    <x-slot:footer><x-button variant="brand">Tambah</x-button></x-slot:footer>
+</x-modal>
+```
+
+- **Cara kerja:** memakai elemen `<dialog>` bawaan browser (`showModal()`) yang dikendalikan Alpine. Browser sendiri mengunci fokus di dalam dialog, menutup dengan `Esc`, dan mengembalikan fokus ke tombol pemicu; tidak ada plugin atau kode jebakan fokus buatan sendiri yang perlu dijelaskan. Klik pada latar gelap juga menutup.
+- **Varian konfirmasi:** tombol "Batal" mendapat fokus awal, jadi `Enter` tidak langsung menjalankan aksi berbahaya. Tombol lanjut mengirim form bila `action` diberikan.
+- **Aksesibilitas:** `aria-labelledby` ke judul dan `aria-describedby` ke deskripsi. Scroll halaman di belakang dikunci selama modal terbuka.
+- **Catatan teknis:** direktif Blade seperti `@js` tidak diproses di dalam atribut tag komponen (`<x-button ...>`). Ekspresi Alpine yang butuh nilai PHP dibuat di `@php` lalu dikirim lewat atribut terikat (`:x-on:click="$variabel"`).
+
+### Steps: `x-steps`
+
+```blade
+<x-steps :items="[
+    ['judul' => 'Pesanan dikirim', 'deskripsi' => 'Menunggu admin.', 'waktu' => '25 Nov 2026, 11.02', 'status' => 'selesai'],
+    ['judul' => 'Konfirmasi pembayaran', 'status' => 'aktif'],
+    ['judul' => 'Pesanan selesai', 'status' => 'belum'],
+]" />
+```
+
+Timeline vertikal berbasis utility `step`. Warna nomor: `selesai` memakai `primary`, `aktif` memakai `brand`, `belum` netral (variabel `--step-bg` dan `--step-fg`). Langkah aktif bertanda `aria-current="step"`, dan setiap langkah punya teks status tersembunyi untuk pembaca layar.
+
+### Pemilih tema: `x-theme-toggle`
+
+Tombol ikon (menampilkan tema saat ini) yang membuka pilihan Terang / Gelap / Ikuti sistem. Pilihan disimpan di `localStorage` kunci `tema` dan diterapkan ulang saat pengaturan OS berubah (jika memilih "Ikuti sistem"). Logikanya di `resources/js/tema.js`.
+
+### Halaman uji
+
+`/_desain` (komponen), `/_desain/admin`, dan `/_desain/auth` hanya didaftarkan saat `APP_ENV=local`; di lingkungan lain hasilnya 404. Beranda `/` sementara berisi placeholder sampai Langkah 19.
+
+### Pengecekan responsif
+
+Setiap layout diuji di lebar 375px dan 1280px, mode terang dan gelap: tidak boleh ada scroll horizontal (`scrollWidth` sama dengan `clientWidth`) dan tidak boleh ada error di console browser. Garis `screen-line-*` sengaja melebihi lebar layar; `html { overflow-x: clip }` mencegahnya menimbulkan scroll.

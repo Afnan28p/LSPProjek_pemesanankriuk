@@ -110,3 +110,22 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: style(L7): komponen Blade dasar
 - Catatan & risiko: Dependency baru: `alpinejs` (interaksi kecil) dan `lucide-static` (ikon). Ikon dibaca dari `node_modules` saat runtime, jadi `npm install` harus dijalankan di mesin demo (dicatat untuk README). `x-button` ukuran icon tanpa `aria-label` melempar error hanya saat `APP_DEBUG=true`. Contoh error di halaman uji memakai `view()->share` buatan; halaman itu sementara.
 - Screenshot: L7-S1-prompt, L7-S2-laporan, L7-S3-log; khusus: bagian "Komponen" halaman uji (light dan dark), fokus keyboard pada tombol dan radio-card, contoh field dengan pesan error, tabel dengan header menempel.
+
+## Langkah 8 – Layout, navigasi, toast, dan modal
+- Tanggal: 25 November 2026
+- Tujuan: Membuat tiga layout (app, admin, auth) beserta komponen interaktif toast, modal, steps, dan pemilih tema.
+- Yang dikerjakan:
+  - Membaca hanya `site-header.tsx` dan `app/(app)/layout.tsx` dari repo referensi (pola header sticky ber-border-x, bottom nav mobile).
+  - `layouts.app`: header sticky, wordmark "Kriuk." (titik brand), navigasi, keranjang dengan badge (0), Masuk/Daftar statis, pemilih tema, navigasi bawah mobile, footer.
+  - `layouts.admin`: sidebar bergaris tipis dengan badge jumlah, header berisi nama admin dan tombol Keluar (statis), collapsible di mobile.
+  - `layouts.auth`: kolom sempit di atas dot-grid samar.
+  - `x-toast` (flash session + `window.toast()`), `x-modal` (Alpine + `<dialog>` bawaan, varian konfirmasi), `x-steps`, `x-theme-toggle`, `x-wordmark`; `partials/head`.
+  - JS: `resources/js/tema.js` dan `resources/js/toast.js` (Alpine.data dan Alpine.store).
+  - Halaman uji dipindah ke `/_desain` (hanya saat `APP_ENV=local`) dengan contoh toast, modal, dan steps; `/_desain/admin` dan `/_desain/auth` untuk memeriksa layout lain. Beranda `/` berisi placeholder "Beranda (dibuat di Langkah 19)".
+  - `docs/DESAIN.md` bagian 3 (layout dan pola halaman).
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test`, pengujian browser headless (Chrome + puppeteer-core di folder sementara di luar proyek)
+- File dibuat/diubah: `resources/views/components/layouts/{app,admin,auth}.blade.php`, `resources/views/components/{toast,modal,steps,theme-toggle,wordmark}.blade.php`, `resources/views/partials/head.blade.php`, `resources/views/{beranda,desain,desain-admin,desain-auth}.blade.php` (welcome dihapus/dipindah), `routes/web.php`, `resources/js/{app,tema,toast}.js`, `resources/css/app.css`, `tests/Feature/LayoutTest.php`, `docs/DESAIN.md`
+- Hasil verifikasi: `php artisan test` 11 lulus; `npm run build` sukses; uji browser 70/70 lulus: 4 halaman x 2 lebar (375px dan 1280px) x 2 tema tanpa scroll horizontal dan tanpa error console; toast (tampil, tutup manual, hilang otomatis 5 detik, aria-live), modal (fokus awal di Batal, fokus terkunci, Esc menutup, fokus kembali ke pemicu, tombol lanjut), pemilih tema (tersimpan dan bertahan setelah reload), bottom nav mobile, sidebar admin collapsible.
+- Commit: style(L8): layout, navigasi, toast, dan modal
+- Catatan & risiko: Dua bug ditemukan dan diperbaiki lewat uji browser: (1) `@js` di dalam atribut tag komponen tidak dikompilasi sehingga error JavaScript; (2) `<body>` belum ber-`x-data` sehingga `x-on:click` di isi halaman tidak jalan. Tautan navigasi (Menu, Pengumuman, Pesanan saya, Masuk, Daftar) mengarah ke halaman yang belum ada (404) sampai langkah berikutnya. Tombol Masuk/Daftar, nama admin, dan Keluar masih statis. Tidak ada dependency baru di proyek (puppeteer-core hanya dipasang di folder sementara di luar proyek untuk pengujian).
+- Screenshot: L8-S1-prompt, L8-S2-laporan, L8-S3-log; khusus: `/` di 375px dan 1280px (light dan dark), `/_desain/admin` (desktop dan sidebar terbuka di mobile), `/_desain/auth`, toast di `/_desain`, modal konfirmasi, steps, dan pemilih tema terbuka.

@@ -1,13 +1,4 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Uji token desain - {{ config('app.name') }}</title>
-    @include('partials.theme-script')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen font-sans">
+<x-layouts.app title="Uji desain">
     @php
         // Daftar token untuk swatch: [nama variabel, kegunaan singkat].
         $token = [
@@ -42,23 +33,16 @@
         ];
     @endphp
 
-    <main class="mx-auto max-w-3xl border-x border-line">
+    <div class="border-x border-line">
 
         {{-- Judul --}}
         <header class="screen-line-bottom px-4 py-10 sm:px-8">
-            <p class="font-mono text-sm text-muted-foreground">Langkah 6 &middot; halaman uji sementara</p>
+            <p class="font-mono text-sm text-muted-foreground">/_desain &middot; hanya aktif saat APP_ENV=local</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight text-balance">Token desain Kriuk</h1>
             <p class="mt-3 max-w-xl text-pretty text-muted-foreground">
                 Halaman ini hanya untuk memeriksa warna, font, dan utility CSS dalam mode terang dan gelap.
-                Akan diganti dengan beranda sungguhan di langkah berikutnya.
+                Pilihan tema diatur lewat tombol tema di header.
             </p>
-
-            <div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Pilih tema">
-                <button type="button" data-tema="light" class="rounded-lg border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground">Terang</button>
-                <button type="button" data-tema="dark" class="rounded-lg border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground">Gelap</button>
-                <button type="button" data-tema="system" class="rounded-lg border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground">Ikuti sistem</button>
-                <span class="ml-1 text-sm text-muted-foreground">Pilihan disimpan di localStorage <span class="code-inline">tema</span></span>
-            </div>
         </header>
 
         <div class="stripe-divider"></div>
@@ -360,43 +344,58 @@
             </div>
         </section>
 
+        <div class="stripe-divider"></div>
+
+        {{-- Layout dan interaksi (Langkah 8) --}}
+        <section class="screen-line-top px-4 py-8 sm:px-8" aria-labelledby="judul-interaksi">
+            <h2 id="judul-interaksi" class="text-xl font-medium tracking-tight">Layout dan interaksi</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Header, navigasi bawah (mobile), footer, dan tombol tema ada di layout halaman ini. Layout lain: <a href="{{ url('/_desain/admin') }}" class="link-underline">admin</a> dan <a href="{{ url('/_desain/auth') }}" class="link-underline">auth</a>.</p>
+
+            <div class="mt-8 space-y-10">
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">toast: window.toast('pesan', 'tipe')</h3>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <x-button variant="outline" size="sm" x-on:click="window.toast('Menu Paket Hemat 1 ditambahkan ke keranjang.', 'success')">Sukses</x-button>
+                        <x-button variant="outline" size="sm" x-on:click="window.toast('Koneksi terputus. Coba lagi sebentar.', 'error')">Error</x-button>
+                        <x-button variant="outline" size="sm" x-on:click="window.toast('Satu menu di keranjang sudah habis.', 'warning')">Peringatan</x-button>
+                        <x-button variant="outline" size="sm" x-on:click="window.toast('Status pesanan diperbarui: diproses.', 'info')">Info</x-button>
+                    </div>
+                    <p class="mt-2 text-sm text-muted-foreground">Dari server: <span class="code-inline">return back()->with('success', 'Pesan');</span> (juga error, warning, info).</p>
+                </div>
+
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">modal: informasi dan konfirmasi</h3>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <x-button variant="outline" x-on:click="$dispatch('modal-buka', 'detail-menu')">Buka modal detail</x-button>
+                        <x-button variant="destructive" x-on:click="$dispatch('modal-buka', 'hapus-menu')"><x-icon name="trash-2" />Hapus menu</x-button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">steps: selesai, aktif, belum</h3>
+                    <x-steps class="mt-3" :items="[
+                        ['judul' => 'Pesanan dikirim', 'deskripsi' => 'Menunggu verifikasi admin.', 'waktu' => '25 Nov 2026, 11.02', 'status' => 'selesai'],
+                        ['judul' => 'Pesanan diterima admin', 'deskripsi' => 'Silakan lanjut ke pembayaran.', 'waktu' => '25 Nov 2026, 11.10', 'status' => 'selesai'],
+                        ['judul' => 'Konfirmasi pembayaran', 'deskripsi' => 'Bukti pembayaran sedang diperiksa.', 'waktu' => '25 Nov 2026, 11.18', 'status' => 'aktif'],
+                        ['judul' => 'Pesanan diproses', 'status' => 'belum'],
+                        ['judul' => 'Pesanan selesai', 'status' => 'belum'],
+                    ]" />
+                </div>
+            </div>
+        </section>
+
+        <x-modal name="detail-menu" title="Ayam Kriuk Original" description="Dua potong ayam goreng tepung renyah dengan nasi hangat.">
+            <x-image-placeholder name="Ayam Kriuk Original" />
+            <p class="mt-3 flex items-center justify-between"><span class="text-muted-foreground">Harga</span> <x-price :value="25000" /></p>
+            <x-slot:footer>
+                <x-button variant="brand" x-on:click="window.toast('Ditambahkan ke keranjang.', 'success'); $dispatch('modal-tutup', 'detail-menu')"><x-icon name="shopping-bag" />Tambah</x-button>
+            </x-slot:footer>
+        </x-modal>
+
+        <x-modal name="hapus-menu" confirm tone="destructive" title="Hapus menu Ayam Kriuk Original?" description="Menu akan disembunyikan dari katalog. Riwayat pesanan lama tetap aman." confirm-label="Ya, hapus" cancel-label="Batal" />
+
         <footer class="screen-line-top px-4 py-6 text-sm text-muted-foreground sm:px-8">
             Coba blok teks ini untuk melihat selection terbalik: latar mengikuti warna teks.
         </footer>
-    </main>
-
-    {{-- Tombol tema sementara. Logika final tema dibuat bersama komponen header nanti. --}}
-    <script>
-        (function () {
-            var tombol = document.querySelectorAll('[data-tema]');
-            var mq = window.matchMedia('(prefers-color-scheme: dark)');
-
-            function terapkan(tema) {
-                var gelap = tema === 'dark' || (tema === 'system' && mq.matches);
-                document.documentElement.classList.toggle('dark', gelap);
-                tombol.forEach(function (b) {
-                    b.setAttribute('aria-pressed', b.dataset.tema === tema ? 'true' : 'false');
-                });
-            }
-
-            function baca() {
-                try { return localStorage.getItem('tema') || 'system'; } catch (e) { return 'system'; }
-            }
-
-            tombol.forEach(function (b) {
-                b.addEventListener('click', function () {
-                    try { localStorage.setItem('tema', b.dataset.tema); } catch (e) {}
-                    terapkan(b.dataset.tema);
-                });
-            });
-
-            // Saat memilih "Ikuti sistem", tema ikut berubah ketika pengaturan OS berubah.
-            mq.addEventListener('change', function () {
-                if (baca() === 'system') terapkan('system');
-            });
-
-            terapkan(baca());
-        })();
-    </script>
-</body>
-</html>
+    </div>
+</x-layouts.app>

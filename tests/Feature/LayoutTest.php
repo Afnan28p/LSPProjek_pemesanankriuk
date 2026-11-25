@@ -1,0 +1,68 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Support\Facades\Blade;
+use Illuminate\View\ViewException;
+use Tests\TestCase;
+
+class LayoutTest extends TestCase
+{
+    public function test_beranda_memakai_layout_publik_dengan_judul_placeholder(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Beranda (dibuat di Langkah 19)')
+            ->assertSee('Navigasi utama', false)
+            ->assertSee('Navigasi bawah', false)
+            ->assertSee('Keranjang belanja, 0 item', false);
+    }
+
+    public function test_pesan_flash_session_tampil_sebagai_toast(): void
+    {
+        $this->withSession(['success' => 'Menu berhasil disimpan.', 'error' => 'Gagal menghapus.'])
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Menu berhasil disimpan.')
+            ->assertSee('Gagal menghapus.');
+    }
+
+    public function test_halaman_uji_desain_hanya_ada_di_lingkungan_local(): void
+    {
+        // Lingkungan tes bukan "local", jadi route /_desain tidak didaftarkan.
+        $this->get('/_desain')->assertNotFound();
+    }
+
+    public function test_modal_konfirmasi_dengan_action_menyertakan_csrf_dan_method_spoofing(): void
+    {
+        $this->withSession([]);
+
+        $html = Blade::render('<x-modal name="hapus" confirm tone="destructive" title="Hapus?" action="/menu/1" method="DELETE" confirm-label="Ya, hapus" />');
+
+        $this->assertStringContainsString('name="_token"', $html);
+        $this->assertStringContainsString('name="_method" value="DELETE"', $html);
+        $this->assertStringContainsString('aria-labelledby="modal-hapus-judul"', $html);
+        $this->assertStringContainsString('Ya, hapus', $html);
+    }
+
+    public function test_steps_menandai_langkah_aktif_untuk_pembaca_layar(): void
+    {
+        $html = Blade::render('<x-steps :items="$items" />', ['items' => [
+            ['judul' => 'Dikirim', 'status' => 'selesai'],
+            ['judul' => 'Diperiksa', 'status' => 'aktif'],
+            ['judul' => 'Selesai', 'status' => 'belum'],
+        ]]);
+
+        $this->assertSame(1, substr_count($html, 'aria-current="step"'));
+        $this->assertStringContainsString('(sedang berjalan)', $html);
+    }
+
+    public function test_tombol_ikon_tanpa_aria_label_ditolak_saat_debug(): void
+    {
+        config(['app.debug' => true]);
+
+        $this->expectException(ViewException::class);
+
+        Blade::render('<x-button size="icon"><x-icon name="flame" /></x-button>');
+    }
+}

@@ -160,6 +160,11 @@
         overflow-x: clip;
     }
 
+    /* Halaman di belakang modal (<dialog>) tidak boleh ikut ter-scroll. */
+    html:has(dialog[open]) {
+        overflow: hidden;
+    }
+
     /* Alpine memakai x-cloak untuk menyembunyikan elemen sampai JavaScript siap. */
     [x-cloak] {
         display: none !important;
@@ -310,8 +315,9 @@
         width: calc(var(--spacing) * 6);
         height: calc(var(--spacing) * 6);
         border-radius: var(--radius-lg);
-        background-color: var(--muted);
-        color: var(--foreground);
+        /* Warna bisa diganti per langkah lewat --step-bg / --step-fg (dipakai komponen steps). */
+        background-color: var(--step-bg, var(--muted));
+        color: var(--step-fg, var(--foreground));
         font-size: 0.8125rem;
         line-height: 1.5rem;
         font-weight: 400;
