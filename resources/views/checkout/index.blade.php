@@ -10,6 +10,7 @@
               x-on:submit="if (mengirim) { $event.preventDefault() } else { mengirim = true }"
               x-on:pageshow.window="mengirim = false">
             @csrf
+            <x-ringkasan-galat :kolom="['tipe_layanan', 'catatan', 'token']" />
             <input type="hidden" name="token" value="{{ $token }}">
 
             {{-- 1. Tipe layanan --}}

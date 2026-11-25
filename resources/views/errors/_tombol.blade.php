@@ -1,0 +1,3 @@
+{{-- Tombol umum halaman error: ke beranda dan Kembali (riwayat browser; tidak memakai session). --}}
+<a href="{{ url('/') }}" class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-ring">Ke beranda</a>
+<button type="button" onclick="history.length > 1 ? history.back() : (location.href = '{{ url('/') }}')" class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">Kembali</button>

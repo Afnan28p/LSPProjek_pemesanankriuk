@@ -498,3 +498,11 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Toggle cepat: tombol `role="switch"` dengan `aria-checked`, trek dan kenop berwarna token (`bg-foreground` hidup, `bg-muted` mati), label teks ("Tersedia/Habis", "Populer/Biasa") agar tidak hanya bergantung pada warna (disembunyikan secara visual di layar menengah tetapi tetap terbaca pembaca layar). Perubahan dikirim lewat PATCH JSON dan tampilan berganti setelah server menjawab (Alpine `toggleMenu`), lalu toast.
 - Form tambah dan ubah: harga berupa input angka dengan pratinjau "Tampil: Rp 12.500" (`aria-live="polite"`), gambar lewat `x-file-input`, dan dua `x-checkbox` untuk Tersedia dan Populer.
 - Kategori ada di bagian bawah halaman yang sama (`#kategori`) dalam tabel dan modal bersama. Kategori yang masih punya menu (termasuk yang sudah dihapus) tidak bisa dihapus; modal hapus sudah memperingatkan dan server menolak dengan pesan yang menyebut jumlah menunya.
+
+## Bagian 15 – Halaman error dan ringkasan galat (Langkah 31)
+
+- Kerangka `x-layouts.galat` (props `kode`, `judul`, `pesan`): kolom tengah di atas latar `dot-grid`, wordmark, kode error mono sangat besar (`text-8xl`, warna muted, `aria-hidden`), judul `h1` `tracking-tight` (dengan teks `sr-only` "Error 404:" untuk pembaca layar), penjelasan, lalu tombol. Dipakai oleh `errors/{403,404,419,429,500,503,database}`.
+- Kerangka ini SENGAJA berdiri sendiri: tanpa session, login, token CSRF, atau query database, karena dipakai saat database atau session bermasalah. Hanya CSS build dan skrip tema. Ada tes yang memeriksa sumber halaman error tidak memuat pemanggilan yang bergantung pada keduanya.
+- Tombol "Kembali" memakai riwayat browser (`history.back()`), "Coba lagi" memuat ulang, "Ke beranda" selalu ada. Halaman 403 menyesuaikan tombol dengan peran bila bisa dibaca (dibungkus try/catch).
+- `x-ringkasan-galat` (props `kolom`, `bag`): kotak merah `role="alert"` di atas form berisi "Ada N isian yang perlu diperbaiki" dan daftar pesan yang menaut ke kolomnya; menerima fokus saat muncul. Prop `kolom` membatasi kolom bila satu halaman punya beberapa form (misalnya halaman akun). Pesan di bawah tiap kolom tetap ada.
+- Pratinjau lokal halaman error: `/_galat/{kode}` (hanya `APP_ENV=local`).

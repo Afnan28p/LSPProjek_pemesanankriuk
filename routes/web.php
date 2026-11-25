@@ -157,4 +157,7 @@ if (app()->environment('local')) {
     Route::view('/_desain', 'desain')->name('desain');
     Route::view('/_desain/admin', 'desain-admin');
     Route::view('/_desain/auth', 'desain-auth');
+
+    // Pratinjau halaman error: /_galat/404, /_galat/419, /_galat/500, dst. (hanya lokal).
+    Route::get('/_galat/{kode}', fn (int $kode) => abort($kode))->whereNumber('kode');
 }

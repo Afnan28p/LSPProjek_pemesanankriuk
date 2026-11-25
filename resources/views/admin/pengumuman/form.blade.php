@@ -17,6 +17,7 @@
           x-on:submit="if (mengirim) { $event.preventDefault() } else { mengirim = true }"
           x-on:pageshow.window="mengirim = false">
         @csrf
+        <x-ringkasan-galat />
         @if ($ubah)
             @method('PUT')
         @endif

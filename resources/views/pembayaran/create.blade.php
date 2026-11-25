@@ -35,6 +35,7 @@
               x-on:submit="if (mengirim) { $event.preventDefault() } else { mengirim = true }"
               x-on:pageshow.window="mengirim = false">
             @csrf
+            <x-ringkasan-galat :kolom="['metode', 'nama_pengirim', 'jumlah', 'bukti']" />
 
             {{-- 1. Metode --}}
             <fieldset class="grid gap-3" @error('metode') aria-describedby="metode-error" @enderror>

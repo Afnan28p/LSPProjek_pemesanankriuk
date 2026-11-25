@@ -4,21 +4,21 @@
     if ($pesan === '' || $pesan === 'This action is unauthorized.') {
         $pesan = 'Kamu tidak punya akses ke halaman ini.';
     }
+
+    // Tombol disesuaikan dengan peran bila bisa dibaca; bila session atau database bermasalah, tampilkan tombol umum saja.
+    try {
+        $pengguna = auth()->user();
+    } catch (\Throwable) {
+        $pengguna = null;
+    }
 @endphp
 
-{{-- Halaman bila akses ditolak (403): salah role, atau policy menolak. --}}
-<x-layouts.app title="Akses ditolak">
-    <x-panel>
-        <x-slot:title>Akses ditolak</x-slot:title>
-        <x-slot:description>{{ $pesan }}</x-slot:description>
-        <div class="flex flex-wrap gap-2">
-            @auth
-                <x-button href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('menu') }}" variant="outline">
-                    {{ auth()->user()->isAdmin() ? 'Ke dashboard admin' : 'Ke daftar menu' }}
-                </x-button>
-            @else
-                <x-button href="{{ route('login') }}" variant="outline">Masuk</x-button>
-            @endauth
-        </div>
-    </x-panel>
-</x-layouts.app>
+{{-- Akses ditolak (403): salah role, atau policy menolak. --}}
+<x-layouts.galat kode="403" judul="Akses ditolak" :pesan="$pesan">
+    @if ($pengguna)
+        <a href="{{ $pengguna->isAdmin() ? route('admin.dashboard') : route('menu') }}" class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-ring">{{ $pengguna->isAdmin() ? 'Ke dashboard admin' : 'Ke daftar menu' }}</a>
+    @else
+        <a href="{{ route('login') }}" class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-ring">Masuk</a>
+    @endif
+    <a href="{{ url('/') }}" class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">Ke beranda</a>
+</x-layouts.galat>

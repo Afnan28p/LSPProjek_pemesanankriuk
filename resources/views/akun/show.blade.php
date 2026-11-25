@@ -10,6 +10,7 @@
 
                 <form method="POST" action="{{ route('akun.profil') }}" class="mt-4 grid gap-4" novalidate>
                     @csrf
+                    <x-ringkasan-galat :kolom="['name', 'no_hp']" />
                     @method('PATCH')
 
                     <x-field label="Nama lengkap" name="name" required>
@@ -36,6 +37,7 @@
 
                 <form method="POST" action="{{ route('akun.kata-sandi') }}" class="mt-4 grid gap-4" novalidate>
                     @csrf
+                    <x-ringkasan-galat :kolom="['current_password', 'password', 'password_confirmation']" />
                     @method('PUT')
 
                     <x-field label="Kata sandi saat ini" name="current_password" required>

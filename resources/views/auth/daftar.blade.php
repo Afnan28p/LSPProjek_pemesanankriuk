@@ -8,6 +8,7 @@
     <form method="POST" action="{{ route('daftar.simpan') }}" class="mt-6 grid gap-4" novalidate
           x-data="{ kirim: false }" x-on:submit="kirim = true">
         @csrf
+        <x-ringkasan-galat />
 
         <x-field label="Nama lengkap" name="name" required>
             <x-input name="name" autocomplete="name" placeholder="Budi Santoso" required />

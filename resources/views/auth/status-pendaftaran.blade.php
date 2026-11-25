@@ -59,6 +59,7 @@
     <form method="POST" action="{{ route('status-pendaftaran.cek') }}" class="mt-6 grid gap-4" novalidate
           x-data="{ kirim: false }" x-on:submit="kirim = true">
         @csrf
+        <x-ringkasan-galat :kolom="['email', 'no_hp']" />
 
         <x-field label="Email" name="email" required>
             <x-input name="email" type="email" autocomplete="email" placeholder="nama@email.com" required />

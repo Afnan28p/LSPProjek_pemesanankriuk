@@ -4,6 +4,12 @@
         ->mapWithKeys(fn ($tipe) => [$tipe => session($tipe)])
         ->filter(fn ($pesan) => is_string($pesan) && $pesan !== '')
         ->all();
+
+    // Pesan dari penanganan galat yang terjadi sebelum session aktif (unggahan terlalu besar) dikirim lewat parameter URL
+    // ?galat=... Hanya kunci yang dikenal yang dipakai, dan teksnya tetap dari server (bukan dari URL).
+    if (request()->query('galat') === 'unggahan-terlalu-besar') {
+        $flash['error'] = \App\Support\PesanGalat::UNGGAHAN_TERLALU_BESAR;
+    }
 @endphp
 
 {{-- Wadah toast. role="status" + aria-live: pembaca layar membacakan toast baru tanpa memindahkan fokus.
@@ -11,7 +17,7 @@
      Posisi: atas di mobile, kanan bawah di layar sm ke atas. Hilang otomatis setelah 5 detik;
      timer berhenti saat kursor atau fokus ada di toast supaya sempat dibaca. --}}
 <div x-data
-     x-init="Object.entries(@js($flash)).forEach(([tipe, pesan]) => $store.toast.add(pesan, tipe))"
+     x-init="Object.entries(@js($flash)).forEach(([tipe, pesan]) => $store.toast.add(pesan, tipe)); { const u = new URL(location.href); if (u.searchParams.has('galat')) { u.searchParams.delete('galat'); history.replaceState(null, '', u) } }"
      class="pointer-events-none fixed inset-x-4 top-4 z-[60] flex flex-col gap-2 sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-4 sm:w-96"
      role="status" aria-live="polite" aria-atomic="false">
     <template x-for="item in $store.toast.items" x-bind:key="item.id">

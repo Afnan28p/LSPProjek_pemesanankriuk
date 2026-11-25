@@ -5,7 +5,17 @@ use App\Http\Middleware\PastikanRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Support\GalatKoneksi;
+use App\Support\PesanGalat;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -35,4 +45,53 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // 1. Database tidak bisa dihubungi (MySQL mati, kredensial salah, koneksi putus): halaman 503 khusus tanpa stack
+        //    trace dan tanpa detail koneksi. Kesalahan query biasa (bukan koneksi) tetap diproses seperti biasa.
+        $exceptions->render(function (QueryException|PDOException $e, Request $request) {
+            if (! GalatKoneksi::karena($e)) {
+                return null;
+            }
+
+            return $request->expectsJson()
+                ? response()->json(['message' => 'Database tidak dapat dihubungi. Coba lagi beberapa saat lagi.'], 503)
+                : response()->view('errors.database', [], 503);
+        });
+
+        // 2. Unggahan melebihi post_max_size: PHP membuang seluruh isian, dan galat ini muncul sebelum session aktif.
+        //    Pengguna dikembalikan ke form asal dengan toast yang jelas (lewat parameter URL, lihat x-toast).
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => PesanGalat::UNGGAHAN_TERLALU_BESAR], 413);
+            }
+
+            // Kembali ke halaman form asal (header Referer), tetapi hanya bila masih di situs ini (bukan pengalihan terbuka).
+            $referer = (string) $request->headers->get('referer');
+            $asal = str_starts_with($referer, url('/')) ? $referer : url('/');
+
+            return redirect()->to($asal.(str_contains($asal, '?') ? '&' : '?').'galat=unggahan-terlalu-besar');
+        });
+
+        // 3. Permintaan JSON (fetch dari browser): selalu {message} berbahasa Indonesia, tanpa teks Inggris bawaan framework
+        //    dan tanpa stack trace. Wrapper fetch di resources/js/http.js menampilkannya sebagai toast. Galat validasi (422
+        //    dengan daftar errors) dibiarkan karena bentuknya sudah dipakai klien.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! $request->expectsJson() || $e instanceof ValidationException) {
+                return null;
+            }
+
+            // Pesan bawaan framework berbahasa Inggris tidak ditampilkan. Pesan khusus dari kode kita (abort(422, '...')) dipertahankan.
+            $bawaan = ['', 'This action is unauthorized.', 'Forbidden', 'Not Found', 'Server Error', 'Too Many Requests', 'Unauthenticated.', 'CSRF token mismatch.', 'Page Expired'];
+
+            [$status, $pesan] = match (true) {
+                $e instanceof AuthenticationException => [401, PesanGalat::untukStatus(401)],
+                $e instanceof AuthorizationException => [403, PesanGalat::untukStatus(403)],
+                $e instanceof ModelNotFoundException => [404, PesanGalat::untukStatus(404)],
+                $e instanceof TokenMismatchException => [419, PesanGalat::untukStatus(419)],
+                $e instanceof HttpExceptionInterface => [$e->getStatusCode(), in_array($e->getStatusCode(), [404, 405, 419], true) || in_array($e->getMessage(), $bawaan, true) ? PesanGalat::untukStatus($e->getStatusCode()) : $e->getMessage()],
+                default => [500, PesanGalat::untukStatus(500)],
+            };
+
+            return response()->json(['message' => $pesan], $status, $e instanceof HttpExceptionInterface ? $e->getHeaders() : []);
+        });
     })->create();
