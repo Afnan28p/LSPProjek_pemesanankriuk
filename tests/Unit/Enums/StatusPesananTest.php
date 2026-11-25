@@ -113,4 +113,28 @@ class StatusPesananTest extends TestCase
         $this->assertSame(StatusPesanan::Diproses, StatusPesanan::from('diproses'));
         $this->assertNull(StatusPesanan::tryFrom('tidak_ada'));
     }
+
+    public function test_hanya_dua_status_yang_bisa_dibatalkan_pelanggan(): void
+    {
+        $bisa = array_filter(StatusPesanan::cases(), fn (StatusPesanan $s) => $s->bisaDibatalkan());
+
+        $this->assertEqualsCanonicalizing(
+            [StatusPesanan::MenungguVerifikasi, StatusPesanan::MenungguPembayaran],
+            array_values($bisa),
+        );
+    }
+
+    public function test_setiap_status_masuk_tepat_satu_kelompok_tab(): void
+    {
+        $semua = [];
+
+        foreach (['aktif', 'selesai', 'ditolak'] as $kelompok) {
+            $semua = array_merge($semua, StatusPesanan::nilaiKelompok($kelompok));
+        }
+
+        $this->assertCount(count(StatusPesanan::cases()), $semua);
+        $this->assertCount(count($semua), array_unique($semua));
+        $this->assertSame(['selesai'], StatusPesanan::nilaiKelompok('selesai'));
+        $this->assertEqualsCanonicalizing(['ditolak', 'dibatalkan'], StatusPesanan::nilaiKelompok('ditolak'));
+    }
 }

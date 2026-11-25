@@ -439,3 +439,12 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Halaman `/checkout` satu kolom di dalam `x-panel`: tipe layanan (`x-radio-card` dalam `fieldset` + `legend`, bawaan "Makan di tempat"), catatan (`x-field` + `x-textarea`, maksimal 255, placeholder contoh, penghitung `0/255`), ringkasan pesanan (nama, `jumlah x harga`, subtotal, total mono `tabular-nums`), lalu tombol "Kembali ke keranjang" dan "Kirim pesanan" (varian `brand`).
 - Mencegah kirim ganda: tombol kirim `disabled` dan berubah menjadi "Mengirim pesanan..." begitu form dikirim (Alpine); event `pageshow` mengaktifkannya lagi bila pengguna kembali dengan tombol back. Pengaman sebenarnya ada di server (token sekali pakai).
 - Halaman `/pesanan/{kode}` sementara memakai `x-badge` dari `status->tone()` dan daftar isi pesanan dari snapshot detail. Tampilan lengkap menyusul di Langkah 23.
+
+## Bagian 7 – Pesanan saya dan status (Langkah 23)
+
+- `/pesanan`: tab Aktif, Selesai, Ditolak/Dibatalkan (pola tab yang sama dengan verifikasi akun admin: `aria-current`, jumlah dalam lencana mono). Tiap pesanan adalah kartu: kode `font-mono` (tautan ke detail, area klik seluruh kartu lewat `::after`), tanggal Indonesia + WIB, jumlah item, tipe layanan, total mono `tabular-nums`, `x-badge` dari `status->tone()`, dan tombol "Bayar sekarang" (varian `brand`, `relative z-10`) hanya untuk status menunggu pembayaran.
+- `/pesanan/{kode}`: bagian yang berubah (badge, alasan penolakan, `x-steps`, info pembayaran, tombol) dipisah ke partial `pesanan/_status.blade.php` agar markup yang sama dipakai oleh halaman dan oleh hasil polling. Rincian item dan total tetap di halaman.
+- Aksi menurut status: Bayar sekarang atau Unggah ulang bukti (pembayaran terakhir ditolak) saat menunggu pembayaran; Batalkan pesanan (`x-modal confirm tone="destructive"`, tombol "Tidak jadi" mendapat autofocus) saat menunggu verifikasi atau menunggu pembayaran.
+- Timeline (`App\Support\LinimasaPesanan`): lima langkah jalur normal; pesanan ditolak atau dibatalkan berhenti di langkah akhir sendiri. Deskripsi hanya tampil di langkah aktif, waktu hanya di langkah yang sudah dicapai.
+- Polling (`resources/js/pesanan.js`, komponen Alpine `pantauPesanan`): tiap 10 detik ke `/pesanan/{kode}/status`, hanya saat tab terlihat, berhenti pada status final; saat berubah, isi partial diganti dan muncul toast "Status pesanan diperbarui: ...".
+- Perbaikan token: `--info-text` pada mode gelap dicampur putih 25% karena teks badge info hanya 4,2:1 di atas kartu (di bawah AA).

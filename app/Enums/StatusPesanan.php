@@ -64,4 +64,29 @@ enum StatusPesanan: string
     {
         return $this->tujuanSah() === [];
     }
+
+    /** Pelanggan boleh membatalkan hanya sebelum pembayaran dikirim; aturannya ikut tabel transisi di atas. */
+    public function bisaDibatalkan(): bool
+    {
+        return $this->bisaBerubahKe(self::Dibatalkan);
+    }
+
+    /** Pengelompokan untuk tab "Pesanan saya": aktif, selesai, atau ditolak (termasuk dibatalkan). */
+    public function kelompok(): string
+    {
+        return match ($this) {
+            self::Selesai => 'selesai',
+            self::Ditolak, self::Dibatalkan => 'ditolak',
+            default => 'aktif',
+        };
+    }
+
+    /** @return array<int, string> nilai status satu kelompok tab (untuk whereIn). */
+    public static function nilaiKelompok(string $kelompok): array
+    {
+        return array_values(array_map(
+            fn (self $s) => $s->value,
+            array_filter(self::cases(), fn (self $s) => $s->kelompok() === $kelompok),
+        ));
+    }
 }

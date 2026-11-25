@@ -70,7 +70,11 @@ Route::middleware(['auth', 'akun.diterima', 'role:pelanggan'])->group(function (
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.simpan');
 
     // Dicari lewat kolom kode (KRK-...), bukan id. Kepemilikan diperiksa oleh PesananPolicy.
+    Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{pesanan:kode}', [PesananController::class, 'show'])->name('pesanan.show');
+    // Dipanggil JavaScript setiap 10 detik dari halaman detail (polling); dibatasi supaya tab yang terlupa terbuka tidak membanjiri server.
+    Route::get('/pesanan/{pesanan:kode}/status', [PesananController::class, 'status'])->middleware('throttle:30,1')->name('pesanan.status');
+    Route::post('/pesanan/{pesanan:kode}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
 });
 
 /*

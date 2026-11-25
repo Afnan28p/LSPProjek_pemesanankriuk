@@ -135,10 +135,10 @@
     --brand-foreground: oklch(1 0 0);
     --warning: oklch(0.828 0.189 84.429);
 
-    /* Teks status di dark: success/warning/info sudah lolos AA di atas latar gelap; merah perlu lebih terang. */
+    /* Teks status di dark: success dan warning sudah lolos AA di atas latar gelap. Info (biru) hanya 4,2:1 di atas kartu (latar lebih terang + tint badge), jadi dicampur putih; merah juga lebih terang. */
     --success-text: var(--success);
     --warning-text: var(--warning);
-    --info-text: var(--info);
+    --info-text: color-mix(in oklab, var(--info), white 25%);
     --destructive-text: oklch(0.704 0.191 22.216);
     --brand-text: oklch(0.704 0.191 22.216);
 }

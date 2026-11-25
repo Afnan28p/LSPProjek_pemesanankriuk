@@ -13,7 +13,7 @@
     $menu = [
         ['label' => 'Menu', 'href' => url('/menu'), 'ikon' => 'utensils', 'aktif' => request()->is('menu*')],
         ['label' => 'Pengumuman', 'href' => url('/pengumuman'), 'ikon' => 'megaphone', 'aktif' => request()->is('pengumuman*')],
-        ['label' => 'Pesanan saya', 'href' => url('/pesanan'), 'ikon' => 'receipt-text', 'aktif' => request()->is('pesanan*')],
+        ['label' => 'Pesanan saya', 'href' => route('pesanan.index'), 'ikon' => 'receipt-text', 'aktif' => request()->is('pesanan*')],
     ];
 @endphp
 <!DOCTYPE html>

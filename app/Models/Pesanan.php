@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class Pesanan extends Model
@@ -76,6 +77,42 @@ class Pesanan extends Model
     public function pembayaranTerbaru(): HasOne
     {
         return $this->hasOne(Pembayaran::class)->latestOfMany();
+    }
+
+    /**
+     * Penanda "versi" tampilan status: berubah bila status pesanan atau pembayaran terbarunya berubah. Dipakai polling
+     * untuk tahu kapan halaman perlu diperbarui. Relasi pembayaranTerbaru harus sudah dimuat.
+     */
+    public function versiTampilan(): string
+    {
+        $bayar = $this->pembayaranTerbaru;
+
+        return implode('|', [$this->status->value, $bayar?->id, $bayar?->status->value]);
+    }
+
+    /**
+     * Pelanggan membatalkan pesanan. Status dibaca ulang dengan kunci baris di dalam transaksi, jadi bila admin baru
+     * saja mengubah status (pesanan sudah ditolak, atau pembayaran sudah dikirim), pembatalan ditolak walau halaman
+     * di browser pelanggan masih menampilkan tombol Batalkan.
+     *
+     * @return bool true bila berhasil dibatalkan, false bila statusnya sudah tidak mengizinkan
+     */
+    public function batalkan(): bool
+    {
+        return DB::transaction(function () {
+            $terkini = static::query()->lockForUpdate()->findOrFail($this->id);
+
+            $bisa = $terkini->status->bisaDibatalkan();
+
+            if ($bisa) {
+                $terkini->update(['status' => StatusPesanan::Dibatalkan]);
+            }
+
+            // Objek ini ikut disegarkan supaya pemanggil melihat status sebenarnya.
+            $this->setRawAttributes($terkini->getAttributes(), true);
+
+            return $bisa;
+        });
     }
 
     /** Pesanan::status(StatusPesanan::Diproses, StatusPesanan::Selesai) */
