@@ -214,3 +214,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L13): seeder dan factory data contoh
 - Catatan & risiko: Menjalankan ulang `db:seed` mengatur ulang kata sandi 4 akun contoh ke `password`. File di `storage/app/public` dan `storage/app/private` diabaikan Git (bawaan Laravel), jadi `DAFTAR-FOTO.txt` dan gambar bukti hanya ada di mesin ini dan dibuat ulang oleh seeder. Foto menu belum ada sehingga `gambar_url` bernilai null dan UI memakai placeholder. Tautan YouTube pada pengumuman adalah video contoh. Untuk mengulang dari nol (`migrate:fresh --seed`) perlu izin eksplisit.
 - Screenshot: L13-S1-prompt, L13-S2-laporan, L13-S3-log; khusus: output `php artisan db:seed`, hasil tinker (jumlah baris dan kecocokan total), isi `DAFTAR-FOTO.txt`, dan tabel `pesanan`/`menu` di phpMyAdmin.
+
+## Langkah 14 – ERD dan kamus data
+- Tanggal: 25 November 2026
+- Tujuan: Mendokumentasikan struktur database `lsp`: diagram relasi, kamus data, keputusan desain, dan contoh query.
+- Yang dikerjakan:
+  - `docs/ERD.md` bagian 1: diagram Mermaid `erDiagram` untuk 7 tabel aplikasi (users, kategori, menu, pesanan, detail_pesanan, pembayaran, pengumuman) dengan kolom utama, kardinalitas, penjelasan cara membaca, dan tabel aturan hapus foreign key.
+  - Bagian 2: kamus data per tabel (Kolom | Tipe | Null | Keterangan), disusun dari `information_schema` MySQL yang sebenarnya, bukan dari ingatan.
+  - Bagian 3: alasan snapshot nama dan harga di `detail_pesanan`, `softDeletes` di `menu`, status sebagai string + enum PHP, bukti pembayaran di disk private, dan tabel index beserta alasannya (dengan bukti `EXPLAIN`).
+  - Bagian 4: 5 query SQL (JOIN, GROUP BY, SUM, HAVING-style cek selisih, fungsi tanggal, selisih bertanda) yang dijalankan di `lsp` dengan hasil nyata.
+  - Kode tidak diubah (hanya dokumentasi).
+- Perintah penting yang dijalankan: query ke `information_schema.columns`, lima query contoh, dua perintah `EXPLAIN`, render diagram Mermaid di Chrome headless
+- File dibuat/diubah: `docs/ERD.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: kelima query berhasil dijalankan dan hasilnya disalin apa adanya; kedua diagram Mermaid (ERD ini dan alur status dari Langkah 10) dirender tanpa galat di Chrome headless. Tidak ada test yang berubah karena tidak ada perubahan kode.
+- Commit: docs(L14): ERD dan kamus data
+- Catatan & risiko: Temuan saat menyusun query 5: mengurangkan dua kolom `int unsigned` yang hasilnya negatif menghasilkan error `BIGINT UNSIGNED value is out of range` di MySQL; solusinya `CAST(... AS SIGNED)` (sudah dicatat di dokumen). Index kolom bernilai sedikit (`tersedia`, `role`, `status_akun`) belum terasa manfaatnya pada puluhan baris data contoh; dicatat jujur di dokumen. Beberapa penjelasan (validasi jumlah 1 sampai 20, route bukti pembayaran, harga dari database saat checkout) adalah rencana untuk langkah berikutnya dan ditulis sebagai rencana. Hasil query bergantung pada data contoh dan tanggal 25 November 2026.
+- Screenshot: L14-S1-prompt, L14-S2-laporan, L14-S3-log; khusus: pratinjau diagram ERD di `docs/ERD.md`, salah satu tabel kamus data, dan hasil salah satu query di klien MySQL.
