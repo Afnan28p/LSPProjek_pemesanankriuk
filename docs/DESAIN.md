@@ -511,3 +511,10 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 
 - Banner merah di paling atas semua halaman admin (di atas tautan "Lewati ke konten" dan header): `role="alert"`, `bg-destructive` dengan teks putih tebal di tengah, "Terjadi **N** error dalam 24 jam terakhir – lihat Kesehatan sistem" (angka mono `tabular-nums`, tautan bergaris bawah). Tidak tampil bila N = 0, dan tidak pernah tampil untuk pelanggan atau tamu (hanya ada di layout admin).
 - Angka N dibaca dari berkas log channel alert (`storage/logs/alert-*.log`), bukan dari tabel atau cache, supaya banner tetap bekerja saat database sendiri yang bermasalah.
+
+## Bagian 17 – Kesehatan sistem (Langkah 33)
+
+- `/admin/kesehatan`: kepala halaman (judul, penjelasan singkat dengan tautan ke `/up`, tombol "Periksa ulang" dengan ikon `refresh-cw`), ringkasan status umum (badge dan waktu "Diperiksa pukul"), lalu grid dua kolom kartu: Database (lebar penuh), Ruang disk, Ukuran storage, Memori PHP, Lingkungan, Waktu respons, dan kartu penuh "Log alert terbaru".
+- Kartu: `<section>` bergaris dengan judul, badge status (`success` OK, `warning` Peringatan, `destructive` Gagal), ringkasan satu kalimat, daftar `dl` berisi label muted dan nilai mono `tabular-nums` rata kanan. Disk punya batang pemakaian tipis sebagai pelengkap (angkanya tetap tertulis). Jumlah baris per tabel berupa daftar tiga kolom, permintaan terlambat berupa daftar jalur mono dengan durasi.
+- Log alert: `<pre tabindex="0">` mono kecil, `max-h-72 overflow-auto`, isi di-escape.
+- Auto-refresh 30 detik dan tombol Periksa ulang memuat `?partial=1` dan mengganti isinya tanpa reload (hanya saat tab terlihat).

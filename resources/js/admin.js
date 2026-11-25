@@ -24,6 +24,50 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
         },
     });
 
+    // Halaman Kesehatan sistem: memperbarui isinya tiap 30 detik (hanya saat tab terlihat) dan saat tombol Periksa ulang ditekan.
+    Alpine.data('pantauKesehatan', ({ url }) => ({
+        sibuk: false,
+        gagal: false,
+        timer: null,
+
+        init() {
+            this.jadwalkan();
+        },
+
+        destroy() {
+            clearTimeout(this.timer);
+        },
+
+        jadwalkan() {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.periksa(), 30_000);
+        },
+
+        kembaliTerlihat() {
+            if (document.visibilityState === 'visible') this.periksa();
+        },
+
+        async periksa() {
+            if (this.sibuk || document.visibilityState !== 'visible') return;
+
+            this.sibuk = true;
+
+            try {
+                const respons = await fetch(`${url}?partial=1`, { credentials: 'same-origin', cache: 'no-store', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+
+                if (!respons.ok) throw new Error(respons.status);
+
+                this.$refs.isi.innerHTML = await respons.text();
+                this.gagal = false;
+            } catch (e) {
+                this.gagal = true;
+            } finally {
+                this.sibuk = false;
+                this.jadwalkan();
+            }
+        },
+    }));
+
     Alpine.data('pantauAdmin', ({ url }) => ({
         timer: null,
         sedangMemuat: false,

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CatatWaktuRespons;
 use App\Http\Middleware\PastikanAkunDiterima;
 use App\Http\Middleware\PastikanRole;
 use Illuminate\Foundation\Application;
@@ -38,6 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return route('login');
         });
+
+        // Mencatat durasi tiap permintaan web (setelah respons dikirim) untuk halaman Kesehatan sistem.
+        $middleware->web(append: [CatatWaktuRespons::class]);
 
         // Pengguna yang sudah login dan membuka halaman khusus tamu (/masuk, /daftar) dikirim ke halaman utamanya.
         $middleware->redirectUsersTo(fn () => auth()->user()?->isAdmin() ? route('admin.dashboard') : route('menu'));

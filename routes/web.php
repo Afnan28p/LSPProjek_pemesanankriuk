@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
+use App\Http\Controllers\Admin\KesehatanController;
 use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\Admin\VerifikasiAkunController;
@@ -129,6 +130,9 @@ Route::middleware(['auth', 'akun.diterima', 'role:admin'])->prefix('admin')->gro
     // Kelola pengumuman (CRUD). Tanpa halaman show terpisah: pratinjau publik ada di /pengumuman/{slug}.
     Route::resource('pengumuman', AdminPengumumanController::class)->except('show')->whereNumber('pengumuman')
         ->names('admin.pengumuman');
+
+    // Kesehatan sistem (pemantauan resource). ?partial=1 mengembalikan hanya isinya untuk auto-refresh.
+    Route::get('/kesehatan', [KesehatanController::class, 'index'])->name('admin.kesehatan');
 
     // Kelola menu: CRUD (hapus = soft delete), pulihkan, dan toggle cepat tersedia atau populer (JSON).
     Route::resource('menu', AdminMenuController::class)->except('show')->whereNumber('menu')->names('admin.menu');

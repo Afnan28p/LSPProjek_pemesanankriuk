@@ -14,7 +14,7 @@
         ['key' => 'pembayaran', 'label' => 'Pembayaran', 'href' => url('/admin/pembayaran'), 'ikon' => 'credit-card', 'aktif' => request()->is('admin/pembayaran*')],
         ['key' => 'menu', 'label' => 'Menu', 'href' => route('admin.menu.index'), 'ikon' => 'utensils', 'aktif' => request()->is('admin/menu*')],
         ['key' => 'pengumuman', 'label' => 'Pengumuman', 'href' => url('/admin/pengumuman'), 'ikon' => 'megaphone', 'aktif' => request()->is('admin/pengumuman*')],
-        ['key' => 'kesehatan', 'label' => 'Kesehatan sistem', 'href' => url('/admin/kesehatan'), 'ikon' => 'activity', 'aktif' => request()->is('admin/kesehatan*')],
+        ['key' => 'kesehatan', 'label' => 'Kesehatan sistem', 'href' => route('admin.kesehatan'), 'ikon' => 'activity', 'aktif' => request()->is('admin/kesehatan*')],
     ];
 @endphp
 <!DOCTYPE html>
@@ -28,7 +28,7 @@
     @if (($jumlahGalat ?? 0) > 0)
         <div role="alert" class="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
             Terjadi <span class="font-mono tabular-nums">{{ $jumlahGalat }}</span> error dalam 24 jam terakhir &ndash;
-            <a href="{{ url('/admin/kesehatan') }}" class="underline underline-offset-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-white">lihat Kesehatan sistem</a>
+            <a href="{{ route('admin.kesehatan') }}" class="underline underline-offset-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-white">lihat Kesehatan sistem</a>
         </div>
     @endif
 
