@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Enums\StatusAkun;
+use App\Models\Kategori;
+use App\Models\Pengumuman;
 use App\Models\User;
 use App\Queries\DashboardQuery;
 use App\Support\AlertGalat;
@@ -51,6 +53,25 @@ class AppServiceProvider extends ServiceProvider
         View::composer('components.layouts.admin', function ($view) {
             $view->with('menunggu', (new DashboardQuery)->menunggu());
             $view->with('jumlahGalat', app(AlertGalat::class)->jumlahDalamJendela());
+        });
+
+        // Data navigasi untuk layout pelanggan dan beranda (mega-menu, ubin kategori, bar pengumuman, hero, promo).
+        // Disimpan di atribut request: layout dan beranda memakai hasil yang sama dalam satu permintaan, jadi tetap tiga
+        // query (kategori, satu foto menu per kategori lewat eager load dengan limit per induk, lima pengumuman terbaru).
+        View::composer(['components.layouts.app', 'beranda'], function ($view) {
+            $atribut = request()->attributes;
+
+            if (! $atribut->has('nav')) {
+                $atribut->set('nav', [
+                    'navKategori' => Kategori::query()
+                        ->with(['menu' => fn ($q) => $q->tersedia()->whereNotNull('gambar')->orderByDesc('populer')->orderBy('id')->limit(1)])
+                        ->orderBy('urutan')->orderBy('nama')->get(),
+                    'pengumumanTerbaru' => Pengumuman::query()->terbit()->latest('diterbitkan_pada')->limit(5)->get(),
+                ]);
+            }
+
+            $nav = $atribut->get('nav');
+            $view->with($nav + ['pengumumanBaru' => $nav['pengumumanTerbaru']->first()]);
         });
 
         // Gate "admin": dipakai lewat Gate::allows('admin'), $user->can('admin'), atau @can('admin') di Blade.

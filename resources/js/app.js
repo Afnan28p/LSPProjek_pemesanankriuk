@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import './tema';
 import './toast';
+import './gerak';
 import './keranjang';
 import './pesanan';
 import './pembayaran';
