@@ -506,3 +506,8 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Tombol "Kembali" memakai riwayat browser (`history.back()`), "Coba lagi" memuat ulang, "Ke beranda" selalu ada. Halaman 403 menyesuaikan tombol dengan peran bila bisa dibaca (dibungkus try/catch).
 - `x-ringkasan-galat` (props `kolom`, `bag`): kotak merah `role="alert"` di atas form berisi "Ada N isian yang perlu diperbaiki" dan daftar pesan yang menaut ke kolomnya; menerima fokus saat muncul. Prop `kolom` membatasi kolom bila satu halaman punya beberapa form (misalnya halaman akun). Pesan di bawah tiap kolom tetap ada.
 - Pratinjau lokal halaman error: `/_galat/{kode}` (hanya `APP_ENV=local`).
+
+## Bagian 16 – Banner alert admin (Langkah 32)
+
+- Banner merah di paling atas semua halaman admin (di atas tautan "Lewati ke konten" dan header): `role="alert"`, `bg-destructive` dengan teks putih tebal di tengah, "Terjadi **N** error dalam 24 jam terakhir – lihat Kesehatan sistem" (angka mono `tabular-nums`, tautan bergaris bawah). Tidak tampil bila N = 0, dan tidak pernah tampil untuk pelanggan atau tamu (hanya ada di layout admin).
+- Angka N dibaca dari berkas log channel alert (`storage/logs/alert-*.log`), bukan dari tabel atau cache, supaya banner tetap bekerja saat database sendiri yang bermasalah.

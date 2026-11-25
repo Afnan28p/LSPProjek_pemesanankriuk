@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\StatusAkun;
 use App\Models\User;
 use App\Queries\DashboardQuery;
+use App\Support\AlertGalat;
 use App\Support\Keranjang;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
         // Satu keranjang per permintaan: header, halaman, dan endpoint memakai objek yang sama, jadi isi keranjang
         // hanya dibaca dari database sekali.
         $this->app->scoped(Keranjang::class, fn ($app) => new Keranjang($app->make('session.store')));
+        // Satu objek per permintaan: hasil hitungan banner disimpan sementara (memo) dan dibuang saat ada error baru.
+        $this->app->scoped(AlertGalat::class);
     }
 
     /**
@@ -47,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         // jadi badge muncul di semua halaman admin tanpa tiap controller harus mengirimnya.
         View::composer('components.layouts.admin', function ($view) {
             $view->with('menunggu', (new DashboardQuery)->menunggu());
+            $view->with('jumlahGalat', app(AlertGalat::class)->jumlahDalamJendela());
         });
 
         // Gate "admin": dipakai lewat Gate::allows('admin'), $user->can('admin'), atau @can('admin') di Blade.

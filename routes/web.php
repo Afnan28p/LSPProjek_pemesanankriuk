@@ -158,6 +158,11 @@ if (app()->environment('local')) {
     Route::view('/_desain/admin', 'desain-admin');
     Route::view('/_desain/auth', 'desain-auth');
 
+    // Memicu exception buatan untuk demo alert (hanya lokal dan hanya admin): /_uji-error. Hasilnya halaman 500, satu baris di
+    // storage/logs/alert-*.log, banner merah di halaman admin, dan (paling banyak tiap 10 menit) satu email ke log.
+    Route::get('/_uji-error', fn () => throw new RuntimeException('Error buatan untuk uji alert (/_uji-error)'))
+        ->middleware(['auth', 'akun.diterima', 'role:admin'])->name('uji-error');
+
     // Pratinjau halaman error: /_galat/404, /_galat/419, /_galat/500, dst. (hanya lokal).
     Route::get('/_galat/{kode}', fn (int $kode) => abort($kode))->whereNumber('kode');
 }

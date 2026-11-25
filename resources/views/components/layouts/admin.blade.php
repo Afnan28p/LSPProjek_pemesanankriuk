@@ -24,6 +24,14 @@
 </head>
 <body class="bg-background font-sans" x-data="{ menu: false }" x-on:keydown.escape="menu = false"
       x-init="$store.menunggu.isi(@js($badgeSemua))">
+    {{-- Banner alert: tampil di semua halaman admin bila ada error serius dalam 24 jam terakhir (dari berkas alert.log). --}}
+    @if (($jumlahGalat ?? 0) > 0)
+        <div role="alert" class="bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
+            Terjadi <span class="font-mono tabular-nums">{{ $jumlahGalat }}</span> error dalam 24 jam terakhir &ndash;
+            <a href="{{ url('/admin/kesehatan') }}" class="underline underline-offset-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-white">lihat Kesehatan sistem</a>
+        </div>
+    @endif
+
     <a href="#konten" class="sr-only z-[70] rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Lewati ke konten</a>
 
     {{-- Mobile: header, lalu sidebar (bisa dilipat), lalu konten. Desktop (md+): sidebar di kolom kiri, header dan konten di kolom kanan. --}}

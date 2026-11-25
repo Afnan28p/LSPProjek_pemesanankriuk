@@ -65,6 +65,17 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Channel khusus alert: hanya galat serius (exception yang di-report), satu baris per kejadian, disimpan 14 hari.
+        // Dibaca banner admin untuk menghitung galat 24 jam terakhir (lihat App\Support\AlertGalat).
+        // LOG_ALERT_PATH (relatif terhadap folder proyek) dipakai test agar tidak menulis ke log asli.
+        'alert' => [
+            'driver' => 'daily',
+            'path' => env('LOG_ALERT_PATH') ? base_path(env('LOG_ALERT_PATH')) : storage_path('logs/alert.log'),
+            'level' => 'error',
+            'max_files' => 14,
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

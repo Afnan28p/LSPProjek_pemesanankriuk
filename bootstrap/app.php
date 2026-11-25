@@ -5,6 +5,7 @@ use App\Http\Middleware\PastikanRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Support\AlertGalat;
 use App\Support\GalatKoneksi;
 use App\Support\PesanGalat;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -45,6 +46,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Alert notification: setiap exception serius yang di-report (404, validasi, login, dan galat HTTP di bawah 500 tidak
+        // termasuk) juga ditulis ke channel log alert, dihitung untuk banner admin, dan diemailkan dengan pembatasan.
+        $exceptions->report(fn (Throwable $e) => app(AlertGalat::class)->laporkan($e));
 
         // 1. Database tidak bisa dihubungi (MySQL mati, kredensial salah, koneksi putus): halaman 503 khusus tanpa stack
         //    trace dan tanpa detail koneksi. Kesalahan query biasa (bukan koneksi) tetap diproses seperti biasa.
