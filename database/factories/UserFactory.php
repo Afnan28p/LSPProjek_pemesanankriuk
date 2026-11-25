@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
+use App\Enums\StatusAkun;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +20,8 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * Bawaan: pelanggan yang akunnya sudah diterima admin (siap memesan).
+     * Factory membuat model tanpa pembatasan fillable, jadi role dan status_akun bisa diisi di sini.
      *
      * @return array<string, mixed>
      */
@@ -27,10 +30,28 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'no_hp' => '08'.fake()->numerify('##########'),
+            'role' => Role::Pelanggan,
+            'status_akun' => StatusAkun::Diterima,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => Role::Admin, 'status_akun' => StatusAkun::Diterima]);
+    }
+
+    public function menunggu(): static
+    {
+        return $this->state(fn () => ['status_akun' => StatusAkun::Menunggu]);
+    }
+
+    public function ditolak(): static
+    {
+        return $this->state(fn () => ['status_akun' => StatusAkun::Ditolak]);
     }
 
     /**

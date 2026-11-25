@@ -175,3 +175,23 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L11): migration tabel aplikasi
 - Catatan & risiko: `users.no_hp` bersifat wajib (not null, tanpa default), jadi factory dan seeder user nanti harus mengisinya. Test memakai SQLite in-memory tetapi ekstensi `pdo_sqlite` belum aktif di PHP Laragon; test yang memakai database (mulai langkah berikutnya) butuh ekstensi itu diaktifkan di `php.ini`. Kolom status disimpan sebagai string (bukan enum MySQL) dan divalidasi lewat PHP enum. Belum ada model dan seeder (Langkah 12).
 - Screenshot: L11-S1-prompt, L11-S2-laporan, L11-S3-log; khusus: output `php artisan migrate`, `php artisan migrate:status`, `php artisan db:table pesanan`, dan daftar 15 tabel `lsp` di phpMyAdmin/HeidiSQL.
+
+## Langkah 12 – Model Eloquent dan relasi
+- Tanggal: 25 November 2026
+- Tujuan: Membuat model Eloquent beserta relasi, scope, accessor, slug otomatis, dan kode pesanan otomatis.
+- Yang dikerjakan:
+  - Model: `User` (diperluas), `Kategori`, `Menu` (soft delete), `Pesanan`, `DetailPesanan`, `Pembayaran`, `Pengumuman` dengan `$table`, `$fillable`, dan `casts()` ke enum dan datetime.
+  - Relasi sesuai spesifikasi: termasuk `Pesanan::detail()`, `pembayaran()`, `pembayaranTerbaru()` (`latestOfMany`), `verifikator()` di User, Pesanan, dan Pembayaran, serta `Pengumuman::penulis()`.
+  - Scope `Menu::tersedia()`, `Pengumuman::terbit()` (waktu sudah lewat), `Pesanan::status(StatusPesanan ...$s)`.
+  - Accessor `Menu::gambar_url`, `Pengumuman::gambar_url` dan `video_src` (YouTube menjadi URL youtube-nocookie, tautan lain ditolak), `User::isAdmin()` dan `akunDiterima()`.
+  - Trait `MembuatSlug` (slug unik dengan akhiran -2, -3; memperhitungkan baris soft-deleted; dibuat ulang saat nama berubah).
+  - Kode pesanan `KRK-YYMMDD-XXXX` otomatis. Aman dari bentrok dengan dua lapis: nomor dihitung dari kode terakhir hari itu + 1, dan unique index `kode` menolak duplikat; bila dua pesanan bersamaan mendapat nomor sama, `performInsert()` menghitung ulang dan mencoba lagi (maksimal 5 kali), tanpa mengunci tabel.
+  - `Model::preventLazyLoading(! app()->isProduction())` di `AppServiceProvider`.
+  - Factory untuk semua model (dibutuhkan test dan seeder berikutnya); `UserFactory` diperbarui dengan `no_hp`, `role`, `status_akun`, serta state `admin()`, `menunggu()`, `ditolak()`.
+  - Mengaktifkan ekstensi `pdo_sqlite` dan `sqlite3` di `php.ini` PHP 8.3 agar test database (SQLite in-memory di `phpunit.xml`) bisa berjalan.
+- Perintah penting yang dijalankan: `composer dump-autoload`, `php artisan test`, skrip cek MySQL di dalam transaksi yang di-rollback
+- File dibuat/diubah: `app/Models/{User,Kategori,Menu,Pesanan,DetailPesanan,Pembayaran,Pengumuman}.php`, `app/Models/Concerns/MembuatSlug.php`, `app/Providers/AppServiceProvider.php`, `database/factories/*` (7 file), `tests/Feature/Models/{PesananRelasiTest,KodePesananTest,SlugTest,ScopeDanAccessorTest}.php`, `docs/LOG-PENGERJAAN.md`; di luar proyek: `php.ini` PHP 8.3.37 (`pdo_sqlite`, `sqlite3`)
+- Hasil verifikasi: `php artisan test` 78 lulus (30 test model baru: relasi, format dan urutan kode, bentrok kode, slug, scope, accessor, mass assignment); pengecekan di MySQL asli dalam transaksi: slug `ayam-kriuk-original` dan `-2`, kode `KRK-261125-0001`, `0002`, bentrok menghasilkan `0004`, eager load berjalan, setelah rollback `lsp` kembali 0 baris. Tidak ada perubahan front-end sehingga `npm run build` tidak dijalankan.
+- Commit: feat(L12): model Eloquent dan relasi
+- Catatan & risiko: `role`, `status_akun`, dan kolom verifikasi di `User` sengaja tidak masuk `$fillable` (mencegah pendaftar menjadikan dirinya admin lewat form); kode yang membuatnya harus mengisinya eksplisit. Slug dibuat ulang saat nama berubah sesuai spesifikasi, sehingga URL lama menu itu berubah. Dua permintaan yang benar-benar bersamaan dengan slug sama akan gagal di unique index (bukan menimpa data). `preventLazyLoading` hanya mengawasi query yang memuat lebih dari satu model. Nomor pesanan dibatasi 9999 per hari.
+- Screenshot: L12-S1-prompt, L12-S2-laporan, L12-S3-log; khusus: isi `app/Models/Pesanan.php` (kode otomatis), output `php artisan test --filter=Models`, dan isi `MembuatSlug.php`.
