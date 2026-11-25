@@ -160,3 +160,18 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L10): enum status dan aturan transisi pesanan
 - Catatan & risiko: Label `StatusAkun::Menunggu` dan `StatusPembayaran::Menunggu` ditulis "Menunggu verifikasi" agar jelas bagi pelanggan; nilai di database tetap `menunggu`. Pilihan tone (misalnya `menunggu_pembayaran` info, `dibatalkan` neutral) adalah keputusan desain yang bisa diubah di satu tempat. Diagram Mermaid belum dirender di sini; pratinjau lewat VS Code (ekstensi Markdown Preview Mermaid Support) atau GitHub.
 - Screenshot: L10-S1-prompt, L10-S2-laporan, L10-S3-log; khusus: isi `app/Enums/StatusPesanan.php`, output `php artisan test` (hasil lulus), dan pratinjau diagram di `docs/ALUR-STATUS.md`.
+
+## Langkah 11 – Migration tabel aplikasi
+- Tanggal: 25 November 2026
+- Tujuan: Membuat skema database aplikasi lewat migration (tanpa model dan seeder).
+- Yang dikerjakan:
+  - Sebelum migrate: memastikan `lsp` hanya berisi tabel bawaan (users kosong) dan test memakai SQLite in-memory (tidak menyentuh `lsp`).
+  - 7 migration baru, berurutan agar foreign key valid: `add_kolom_kriuk_to_users_table` (no_hp, role, status_akun, catatan_verifikasi, diverifikasi_pada, diverifikasi_oleh), `create_kategori_table`, `create_menu_table` (softDeletes), `create_pesanan_table`, `create_detail_pesanan_table`, `create_pembayaran_table`, `create_pengumuman_table`.
+  - Aturan hapus foreign key: kolom `diverifikasi_oleh` di semua tabel `nullOnDelete`; `menu.kategori_id` `restrictOnDelete`; `pesanan.user_id` dan `pengumuman.user_id` `restrictOnDelete`; `detail_pesanan.pesanan_id` dan `pembayaran.pesanan_id` `cascadeOnDelete`; `detail_pesanan.menu_id` `nullOnDelete`.
+  - Index: `users.role`, `users.status_akun`, `menu.tersedia`, `pesanan.status`, gabungan `pesanan(user_id, status)`, `pembayaran.status`, `pengumuman.diterbitkan_pada`; unique: `kategori.slug`, `menu.slug`, `pesanan.kode`, `pengumuman.slug`.
+- Perintah penting yang dijalankan: `php artisan make:migration ...` (7 kali), `php artisan migrate`, `php artisan migrate:status`, `php artisan db:table pesanan`, query `information_schema` untuk memeriksa FK, kolom, dan index
+- File dibuat/diubah: `database/migrations/2026_11_25_1255xx_*.php` (7 file), `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: batch 2 berisi 7 migration berstatus Ran; tabel `lsp` kini 15 (9 lama + 6 baru, `users` diperluas); aturan FK, kolom `users`, dan index diperiksa langsung di MySQL dan sesuai spesifikasi; `php artisan test` 48 lulus. Tidak ada `migrate:fresh`, `migrate:reset`, `migrate:rollback`, `db:wipe`, atau `DROP`.
+- Commit: feat(L11): migration tabel aplikasi
+- Catatan & risiko: `users.no_hp` bersifat wajib (not null, tanpa default), jadi factory dan seeder user nanti harus mengisinya. Test memakai SQLite in-memory tetapi ekstensi `pdo_sqlite` belum aktif di PHP Laragon; test yang memakai database (mulai langkah berikutnya) butuh ekstensi itu diaktifkan di `php.ini`. Kolom status disimpan sebagai string (bukan enum MySQL) dan divalidasi lewat PHP enum. Belum ada model dan seeder (Langkah 12).
+- Screenshot: L11-S1-prompt, L11-S2-laporan, L11-S3-log; khusus: output `php artisan migrate`, `php artisan migrate:status`, `php artisan db:table pesanan`, dan daftar 15 tabel `lsp` di phpMyAdmin/HeidiSQL.
