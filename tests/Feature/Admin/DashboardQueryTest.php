@@ -270,7 +270,8 @@ class DashboardQueryTest extends TestCase
         // Bagian "? " di SQL dan nilai di bindings, bukan tertanam di teks SQL.
         $this->assertStringContainsString('?', $log[0]['query']);
         $this->assertStringNotContainsString('2026-11-25', $log[0]['query']);
-        $this->assertContains('2026-11-25', $log[0]['bindings']);
+        $this->assertContains('2026-11-25 00:00:00', $log[0]['bindings']);
+        $this->assertContains('2026-11-26 00:00:00', $log[0]['bindings']);
         $this->assertContains(5, $log[1]['bindings']);
     }
 }

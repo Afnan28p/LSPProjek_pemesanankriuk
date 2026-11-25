@@ -58,11 +58,12 @@ class VerifikasiPesananController extends Controller
         }
 
         if ($dari) {
-            $query->whereDate('created_at', '>=', $dari);
+            // Rentang (bukan whereDate): membandingkan kolom langsung agar indeks created_at bisa dipakai.
+            $query->where('created_at', '>=', $dari.' 00:00:00');
         }
 
         if ($sampai) {
-            $query->whereDate('created_at', '<=', $sampai);
+            $query->where('created_at', '<', Carbon::parse($sampai)->addDay()->startOfDay());
         }
 
         // Antrean verifikasi: yang paling lama menunggu di atas. Tab lain: yang terbaru di atas.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\AsalAman;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -25,7 +26,7 @@ abstract class KeranjangRequest extends FormRequest
         }
 
         throw new HttpResponseException(
-            redirect()->to(url()->previous(route('keranjang')))->with('error', $validator->errors()->first())
+            redirect()->to(AsalAman::url($this, route('keranjang')))->with('error', $validator->errors()->first())
         );
     }
 }

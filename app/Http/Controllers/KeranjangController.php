@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TambahKeranjangRequest;
 use App\Http\Requests\UbahKeranjangRequest;
+use App\Support\AsalAman;
 use App\Support\Keranjang;
 use App\Support\KeranjangException;
 use Illuminate\Contracts\View\View;
@@ -52,19 +53,20 @@ class KeranjangController extends Controller
                 return response()->json(['message' => $e->getMessage(), 'keranjang' => $keranjang->ringkasan()], 422);
             }
 
-            return $this->kembali()->with('error', $e->getMessage());
+            return $this->kembali($request)->with('error', $e->getMessage());
         }
 
         if ($request->expectsJson()) {
             return response()->json(['pesan' => $pesanBerhasil, 'keranjang' => $keranjang->ringkasan()]);
         }
 
-        return $this->kembali()->with('success', $pesanBerhasil);
+        return $this->kembali($request)->with('success', $pesanBerhasil);
     }
 
     /** Kembali ke halaman asal (menu, keranjang, dst.); bila tidak ada, ke halaman keranjang. */
-    private function kembali(): RedirectResponse
+    private function kembali(Request $request): RedirectResponse
     {
-        return redirect()->to(url()->previous(route('keranjang')));
+        // AsalAman: Referer hanya dipakai bila masih di situs ini (mencegah pengalihan terbuka).
+        return redirect()->to(AsalAman::url($request, route('keranjang')));
     }
 }

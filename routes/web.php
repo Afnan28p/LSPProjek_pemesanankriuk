@@ -33,9 +33,9 @@ Route::get('/menu', [MenuController::class, 'index'])->name('menu');
 
 // Keranjang belanja (berbasis session, jadi tamu pun bisa mengisi; login baru diwajibkan saat checkout).
 Route::get('/keranjang', [KeranjangController::class, 'show'])->name('keranjang');
-Route::post('/keranjang/tambah', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');
-Route::patch('/keranjang/{menuId}', [KeranjangController::class, 'ubah'])->whereNumber('menuId')->name('keranjang.ubah');
-Route::delete('/keranjang/{menuId}', [KeranjangController::class, 'hapus'])->whereNumber('menuId')->name('keranjang.hapus');
+Route::post('/keranjang/tambah', [KeranjangController::class, 'tambah'])->middleware('throttle:120,1')->name('keranjang.tambah');
+Route::patch('/keranjang/{menuId}', [KeranjangController::class, 'ubah'])->whereNumber('menuId')->middleware('throttle:120,1')->name('keranjang.ubah');
+Route::delete('/keranjang/{menuId}', [KeranjangController::class, 'hapus'])->whereNumber('menuId')->middleware('throttle:120,1')->name('keranjang.hapus');
 
 // Pengumuman untuk umum: hanya yang sudah terbit. Draf dan yang terjadwal menghasilkan 404.
 Route::get('/pengumuman', [PengumumanController::class, 'index'])->name('pengumuman.index');
@@ -59,7 +59,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/masuk', [MasukController::class, 'store'])->name('login.proses');
 
     Route::get('/daftar', [PendaftaranController::class, 'create'])->name('daftar');
-    Route::post('/daftar', [PendaftaranController::class, 'store'])->name('daftar.simpan');
+    // Dibatasi 10 pendaftaran per menit per alamat IP: mencegah pendaftaran massal dan penebakan email yang sudah terdaftar.
+    Route::post('/daftar', [PendaftaranController::class, 'store'])->middleware('throttle:10,1')->name('daftar.simpan');
 });
 
 // Keluar harus POST (bukan GET) agar tidak bisa dipicu oleh tautan atau gambar di situs lain.
@@ -80,7 +81,7 @@ Route::middleware(['auth', 'akun.diterima', 'role:pelanggan'])->group(function (
 
     // Checkout: tamu diarahkan ke /masuk lalu kembali ke sini (url.intended).
     Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.simpan');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.simpan');
 
     // Dicari lewat kolom kode (KRK-...), bukan id. Kepemilikan diperiksa oleh PesananPolicy.
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
@@ -91,7 +92,7 @@ Route::middleware(['auth', 'akun.diterima', 'role:pelanggan'])->group(function (
 
     // Konfirmasi pembayaran: hanya saat status menunggu_pembayaran (dicek di controller, Form Request, dan transaksi).
     Route::get('/pesanan/{pesanan:kode}/bayar', [PembayaranController::class, 'create'])->name('pesanan.bayar');
-    Route::post('/pesanan/{pesanan:kode}/bayar', [PembayaranController::class, 'store'])->name('pesanan.bayar.simpan');
+    Route::post('/pesanan/{pesanan:kode}/bayar', [PembayaranController::class, 'store'])->middleware('throttle:10,1')->name('pesanan.bayar.simpan');
 });
 
 /*

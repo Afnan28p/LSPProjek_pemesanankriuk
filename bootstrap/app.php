@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Middleware\CatatWaktuRespons;
+use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PastikanAkunDiterima;
 use App\Http\Middleware\PastikanRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Support\AlertGalat;
+use App\Support\AsalAman;
 use App\Support\GalatKoneksi;
 use App\Support\PesanGalat;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -43,6 +45,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Mencatat durasi tiap permintaan web (setelah respons dikirim) untuk halaman Kesehatan sistem.
         $middleware->web(append: [CatatWaktuRespons::class]);
 
+        // Header keamanan pada SEMUA respons, termasuk 404 untuk alamat yang tidak punya rute (grup web tidak berjalan di sana).
+        $middleware->append(HeaderKeamanan::class);
+
         // Pengguna yang sudah login dan membuka halaman khusus tamu (/masuk, /daftar) dikirim ke halaman utamanya.
         $middleware->redirectUsersTo(fn () => auth()->user()?->isAdmin() ? route('admin.dashboard') : route('menu'));
     })
@@ -75,8 +80,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             // Kembali ke halaman form asal (header Referer), tetapi hanya bila masih di situs ini (bukan pengalihan terbuka).
-            $referer = (string) $request->headers->get('referer');
-            $asal = str_starts_with($referer, url('/')) ? $referer : url('/');
+            $asal = AsalAman::url($request, url('/'));
 
             return redirect()->to($asal.(str_contains($asal, '?') ? '&' : '?').'galat=unggahan-terlalu-besar');
         });
@@ -90,7 +94,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             // Pesan bawaan framework berbahasa Inggris tidak ditampilkan. Pesan khusus dari kode kita (abort(422, '...')) dipertahankan.
-            $bawaan = ['', 'This action is unauthorized.', 'Forbidden', 'Not Found', 'Server Error', 'Too Many Requests', 'Unauthenticated.', 'CSRF token mismatch.', 'Page Expired'];
+            $bawaan = ['', 'This action is unauthorized.', 'Forbidden', 'Not Found', 'Server Error', 'Too Many Requests', 'Unauthenticated.', 'CSRF token mismatch.', 'Page Expired', 'Too Many Attempts.'];
 
             [$status, $pesan] = match (true) {
                 $e instanceof AuthenticationException => [401, PesanGalat::untukStatus(401)],

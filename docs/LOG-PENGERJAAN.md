@@ -584,3 +584,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: test(L34): cakupan test semua use case
 - Catatan & risiko: Cakupan di sini berarti cakupan use case dan alur, bukan persentase baris kode. Beberapa hal tidak bisa dibuktikan oleh PHPUnit dan dicatat di `docs/PENGUJIAN.md` bagian "Yang diuji di luar PHPUnit": kunci baris `FOR UPDATE` dan MySQL mati (diuji manual di MySQL asli pada Langkah 27 dan 31), serta tampilan dan interaksi di browser (diuji dengan Chrome headless pada tiap langkah; skripnya tidak ikut repository). GitHub dan README bukan objek test otomatis.
 - Screenshot: L34-S1-prompt, L34-S2-laporan, L34-S3-log; khusus: keluaran `php artisan test` (703 passed) dan isi `docs/PENGUJIAN.md` (tabel cakupan).
+
+
+## Langkah 35 – Audit keamanan dan performa
+- Tanggal: 25 November 2026, WIB
+- Tujuan: Memeriksa keamanan dan performa aplikasi dan memperbaiki temuan, tanpa fitur baru.
+- Yang dikerjakan:
+  - Audit keamanan 10 aspek (mass assignment, middleware tiap rute, CSRF, XSS, SQL injection, upload, file private, rate limit, APP_DEBUG, password) dengan tabel di `docs/AUDIT.md`. Temuan: pengalihan terbuka lewat header Referer (keranjang dan handler unggahan terlalu besar), rate limit belum ada pada pendaftaran, checkout, unggah bukti, dan keranjang, serta header keamanan belum ada.
+  - Perbaikan: `AsalAman` (hanya host sama atau jalur relatif), middleware `HeaderKeamanan` (global), `throttle` pada rute yang belum dibatasi, pesan 429 JSON berbahasa Indonesia, catatan produksi di `.env.example`.
+  - Audit performa 13 halaman terhadap MySQL asli dengan data kecil dan 20.000 pesanan sintetis (sudah dihapus). Tidak ada N+1; masalahnya indeks: tab Semua memindai 19.578 baris dan antrean memakai filesort. Ditambah 4 indeks lewat migration baru, dan `whereDate` / `DATE(created_at)` diganti rentang tanggal agar indeks dipakai. EXPLAIN sebelum dan sesudah ada di `docs/AUDIT.md`.
+  - `/ponytail-audit` tidak tersedia, dipakai audit setara (pemeriksaan manual dan test struktural).
+- Perintah penting yang dijalankan: `php artisan route:list --json`, `php artisan migrate`, `EXPLAIN` lewat mysql CLI, skrip pengukuran `DB::listen`, `php artisan test`, `npm run build`
+- File dibuat/diubah: `app/Support/AsalAman.php`, `app/Http/Middleware/HeaderKeamanan.php`, `bootstrap/app.php`, `routes/web.php`, `app/Http/Controllers/KeranjangController.php`, `app/Http/Requests/KeranjangRequest.php`, `app/Http/Controllers/Admin/VerifikasiPesananController.php`, `app/Queries/DashboardQuery.php`, `database/migrations/2026_11_25_210238_tambah_index_performa.php`, `.env.example`, `tests/Feature/AuditKeamananTest.php`, `tests/Feature/Admin/DashboardQueryTest.php`, `docs/AUDIT.md`
+- Hasil verifikasi: `php artisan test` 727 lulus (24 test baru di `AuditKeamananTest`); `npm run build` berhasil. Data sintetis dihapus dan jumlah baris kembali ke seeder (8 pesanan, 14 detail, 5 pembayaran). Dengan 20.000 pesanan: `/admin` 167 ke 121 ms, `/admin/pesanan?status=semua` 206 ke 158 ms; jumlah query tidak berubah.
+- Commit: fix(L35): perbaikan hasil audit keamanan dan performa
+- Catatan & risiko: Content-Security-Policy belum dipasang karena Alpine.js membutuhkan `unsafe-eval`. Waktu diukur di PHP CLI tanpa opcache sehingga bermakna sebagai perbandingan, bukan angka produksi. Satu putaran ukur sempat lebih lambat karena kebisingan mesin dan diulang. Agregasi menu terlaris ±55 ms pada ~2.300 pesanan per 7 hari, tidak di-cache. Tidak ada `migrate:fresh` dan tidak ada push.
+- Screenshot: L35-S1-prompt, L35-S2-laporan, L35-S3-log; khusus: isi `docs/AUDIT.md` (dua tabel), header respons di tab Network (`X-Content-Type-Options`, `Referrer-Policy`), dan respons 429 pada `/daftar` setelah 10 percobaan.

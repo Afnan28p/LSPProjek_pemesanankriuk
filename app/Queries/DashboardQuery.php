@@ -40,22 +40,25 @@ class DashboardQuery
      */
     public function ringkasan(): array
     {
-        $hariIni = $this->sekarang->toDateString();
+        // Hari ini sebagai rentang waktu [00.00 hari ini, 00.00 besok). Membandingkan kolom langsung (bukan DATE(created_at) = ?)
+        // memungkinkan MySQL memakai indeks pesanan.created_at; membungkus kolom dengan fungsi memaksa pemindaian seluruh tabel.
+        $awal = $this->sekarang->startOfDay()->toDateTimeString();
+        $akhir = $this->sekarang->startOfDay()->addDay()->toDateTimeString();
 
         // Lima subquery skalar:
-        // 1. COUNT(*) + DATE(): jumlah pesanan yang dibuat pada tanggal hari ini.
+        // 1. COUNT(*) dengan rentang waktu: jumlah pesanan yang dibuat hari ini.
         // 2. SUM(total): rupiah pesanan diproses atau selesai hari ini; COALESCE agar hasilnya 0 (bukan NULL) bila kosong.
         // 3. COUNT(*) dengan dua syarat: pelanggan yang akunnya menunggu verifikasi.
         // 4. dan 5. COUNT(*) per status: pesanan menunggu verifikasi, pembayaran menunggu verifikasi.
         $baris = DB::select(
-            'SELECT (SELECT COUNT(*) FROM pesanan WHERE DATE(created_at) = ?) AS pesanan_hari_ini,
-                    (SELECT COALESCE(SUM(total), 0) FROM pesanan WHERE DATE(created_at) = ? AND status IN (?, ?)) AS pendapatan_hari_ini,
+            'SELECT (SELECT COUNT(*) FROM pesanan WHERE created_at >= ? AND created_at < ?) AS pesanan_hari_ini,
+                    (SELECT COALESCE(SUM(total), 0) FROM pesanan WHERE created_at >= ? AND created_at < ? AND status IN (?, ?)) AS pendapatan_hari_ini,
                     (SELECT COUNT(*) FROM users WHERE role = ? AND status_akun = ?) AS akun_menunggu,
                     (SELECT COUNT(*) FROM pesanan WHERE status = ?) AS pesanan_menunggu,
                     (SELECT COUNT(*) FROM pembayaran WHERE status = ?) AS pembayaran_menunggu',
             [
-                $hariIni,
-                $hariIni, ...$this->nilai(self::STATUS_PENDAPATAN),
+                $awal, $akhir,
+                $awal, $akhir, ...$this->nilai(self::STATUS_PENDAPATAN),
                 Role::Pelanggan->value, StatusAkun::Menunggu->value,
                 StatusPesanan::MenungguVerifikasi->value,
                 StatusPembayaran::Menunggu->value,
@@ -97,8 +100,9 @@ class DashboardQuery
      */
     public function menuTerlaris(int $batas = 5): array
     {
-        $awal = $this->sekarang->subDays(6)->toDateString();
-        $akhir = $this->sekarang->toDateString();
+        // Rentang [00.00 enam hari lalu, 00.00 besok): kolom dibandingkan langsung supaya indeks created_at bisa dipakai.
+        $awal = $this->sekarang->subDays(6)->startOfDay()->toDateTimeString();
+        $akhir = $this->sekarang->startOfDay()->addDay()->toDateTimeString();
 
         $baris = DB::select(
             'SELECT dp.menu_id AS menu_id,
@@ -110,7 +114,7 @@ class DashboardQuery
              JOIN pesanan p ON p.id = dp.pesanan_id
              LEFT JOIN menu m ON m.id = dp.menu_id
              LEFT JOIN kategori k ON k.id = m.kategori_id
-             WHERE DATE(p.created_at) BETWEEN ? AND ?
+             WHERE p.created_at >= ? AND p.created_at < ?
                AND p.status NOT IN (?, ?)
              GROUP BY dp.menu_id
              ORDER BY terjual DESC, nama ASC
@@ -136,13 +140,14 @@ class DashboardQuery
      */
     public function pendapatanTujuhHari(): array
     {
-        $awal = $this->sekarang->subDays(6)->toDateString();
-        $akhir = $this->sekarang->toDateString();
+        // Penyaringan memakai rentang (indeks bisa dipakai); DATE(created_at) hanya untuk mengelompokkan baris yang sudah tersaring.
+        $awal = $this->sekarang->subDays(6)->startOfDay()->toDateTimeString();
+        $akhir = $this->sekarang->startOfDay()->addDay()->toDateTimeString();
 
         $baris = DB::select(
             'SELECT DATE(created_at) AS tanggal, SUM(total) AS pendapatan
              FROM pesanan
-             WHERE DATE(created_at) BETWEEN ? AND ?
+             WHERE created_at >= ? AND created_at < ?
                AND status IN (?, ?)
              GROUP BY DATE(created_at)',
             [$awal, $akhir, ...$this->nilai(self::STATUS_PENDAPATAN)],
