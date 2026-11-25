@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\VerifikasiAkunController;
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\MasukController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\StatusPendaftaranController;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 | 1. Publik: siapa saja boleh membuka (tamu maupun yang sudah login)
 |--------------------------------------------------------------------------
 */
-Route::view('/', 'beranda')->name('beranda');
+Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 
 // Daftar menu. Isi sebenarnya dibuat di Langkah 20.
 Route::view('/menu', 'menu-placeholder')->name('menu');

@@ -2,17 +2,20 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\View\ViewException;
 use Tests\TestCase;
 
 class LayoutTest extends TestCase
 {
-    public function test_beranda_memakai_layout_publik_dengan_judul_placeholder(): void
+    use RefreshDatabase;
+
+    public function test_beranda_memakai_layout_publik(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Beranda (dibuat di Langkah 19)')
+            ->assertSee('Ayam kriuk, panas dari dapur.')
             ->assertSee('Navigasi utama', false)
             ->assertSee('Navigasi bawah', false)
             ->assertSee('Keranjang belanja, 0 item', false);
