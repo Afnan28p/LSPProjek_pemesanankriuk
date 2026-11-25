@@ -147,7 +147,7 @@
                 @endforeach
 
                 <x-field label="Catatan penolakan" name="catatan" hint="Catatan ini terlihat oleh pelanggan di atas form unggah ulang." required>
-                    <x-textarea name="catatan" rows="3" placeholder="Contoh: Foto buram, nominal tidak terbaca."></x-textarea>
+                    <x-textarea name="catatan" rows="3" required placeholder="Contoh: Foto buram, nominal tidak terbaca."></x-textarea>
                 </x-field>
 
                 <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

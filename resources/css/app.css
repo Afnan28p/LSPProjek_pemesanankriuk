@@ -464,7 +464,8 @@ dialog[open].menu-mobile {
 }
 
 /* Dialog bergetar saat isian wajib di dalamnya kosong. */
-.getar {
+.getar,
+dialog[open].getar {
     animation: getar 350ms ease-in-out;
 }
 

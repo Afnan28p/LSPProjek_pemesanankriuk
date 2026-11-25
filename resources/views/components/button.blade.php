@@ -17,7 +17,7 @@
         'outline' => 'border-border bg-background hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
         'secondary' => 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         'ghost' => 'hover:bg-muted hover:text-foreground dark:hover:bg-muted/50',
-        'destructive' => 'bg-destructive/10 text-destructive-text hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30',
+        'destructive' => 'bg-destructive text-white shadow-sm hover:bg-destructive/90',
         'link' => 'text-primary decoration-1 underline-offset-3 hover:underline active:scale-none',
     ];
 

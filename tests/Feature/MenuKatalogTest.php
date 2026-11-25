@@ -321,10 +321,11 @@ class MenuKatalogTest extends TestCase
         }
         $banyak = $hitung();
 
-        // kategori, hitung total, menu, kategori milik menu (eager). preventLazyLoading aktif di test,
-        // jadi N+1 akan melempar exception sebelum sampai di sini.
+        // Halaman: kategori, hitung total, menu, kategori milik menu (eager). Layout (Langkah R1) menambah tiga query tetap
+        // untuk navigasi: kategori mega-menu, satu foto per kategori, dan pengumuman terbaru. preventLazyLoading aktif di
+        // test, jadi N+1 akan melempar exception sebelum sampai di sini.
         $this->assertSame($sedikit, $banyak);
-        $this->assertLessThanOrEqual(5, $banyak);
+        $this->assertLessThanOrEqual(8, $banyak);
     }
 
     public function test_pelanggan_yang_login_juga_bisa_membuka_katalog(): void

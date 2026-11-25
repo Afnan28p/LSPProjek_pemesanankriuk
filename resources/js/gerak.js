@@ -68,6 +68,68 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             [...this.$refs.jalur.children].forEach((slide, i) => (slide.inert = i !== this.indeks));
         },
     }));
+
+    // Dipasang pada <dialog> modal dan sheet. (1) Bottom sheet di mobile: pegangan bisa diseret ke bawah; lewat ambang
+    // menutup, kurang dari itu kembali ke tempatnya. (2) Form di dalamnya: isian required yang kosong membatalkan
+    // pengiriman, ditandai aria-invalid, dan dialog bergetar pendek.
+    Alpine.data('tarikSheet', () => ({
+        awal: null,
+        jarak: 0,
+
+        mulai(e) {
+            this.awal = e.clientY;
+            this.jarak = 0;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            this.$root.style.transition = 'none';
+        },
+
+        geser(e) {
+            if (this.awal === null) return;
+
+            this.jarak = Math.max(0, e.clientY - this.awal);
+            this.$root.style.transform = `translateY(${this.jarak}px)`;
+        },
+
+        lepas() {
+            if (this.awal === null) return;
+
+            const dialog = this.$root;
+            const tutup = this.jarak > Math.min(120, dialog.offsetHeight / 3);
+
+            this.awal = null;
+            dialog.style.transition = 'transform 200ms ease';
+            dialog.style.transform = tutup ? 'translateY(100%)' : '';
+
+            if (tutup) {
+                setTimeout(() => {
+                    dialog.close();
+                    dialog.style.transform = '';
+                    dialog.style.transition = '';
+                }, 200);
+            }
+        },
+
+        periksaWajib(e) {
+            const kosong = [...e.target.elements].filter((el) => el.required && !String(el.value).trim());
+
+            if (kosong.length === 0) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+            kosong.forEach((el) => {
+                el.setAttribute('aria-invalid', 'true');
+                el.addEventListener('input', () => el.value.trim() && el.removeAttribute('aria-invalid'), { once: true });
+            });
+            kosong[0].focus();
+            window.toast('Isi dulu kolom yang wajib diisi.', 'warning');
+
+            if (!kurangiGerak()) {
+                this.$root.classList.remove('getar');
+                void this.$root.offsetWidth; // memaksa reflow agar animasi bisa diputar ulang
+                this.$root.classList.add('getar');
+            }
+        },
+    }));
 });
 
 // Elemen [data-muncul] memudar dan naik sedikit saat pertama kali masuk layar, sekali saja.

@@ -31,8 +31,9 @@
     {{-- pb pada mobile: ruang untuk navigasi bawah yang menempel di dasar layar. --}}
     <div class="relative isolate flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
 
-        {{-- Bar pengumuman tipis: pengumuman terbit terbaru. Pilihan "tutup" diingat per pengumuman (pengumuman baru muncul lagi). --}}
-        @if ($pengumumanBaru)
+        {{-- Bar pengumuman tipis: pengumuman terbit terbaru. Pilihan "tutup" diingat per pengumuman (pengumuman baru muncul lagi).
+             Tidak tampil di halaman pengumuman sendiri, karena di sana pengumumannya sudah terlihat. --}}
+        @if ($pengumumanBaru && ! request()->is('pengumuman*'))
             @php $kunciBar = 'bar-tutup-'.$pengumumanBaru->id; @endphp
             <div x-data="{ tampil: true }"
                  x-init="tampil = bacaLokal(@js($kunciBar)) !== '1'"

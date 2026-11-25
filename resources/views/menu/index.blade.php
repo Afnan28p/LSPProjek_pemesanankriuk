@@ -8,83 +8,97 @@
         'urutan' => $urutan !== 'populer' ? $urutan : null,
     ], $ganti)));
 
-    // Data satu menu untuk modal detail. Dibuat di PHP karena directive Blade (@js) tidak diproses di atribut komponen.
+    // Data satu menu untuk popup detail. Dibuat di PHP karena directive Blade (@js) tidak diproses di atribut komponen.
     $buka = fn ($m) => 'm = '.Js::from([
         'id' => $m->id,
         'nama' => $m->nama,
         'kategori' => $m->kategori->nama,
         'deskripsi' => $m->deskripsi,
         'harga' => rupiah($m->harga),
+        'hargaAngka' => $m->harga,
         'gambar' => $m->gambar_url,
         'populer' => $m->populer,
         'tersedia' => $m->tersedia,
-    ])."; \$dispatch('modal-buka', 'detail-menu')";
+    ])."; jumlah = 1; keadaan = 'siap'; \$dispatch('modal-buka', 'detail-menu')";
 
     $opsiUrutan = ['populer' => 'Terpopuler', 'termurah' => 'Harga termurah', 'termahal' => 'Harga termahal'];
+
+    $kelasChip = 'inline-flex h-11 items-center rounded-full px-5 text-sm font-bold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring';
 @endphp
 
-<x-layouts.app title="Menu">
+<x-layouts.app title="Menu" penuh>
     <div x-data="{
-            m: { id: null, nama: '', kategori: '', deskripsi: '', harga: '', gambar: null, populer: false, tersedia: true },
+            m: { id: null, nama: '', kategori: '', deskripsi: '', harga: '', hargaAngka: 0, gambar: null, populer: false, tersedia: true },
+            jumlah: 1,
+            keadaan: 'siap',
             inisial(n) { return n.split(' ').filter(Boolean).slice(0, 2).map((k) => k[0].toUpperCase()).join('') },
+            {{-- Total di popup hanya tampilan; total yang berlaku dihitung server dari harga di database. --}}
+            get totalFormat() { return 'Rp ' + (this.m.hargaAngka * this.jumlah).toLocaleString('id-ID') },
+            async tambahDetail() {
+                this.keadaan = 'memuat';
+                const ok = await $store.keranjang.tambah(this.m.id, this.jumlah, this.$refs.fotoDetail);
+                if (! ok) { this.keadaan = 'siap'; return }
+                this.keadaan = 'selesai';
+                setTimeout(() => { this.$dispatch('modal-tutup', 'detail-menu'); this.keadaan = 'siap' }, 900);
+            },
          }">
 
         {{-- Judul dan pencarian --}}
-        <section aria-labelledby="judul-menu" class="screen-line-top screen-line-bottom border-x border-x-line">
-            <div class="p-4 md:p-6">
-                <h1 id="judul-menu" class="judul-section">Menu Kriuk</h1>
-                <p class="mt-1 text-muted-foreground">Pilih ayam, burger, paket hemat, rice bowl, minuman, dan dessert.</p>
+        <section aria-labelledby="judul-menu" class="bg-krem">
+            <div class="mx-auto max-w-6xl px-4 py-8 md:py-10">
+                <h1 id="judul-menu" class="judul-besar">Menu Kriuk</h1>
+                <p class="mt-2 text-lg text-muted-foreground">Pilih ayam, burger, paket hemat, rice bowl, minuman, dan dessert.</p>
 
-                <form method="GET" action="{{ route('menu') }}" role="search" class="mt-5 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+                <form method="GET" action="{{ route('menu') }}" role="search" class="mt-6 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
                     @if ($kategoriAktif)
                         <input type="hidden" name="kategori" value="{{ $kategoriAktif->slug }}">
                     @endif
 
                     <div class="relative">
                         <label for="cari" class="sr-only">Cari nama menu</label>
-                        <x-icon name="search" class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground" />
-                        <x-input id="cari" name="q" value="{{ $cari }}" placeholder="Cari nama menu" class="pl-8" />
+                        <x-icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <x-input id="cari" name="q" value="{{ $cari }}" placeholder="Cari nama menu" class="rounded-full bg-background pl-10" />
                     </div>
 
                     <div>
                         <label for="urutan" class="sr-only">Urutkan</label>
-                        <x-select id="urutan" name="urutan" x-on:change="$el.form.requestSubmit()">
+                        <x-select id="urutan" name="urutan" class="rounded-full bg-background" x-on:change="$el.form.requestSubmit()">
                             @foreach ($opsiUrutan as $nilai => $label)
                                 <option value="{{ $nilai }}" @selected($urutan === $nilai)>{{ $label }}</option>
                             @endforeach
                         </x-select>
                     </div>
 
-                    <x-button type="submit" variant="outline">Cari</x-button>
+                    <x-button type="submit" variant="brand" pill>Cari</x-button>
                 </form>
             </div>
         </section>
 
-        {{-- Filter kategori --}}
-        <section aria-labelledby="judul-filter" class="screen-line-bottom border-x border-x-line">
+        {{-- Filter kategori: menempel di bawah header saat di-scroll; chip aktif digulir ke dalam pandangan. --}}
+        <section aria-labelledby="judul-filter" class="sticky top-16 z-30 border-b border-line bg-background">
             <h2 id="judul-filter" class="sr-only">Filter kategori</h2>
-            <ul class="flex gap-2 overflow-x-auto p-4 [scrollbar-width:thin]">
-                <li class="shrink-0">
+            <ul class="tanpa-scrollbar mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3">
+                <li class="shrink-0" @if (! $kategoriAktif) x-init="$el.parentElement.scrollLeft = $el.offsetLeft - 16" @endif>
                     <a href="{{ $tautan(['kategori' => null]) }}" @if (! $kategoriAktif) aria-current="page" @endif
-                       class="inline-flex h-10 items-center rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring {{ ! $kategoriAktif ? 'border-foreground bg-foreground font-medium text-background' : 'border-border bg-background hover:bg-muted' }}">Semua menu</a>
+                       class="{{ $kelasChip }} {{ ! $kategoriAktif ? 'bg-brand text-brand-foreground' : 'bg-krem hover:bg-kuning/40' }}">Semua menu</a>
                 </li>
                 @foreach ($kategori as $k)
-                    <li class="shrink-0">
+                    <li class="shrink-0" @if ($kategoriAktif?->is($k)) x-init="$el.parentElement.scrollLeft = $el.offsetLeft - 16" @endif>
                         <a href="{{ $tautan(['kategori' => $k->slug]) }}" @if ($kategoriAktif?->is($k)) aria-current="page" @endif
-                           class="inline-flex h-10 items-center rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $kategoriAktif?->is($k) ? 'border-foreground bg-foreground font-medium text-background' : 'border-border bg-background hover:bg-muted' }}">{{ $k->nama }}</a>
+                           class="{{ $kelasChip }} {{ $kategoriAktif?->is($k) ? 'bg-brand text-brand-foreground' : 'bg-krem hover:bg-kuning/40' }}">{{ $k->nama }}</a>
                     </li>
                 @endforeach
             </ul>
         </section>
 
         {{-- Hasil --}}
-        <section aria-labelledby="judul-hasil" class="screen-line-bottom border-x border-x-line">
-            <div class="p-4 md:p-6">
+        <section aria-labelledby="judul-hasil">
+            <div class="mx-auto max-w-6xl px-4 py-6 md:py-8">
                 <h2 id="judul-hasil" class="sr-only">Daftar menu</h2>
 
                 {{-- aria-live: pembaca layar mengumumkan jumlah hasil setelah filter berubah. --}}
                 <p class="mb-4 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground" role="status">
-                    <span><span class="font-medium text-foreground tabular-nums">{{ $menu->total() }}</span> menu ditemukan
+                    <span><span class="font-bold text-foreground tabular-nums">{{ $menu->total() }}</span> menu ditemukan
                         @if ($kategoriAktif) di {{ $kategoriAktif->nama }} @endif
                         @if ($cari !== '') untuk &ldquo;{{ $cari }}&rdquo; @endif
                     </span>
@@ -96,90 +110,37 @@
                 @if ($menu->isEmpty())
                     @if ($adaFilter)
                         <x-empty-state title="Tidak ada menu yang cocok" description="Coba kata kunci lain atau pilih kategori yang berbeda." icon="search-x">
-                            <x-button href="{{ route('menu') }}" variant="outline">Lihat semua menu</x-button>
+                            <x-button href="{{ route('menu') }}" variant="outline" pill>Lihat semua menu</x-button>
                         </x-empty-state>
                     @else
                         <x-empty-state title="Menu belum tersedia" description="Admin sedang menyiapkan daftar menu. Silakan kembali lagi nanti." icon="utensils" />
                     @endif
                 @else
-                    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
                         @foreach ($menu as $item)
-                            <li class="relative flex flex-col rounded-xl border border-border bg-card p-2 text-card-foreground has-focus-within:ring-2 has-focus-within:ring-ring">
-                                {{-- Foto 4:3. Menu habis: foto diredupkan (teks tetap terbaca). --}}
-                                <div class="relative">
-                                    @if ($item->gambar_url)
-                                        <img src="{{ $item->gambar_url }}" alt="{{ $item->nama }}" loading="lazy" width="400" height="300"
-                                             class="aspect-[4/3] w-full rounded-lg border border-line object-cover {{ $item->tersedia ? '' : 'opacity-40 grayscale' }}">
-                                    @else
-                                        <x-image-placeholder :name="$item->nama" class="{{ $item->tersedia ? '' : 'opacity-40' }}" />
-                                    @endif
-
-                                    <div class="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
-                                        @if ($item->populer)
-                                            <x-badge tone="brand">Populer</x-badge>
-                                        @endif
-                                        @unless ($item->tersedia)
-                                            <x-badge tone="neutral" class="bg-background">Habis</x-badge>
-                                        @endunless
-                                    </div>
-                                </div>
-
-                                <div class="flex flex-1 flex-col gap-1 px-1 pt-3 pb-1">
-                                    <p class="text-xs text-muted-foreground">{{ $item->kategori->nama }}</p>
-
-                                    {{-- Satu elemen fokus per kartu: ::after memperluas area klik judul ke seluruh kartu untuk membuka detail.
-                                         Tombol "Tambah" diberi relative z-10 agar tetap bisa diklik sendiri. --}}
-                                    <h3 class="text-sm font-medium break-words">
-                                        <button type="button" x-on:click="{{ $buka($item) }}"
-                                                class="text-left outline-none after:absolute after:inset-0 after:rounded-xl hover:underline {{ $item->tersedia ? '' : 'text-muted-foreground' }}">{{ $item->nama }}<span class="sr-only">, lihat detail</span></button>
-                                    </h3>
-
-                                    <p class="line-clamp-2 text-xs text-muted-foreground">{{ $item->deskripsi }}</p>
-
-                                    <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-                                        <x-price :value="$item->harga" class="text-sm" />
-
-                                        {{-- Belum ada di keranjang: tombol Tambah. Tanpa JavaScript ini form POST biasa yang kembali ke halaman ini;
-                                             dengan JavaScript, pengiriman dicegah dan dilakukan lewat fetch (tanpa memuat ulang halaman). --}}
-                                        <form method="POST" action="{{ route('keranjang.tambah') }}" class="relative z-10"
-                                              x-show="$store.keranjang.qty({{ $item->id }}) === 0"
-                                              x-on:submit.prevent="$store.keranjang.tambahSekali({{ $item->id }})">
-                                            @csrf
-                                            <input type="hidden" name="menu_id" value="{{ $item->id }}">
-                                            <x-button type="submit" size="sm" variant="outline"
-                                                      data-aksi="tambah-keranjang" data-menu-id="{{ $item->id }}" data-menu-nama="{{ $item->nama }}" data-menu-harga="{{ $item->harga }}"
-                                                      aria-label="Tambah {{ $item->nama }} ke keranjang" :disabled="! $item->tersedia">Tambah</x-button>
-                                        </form>
-
-                                        {{-- Sudah di keranjang: berubah menjadi stepper. "-" pada jumlah 1 menghapus dari keranjang. --}}
-                                        <div class="relative z-10" x-cloak x-show="$store.keranjang.qty({{ $item->id }}) > 0">
-                                            <x-stepper jumlah="$store.keranjang.qty({{ $item->id }})"
-                                                       kurang="$store.keranjang.kurangi({{ $item->id }})"
-                                                       tambah="$store.keranjang.naikkan({{ $item->id }})"
-                                                       nama="{{ $item->nama }}" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
+                            <x-kartu-menu :item="$item" :detail="$buka($item)" />
                         @endforeach
                     </ul>
 
-                    <div class="mt-6">{{ $menu->links() }}</div>
+                    <div class="mt-8">{{ $menu->links() }}</div>
                 @endif
             </div>
         </section>
 
-        {{-- Detail menu: satu modal dipakai bersama, isinya diambil dari state Alpine (m). --}}
+        {{-- Detail menu: satu popup dipakai bersama, isinya dari state Alpine (m). Stepper jumlah dengan total yang ikut berubah;
+             tombol berubah menjadi "Menambahkan" lalu tanda centang "Ditambahkan" sebelum popup menutup sendiri. --}}
         <x-modal name="detail-menu" title="Detail menu">
             <div class="grid gap-4">
-                <template x-if="m.gambar">
-                    <img x-bind:src="m.gambar" x-bind:alt="m.nama" class="aspect-[4/3] w-full rounded-lg border border-line object-cover">
-                </template>
-                <template x-if="! m.gambar">
-                    <div role="img" x-bind:aria-label="'Foto ' + m.nama + ' belum tersedia'" class="diagonal-stripes flex aspect-[4/3] items-center justify-center rounded-lg border border-line bg-surface">
-                        <span class="font-mono text-2xl font-medium tracking-widest text-muted-foreground" aria-hidden="true" x-text="inisial(m.nama)"></span>
-                    </div>
-                </template>
+                <div class="overflow-hidden rounded-2xl bg-krem">
+                    <template x-if="m.gambar">
+                        <img x-ref="fotoDetail" x-bind:src="m.gambar" x-bind:alt="m.nama" width="1200" height="900" class="aspect-[4/3] w-full object-cover">
+                    </template>
+                    <template x-if="! m.gambar">
+                        <div role="img" x-bind:aria-label="'Foto ' + m.nama + ' belum tersedia'" class="diagonal-stripes flex aspect-[4/3] items-center justify-center">
+                            <span class="font-mono text-2xl font-medium tracking-widest text-muted-foreground" aria-hidden="true" x-text="inisial(m.nama)"></span>
+                        </div>
+                    </template>
+                </div>
 
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -187,15 +148,25 @@
                         <x-badge tone="brand" x-show="m.populer" x-cloak>Populer</x-badge>
                         <x-badge tone="neutral" x-show="! m.tersedia" x-cloak>Habis</x-badge>
                     </div>
-                    <h3 class="mt-1 text-lg font-medium" x-text="m.nama"></h3>
-                    <p class="mt-2 text-sm whitespace-pre-line" x-text="m.deskripsi"></p>
+                    <h3 class="mt-1 text-2xl font-extrabold tracking-tight" x-text="m.nama"></h3>
+                    <p class="mt-2 text-sm whitespace-pre-line text-muted-foreground" x-text="m.deskripsi"></p>
+                    <p class="mt-2 font-bold tabular-nums"><span x-text="m.harga"></span> <span class="text-sm font-normal text-muted-foreground">per porsi</span></p>
                 </div>
 
-                <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
-                    <span class="font-mono text-lg font-medium tabular-nums" x-text="m.harga"></span>
-                    <x-button variant="brand" data-aksi="tambah-keranjang" x-bind:data-menu-id="m.id" x-bind:disabled="! m.tersedia"
-                              x-on:click="$store.keranjang.tambah(m.id); $dispatch('modal-tutup', 'detail-menu')">Tambah ke keranjang</x-button>
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    <x-stepper jumlah="jumlah" kurang="jumlah = Math.max(1, jumlah - 1)" tambah="jumlah = Math.min(20, jumlah + 1)" nama-expr="m.nama" />
+                    <p class="text-right">
+                        <span class="block text-xs text-muted-foreground">Total</span>
+                        <output class="text-xl font-extrabold tabular-nums" x-text="totalFormat"></output>
+                    </p>
                 </div>
+
+                <x-button variant="brand" size="lg" pill class="w-full" data-aksi="tambah-keranjang" x-bind:data-menu-id="m.id"
+                          x-bind:disabled="! m.tersedia || keadaan !== 'siap'" x-on:click="tambahDetail()">
+                    <span x-show="keadaan === 'siap'" class="inline-flex items-center gap-2"><x-icon name="plus" /> <span x-text="m.tersedia ? 'Tambah ke keranjang' : 'Sedang habis'">Tambah ke keranjang</span></span>
+                    <span x-show="keadaan === 'memuat'" x-cloak class="inline-flex items-center gap-2"><x-icon name="loader-circle" class="animate-spin" /> Menambahkan</span>
+                    <span x-show="keadaan === 'selesai'" x-cloak class="inline-flex items-center gap-2"><x-icon name="check" class="ikon-pop" /> Ditambahkan</span>
+                </x-button>
             </div>
         </x-modal>
     </div>

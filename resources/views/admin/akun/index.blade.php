@@ -151,7 +151,7 @@
                 <input type="hidden" name="page" value="{{ $akun->currentPage() }}">
 
                 <x-field label="Alasan penolakan" name="alasan" hint="Alasan ini terlihat oleh pendaftar di halaman cek status." required>
-                    <x-textarea name="alasan" rows="3" placeholder="Contoh: Nomor HP tidak dapat dihubungi saat verifikasi."></x-textarea>
+                    <x-textarea name="alasan" rows="3" required placeholder="Contoh: Nomor HP tidak dapat dihubungi saat verifikasi."></x-textarea>
                 </x-field>
 
                 <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

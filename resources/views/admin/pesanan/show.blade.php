@@ -180,7 +180,7 @@
                     <input type="hidden" name="ke" value="detail">
 
                     <x-field label="Alasan penolakan" name="alasan" hint="Alasan ini terlihat oleh pelanggan di halaman pesanannya." required>
-                        <x-textarea name="alasan" rows="3" placeholder="Contoh: Rice Bowl Ayam Saus Lada Hitam sedang habis."></x-textarea>
+                        <x-textarea name="alasan" rows="3" required placeholder="Contoh: Rice Bowl Ayam Saus Lada Hitam sedang habis."></x-textarea>
                     </x-field>
 
                     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
