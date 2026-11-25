@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\VerifikasiAkunController;
+use App\Http\Controllers\Admin\VerifikasiPesananController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\CheckoutController;
@@ -113,6 +114,13 @@ Route::middleware(['auth', 'akun.diterima', 'role:admin'])->prefix('admin')->gro
     Route::get('/akun', [VerifikasiAkunController::class, 'index'])->name('admin.akun.index');
     Route::post('/akun/{user}/terima', [VerifikasiAkunController::class, 'terima'])->name('admin.akun.terima');
     Route::post('/akun/{user}/tolak', [VerifikasiAkunController::class, 'tolak'])->name('admin.akun.tolak');
+
+    // Verifikasi pesanan: daftar, detail, dan aksi terima, tolak, tandai selesai (dicari lewat kolom kode).
+    Route::get('/pesanan', [VerifikasiPesananController::class, 'index'])->name('admin.pesanan.index');
+    Route::get('/pesanan/{pesanan:kode}', [VerifikasiPesananController::class, 'show'])->name('admin.pesanan.show');
+    Route::post('/pesanan/{pesanan:kode}/terima', [VerifikasiPesananController::class, 'terima'])->name('admin.pesanan.terima');
+    Route::post('/pesanan/{pesanan:kode}/tolak', [VerifikasiPesananController::class, 'tolak'])->name('admin.pesanan.tolak');
+    Route::post('/pesanan/{pesanan:kode}/selesai', [VerifikasiPesananController::class, 'selesai'])->name('admin.pesanan.selesai');
 });
 
 /*
