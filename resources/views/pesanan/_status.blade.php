@@ -62,6 +62,11 @@
                 </div>
             </dl>
 
+            <p class="mt-3 text-sm">
+                <a href="{{ route('pembayaran.bukti', $bayar) }}" target="_blank" rel="noopener" class="link-underline text-foreground">Lihat bukti pembayaran</a>
+                <span class="sr-only">(dibuka di tab baru)</span>
+            </p>
+
             @if ($bayar->status === StatusPembayaran::Ditolak && $bayar->catatan_admin)
                 <p class="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm break-words">
                     <span class="font-medium text-destructive-text">Catatan admin:</span> {{ $bayar->catatan_admin }}
@@ -83,8 +88,7 @@
     @if ($perluBayar || $pesanan->status->bisaDibatalkan())
         <div class="flex flex-col gap-2 sm:flex-row">
             @if ($perluBayar)
-                {{-- Halaman pembayaran dibuat di Langkah 24. --}}
-                <x-button href="{{ url('/pesanan/'.$pesanan->kode.'/bayar') }}" variant="brand" size="lg">{{ $uploadUlang ? 'Unggah ulang bukti' : 'Bayar sekarang' }}</x-button>
+                <x-button href="{{ route('pesanan.bayar', $pesanan) }}" variant="brand" size="lg">{{ $uploadUlang ? 'Unggah ulang bukti' : 'Bayar sekarang' }}</x-button>
             @endif
 
             @if ($pesanan->status->bisaDibatalkan())

@@ -51,8 +51,7 @@
                                 <span class="font-mono text-base font-semibold tabular-nums">{{ rupiah($p->total) }}</span>
 
                                 @if ($p->status === StatusPesanan::MenungguPembayaran)
-                                    {{-- Halaman pembayaran dibuat di Langkah 24. --}}
-                                    <x-button href="{{ url('/pesanan/'.$p->kode.'/bayar') }}" size="sm" variant="brand" class="relative z-10" aria-label="Bayar sekarang untuk pesanan {{ $p->kode }}">Bayar sekarang</x-button>
+                                    <x-button href="{{ route('pesanan.bayar', $p) }}" size="sm" variant="brand" class="relative z-10" aria-label="Bayar sekarang untuk pesanan {{ $p->kode }}">Bayar sekarang</x-button>
                                 @endif
                             </div>
                         </li>

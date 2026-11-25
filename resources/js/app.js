@@ -3,6 +3,7 @@ import './tema';
 import './toast';
 import './keranjang';
 import './pesanan';
+import './pembayaran';
 
 // Alpine dipakai untuk interaksi kecil (menu tema, toast, modal, keranjang).
 window.Alpine = Alpine;

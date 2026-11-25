@@ -448,3 +448,11 @@ Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (lig
 - Timeline (`App\Support\LinimasaPesanan`): lima langkah jalur normal; pesanan ditolak atau dibatalkan berhenti di langkah akhir sendiri. Deskripsi hanya tampil di langkah aktif, waktu hanya di langkah yang sudah dicapai.
 - Polling (`resources/js/pesanan.js`, komponen Alpine `pantauPesanan`): tiap 10 detik ke `/pesanan/{kode}/status`, hanya saat tab terlihat, berhenti pada status final; saat berubah, isi partial diganti dan muncul toast "Status pesanan diperbarui: ...".
 - Perbaikan token: `--info-text` pada mode gelap dicampur putih 25% karena teks badge info hanya 4,2:1 di atas kartu (di bawah AA).
+
+## Bagian 8 – Pembayaran dan input file (Langkah 24)
+
+- `x-file-input` (props `name`, `id`, `accept`, `maksMb`, `jenis`, `petunjuk`; dipakai di dalam `x-field`): kotak bergaris putus-putus berupa `<label>` yang membungkus `<input type="file" class="sr-only">`, jadi tetap bisa difokus keyboard (cincin fokus lewat `has-focus-visible`) dan galat server menandainya lewat `has-aria-invalid`. Alpine `inputBerkas` memeriksa jenis dan ukuran di browser, menampilkan pratinjau (gambar, nama, ukuran, tombol "Ganti"), dan melepas object URL. Server tetap memeriksa ulang.
+- Tombol salin (`salinTeks` di `resources/js/pembayaran.js`): memakai Clipboard API dengan cadangan `execCommand`, lalu toast "Nomor rekening disalin: ...". Bila gagal, toast peringatan memberi nomor untuk disalin manual.
+- Halaman `/pesanan/{kode}/bayar`: blok total (mono besar), `x-radio-card` untuk metode (`x-model` Alpine), panel instruksi per metode yang tampil sesuai pilihan (tanpa JavaScript semuanya tampil), lalu nama pengirim, jumlah, dan bukti. Data tujuan (rekening, QRIS, e-wallet) ada di `config/pembayaran.php` dan semuanya bertuliskan "contoh untuk demo". Gambar QRIS contoh adalah `public/images/qris-contoh.svg` buatan sendiri (bukan kode sungguhan).
+- Catatan admin dari pembayaran yang ditolak tampil sebagai alert di atas form. Teks di dalam alert berwarna tint memakai warna teks biasa, bukan `text-muted-foreground` (kontras 4,0:1 di atas tint merah).
+- Bukti pembayaran tidak pernah punya URL publik: file ada di `storage/app/private/bukti-pembayaran/` dan hanya dilayani rute `pembayaran.bukti` (PembayaranPolicy: pemilik pesanan dan admin).

@@ -79,6 +79,12 @@ class Pesanan extends Model
         return $this->hasOne(Pembayaran::class)->latestOfMany();
     }
 
+    /** Pelanggan boleh mengunggah bukti hanya saat status masih menunggu pembayaran (aturan ada di StatusPesanan). */
+    public function bisaDibayar(): bool
+    {
+        return $this->status->bisaBerubahKe(StatusPesanan::MenungguKonfirmasiPembayaran);
+    }
+
     /**
      * Penanda "versi" tampilan status: berubah bila status pesanan atau pembayaran terbarunya berubah. Dipakai polling
      * untuk tahu kapan halaman perlu diperbarui. Relasi pembayaranTerbaru harus sudah dimuat.

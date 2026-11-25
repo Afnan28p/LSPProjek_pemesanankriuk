@@ -7,6 +7,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\MasukController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\StatusPendaftaranController;
@@ -75,6 +76,21 @@ Route::middleware(['auth', 'akun.diterima', 'role:pelanggan'])->group(function (
     // Dipanggil JavaScript setiap 10 detik dari halaman detail (polling); dibatasi supaya tab yang terlupa terbuka tidak membanjiri server.
     Route::get('/pesanan/{pesanan:kode}/status', [PesananController::class, 'status'])->middleware('throttle:30,1')->name('pesanan.status');
     Route::post('/pesanan/{pesanan:kode}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
+
+    // Konfirmasi pembayaran: hanya saat status menunggu_pembayaran (dicek di controller, Form Request, dan transaksi).
+    Route::get('/pesanan/{pesanan:kode}/bayar', [PembayaranController::class, 'create'])->name('pesanan.bayar');
+    Route::post('/pesanan/{pesanan:kode}/bayar', [PembayaranController::class, 'store'])->name('pesanan.bayar.simpan');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 3b. Login + akun diterima, tanpa batasan role
+|--------------------------------------------------------------------------
+| Bukti pembayaran dilihat pemilik pesanan DAN admin, jadi rutenya tidak boleh di grup role:pelanggan.
+| Siapa yang boleh ditentukan PembayaranPolicy (bukan role), dan file hanya bisa diakses lewat rute ini.
+*/
+Route::middleware(['auth', 'akun.diterima'])->group(function () {
+    Route::get('/pembayaran/{pembayaran}/bukti', [PembayaranController::class, 'bukti'])->whereNumber('pembayaran')->name('pembayaran.bukti');
 });
 
 /*
