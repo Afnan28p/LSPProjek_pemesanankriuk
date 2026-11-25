@@ -30,9 +30,24 @@ class MenuSeeder extends Seeder
             ]);
 
             $daftarFoto[] = [$slug, $nama];
+            $this->salinFoto($slug);
         }
 
         $this->tulisDaftarFoto($daftarFoto);
+    }
+
+    /**
+     * storage/app/public tidak ikut Git, jadi foto contoh disimpan di database/seeders/foto-menu (sumbernya di
+     * docs/KREDIT-GAMBAR.md) dan disalin saat seeding. Foto yang sudah diganti admin tidak ditimpa.
+     */
+    private function salinFoto(string $slug): void
+    {
+        $sumber = database_path("seeders/foto-menu/{$slug}.jpg");
+        $disk = Storage::disk('public');
+
+        if (is_file($sumber) && ! $disk->exists("menu/{$slug}.jpg")) {
+            $disk->put("menu/{$slug}.jpg", file_get_contents($sumber));
+        }
     }
 
     /** Foto belum ada: gambar_url bernilai null dan halaman memakai kotak placeholder sampai file diisi. */

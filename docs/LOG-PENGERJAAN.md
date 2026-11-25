@@ -645,3 +645,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L38): README lengkap
 - Catatan & risiko: Folder `docs/screenshots/` belum berisi gambar, jadi gambar di README tampil rusak sampai 9 file diisi. URL repositori GitHub belum ada (belum ada remote), jadi langkah clone memakai penanda `<url-repositori-github>` yang harus diganti. Kredit "aturan kerja AI ponytail" ditulis tanpa tautan karena alamat repositorinya tidak ada di proyek; tambahkan tautan bila perlu. Teks lisensi dan versi font/ikon (Geist SIL OFL, Lucide ISC) ditulis dari pengetahuan umum, bukan dibaca dari paket.
 - Screenshot: L38-S1-prompt, L38-S2-laporan, L38-S3-log; khusus: README di pratinjau Markdown (bagian atas, tabel dependensi, diagram Mermaid).
+
+
+## Langkah 38-fix2 – Foto menu dan poster hero
+- Tanggal: 25 November 2026, WIB
+- Tujuan: Menampilkan gambar di aplikasi (sebelumnya semua foto menu dan poster hero tampil sebagai kotak inisial karena berkasnya belum ada).
+- Yang dikerjakan:
+  - Mengambil 19 foto menu dan 1 poster hero dari Wikimedia Commons (hanya CC0, domain publik, CC BY, CC BY-SA; foto berlogo merek dihindari), memotong ke 4:3 (poster 16:9) dengan PHP GD, dan memeriksa tiap kandidat secara visual.
+  - Salinan master foto di `database/seeders/foto-menu/` karena `storage/app/public` tidak ikut Git; `MenuSeeder` menyalinnya ke disk publik (tidak menimpa foto yang sudah ada) sehingga `migrate:fresh --seed` menghasilkan foto yang sama.
+  - `docs/KREDIT-GAMBAR.md` mencatat judul asli, pembuat, lisensi, dan tautan sumber tiap gambar; README diberi kredit.
+  - Semua screenshot di `docs/screenshots/` diambil ulang dengan foto tampil.
+- Perintah penting yang dijalankan: API Wikimedia Commons (pencarian dan unduh), skrip PHP GD, `php artisan test --filter=...`, skrip puppeteer-core
+- File dibuat/diubah: `database/seeders/MenuSeeder.php`, `database/seeders/foto-menu/*.jpg` (19), `public/images/hero-poster.jpg`, `docs/KREDIT-GAMBAR.md`, `docs/screenshots/*.png`, `README.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: beranda 7 gambar dan `/menu` 12 gambar termuat tanpa gambar rusak (diperiksa di Chrome headless); test seeder dan menu lulus.
+- Commit: feat(L38-fix2): foto menu dan poster hero
+- Catatan & risiko: Foto hanya ilustrasi dan tidak persis menggambarkan menu (mis. paket hemat memakai foto set makan). CC BY dan CC BY-SA mewajibkan atribusi (dipenuhi di KREDIT-GAMBAR.md). Video hero `public/videos/hero.mp4` belum ada (tidak bisa dibuat di sini), jadi beranda memakai poster. Gambar pengumuman belum ada (tampil inisial). Ukuran repositori bertambah sekitar 3 MB.
+- Screenshot: L38-fix2: `/` dan `/menu` yang kini berfoto.

@@ -389,5 +389,6 @@ Kredit:
 
 - Inspirasi desain visual (token warna, tipografi, gaya garis dan kolom): [chanhdai.com](https://chanhdai.com) karya Chánh Đại, lisensi MIT. Hanya dipakai sebagai acuan gaya; kode dan komponen Kriuk ditulis sendiri.
 - Aturan kerja AI "ponytail" (lisensi MIT) dipakai sebagai pedoman cara kerja asisten AI selama pengembangan.
+- Foto menu dan poster hero: [Wikimedia Commons](https://commons.wikimedia.org) (CC0, domain publik, CC BY, dan CC BY-SA); pembuat dan lisensi tiap foto ada di [docs/KREDIT-GAMBAR.md](docs/KREDIT-GAMBAR.md). Foto hanya ilustrasi demo.
 - Font [Geist](https://vercel.com/font) (SIL OFL) dan ikon [Lucide](https://lucide.dev) (ISC), dilayani lokal lewat npm.
 - [Laravel](https://laravel.com), [Tailwind CSS](https://tailwindcss.com), dan [Alpine.js](https://alpinejs.dev).
