@@ -170,6 +170,196 @@
             </div>
         </section>
 
+        <div class="stripe-divider"></div>
+
+        {{-- Komponen (Langkah 7) --}}
+        <section class="screen-line-top px-4 py-8 sm:px-8" aria-labelledby="judul-komponen">
+            <h2 id="judul-komponen" class="text-xl font-medium tracking-tight">Komponen</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Semua komponen Blade dasar beserta variannya. Daftar pemanggilan ada di docs/DESAIN.md bagian 2.</p>
+
+            <div class="mt-8 space-y-10">
+
+                {{-- Tombol --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-button: varian</h3>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <x-button>Default</x-button>
+                        <x-button variant="brand"><x-icon name="shopping-bag" />Tambah ke keranjang</x-button>
+                        <x-button variant="outline">Outline</x-button>
+                        <x-button variant="secondary">Secondary</x-button>
+                        <x-button variant="ghost">Ghost</x-button>
+                        <x-button variant="destructive"><x-icon name="trash-2" />Hapus</x-button>
+                        <x-button variant="link">Link</x-button>
+                        <x-button disabled>Nonaktif</x-button>
+                    </div>
+
+                    <h3 class="mt-6 font-mono text-xs text-muted-foreground">x-button: ukuran (xs, sm, default, lg, icon) dan sebagai tautan (href)</h3>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <x-button size="xs">xs</x-button>
+                        <x-button size="sm">sm</x-button>
+                        <x-button>default</x-button>
+                        <x-button size="lg">lg</x-button>
+                        <x-button size="icon" variant="outline" aria-label="Buka keranjang"><x-icon name="shopping-cart" /></x-button>
+                        <x-button href="#judul-komponen" variant="outline">Tautan ke atas bagian ini</x-button>
+                    </div>
+                </div>
+
+                {{-- Badge --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-badge: tone</h3>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <x-badge>Netral</x-badge>
+                        <x-badge tone="success">Diterima</x-badge>
+                        <x-badge tone="warning">Menunggu verifikasi</x-badge>
+                        <x-badge tone="info">Diproses</x-badge>
+                        <x-badge tone="destructive">Ditolak</x-badge>
+                        <x-badge tone="brand">Populer</x-badge>
+                    </div>
+                </div>
+
+                {{-- Ikon, rupiah, harga --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-icon, @@rupiah, x-price</h3>
+                    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+                        <span class="inline-flex items-center gap-2"><x-icon name="shopping-bag" class="size-4" /> size-4</span>
+                        <span class="inline-flex items-center gap-2"><x-icon name="flame" class="size-6" /> size-6</span>
+                        <span class="font-mono tabular-nums">@rupiah(25000)</span>
+                        <x-price :value="25000" />
+                        <x-price :value="25000" :old="32000" />
+                    </div>
+                </div>
+
+                {{-- Formulir --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-field, x-input, x-textarea, x-select, x-checkbox</h3>
+                    @php
+                        // Contoh error tanpa melewati validasi sungguhan: sebuah ViewErrorBag buatan hanya untuk halaman uji.
+                        $contohError = (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['email_salah' => 'Email harus berupa alamat email yang valid.']));
+                    @endphp
+                    <form class="mt-3 grid gap-4 sm:grid-cols-2" onsubmit="return false">
+                        <x-field label="Nama lengkap" name="nama" hint="Sesuai nama di KTP." required>
+                            <x-input name="nama" placeholder="Budi Santoso" autocomplete="name" />
+                        </x-field>
+
+                        <x-field label="Nomor HP" name="no_hp">
+                            <x-input name="no_hp" type="tel" inputmode="numeric" placeholder="081234567890" />
+                        </x-field>
+
+                        {{-- Contoh keadaan error: pesan muncul otomatis dan input bertanda aria-invalid.
+                             Komponen membaca $errors global, jadi error buatan dipasang sebentar lewat view()->share. --}}
+                        @php view()->share('errors', $contohError); @endphp
+                        <x-field label="Email" name="email_salah" required>
+                            <x-input name="email_salah" type="email" value="budi@" />
+                        </x-field>
+                        @php view()->share('errors', new \Illuminate\Support\ViewErrorBag); @endphp
+
+                        <x-field label="Kategori favorit" name="kategori">
+                            <x-select name="kategori">
+                                <option value="">Pilih kategori</option>
+                                <option value="burger">Burger</option>
+                                <option value="ayam">Ayam goreng</option>
+                                <option value="minuman">Minuman</option>
+                            </x-select>
+                        </x-field>
+
+                        <x-field label="Catatan pesanan" name="catatan" class="sm:col-span-2" hint="Maksimal 255 karakter.">
+                            <x-textarea name="catatan" placeholder="Tanpa sambal, ayam bagian paha"></x-textarea>
+                        </x-field>
+
+                        <div class="sm:col-span-2">
+                            <x-checkbox name="setuju" checked>Saya setuju dengan ketentuan pemesanan Kriuk.</x-checkbox>
+                        </div>
+                    </form>
+                </div>
+
+                {{-- Radio card --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-radio-card (tab untuk fokus, panah untuk memilih)</h3>
+                    <fieldset class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <legend class="sr-only">Tipe layanan</legend>
+                        <x-radio-card name="layanan" value="makan_di_tempat" title="Makan di tempat" description="Pesanan diantar ke meja." icon="utensils" checked />
+                        <x-radio-card name="layanan" value="bawa_pulang" title="Bawa pulang" description="Ambil di kasir saat siap." icon="shopping-bag" />
+                    </fieldset>
+                </div>
+
+                {{-- Kartu, stat, placeholder --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-card, x-stat, x-image-placeholder</h3>
+                    <div class="mt-3 grid gap-3 sm:grid-cols-3">
+                        <x-stat label="Pesanan hari ini" value="12" hint="3 menunggu verifikasi" />
+                        <x-stat label="Pendapatan hari ini" :value="rupiah(1250000)" />
+                        <x-card>
+                            <x-slot:title>Paket Hemat 1</x-slot:title>
+                            <x-image-placeholder name="Paket Hemat 1" />
+                            <x-slot:footer><x-price :value="28000" /></x-slot:footer>
+                        </x-card>
+                    </div>
+                </div>
+
+                {{-- Empty state --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-empty-state</h3>
+                    <x-empty-state class="mt-3" title="Keranjang masih kosong" description="Pilih menu dari katalog, lalu kembali ke sini untuk checkout." icon="shopping-cart">
+                        <x-button variant="brand" href="#judul-komponen">Lihat menu</x-button>
+                    </x-empty-state>
+                </div>
+
+                {{-- Panel --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-panel (slot title, sup, description; isi di slot bawaan)</h3>
+                    <x-panel class="mt-3">
+                        <x-slot:title>Menu populer</x-slot:title>
+                        <x-slot:sup>3</x-slot:sup>
+                        <x-slot:description>Tiga menu yang paling sering dipesan minggu ini.</x-slot:description>
+                        <p class="text-sm text-muted-foreground">Isi panel: daftar menu, tabel, atau formulir.</p>
+                    </x-panel>
+                </div>
+
+                {{-- Tabel --}}
+                <div>
+                    <h3 class="font-mono text-xs text-muted-foreground">x-table (header menempel saat di-scroll, angka rata kanan)</h3>
+                    <x-table class="mt-3 max-h-56" caption="Contoh daftar pesanan">
+                        <thead>
+                            <tr>
+                                <x-table.th>Kode</x-table.th>
+                                <x-table.th>Pelanggan</x-table.th>
+                                <x-table.th>Status</x-table.th>
+                                <x-table.th numeric>Item</x-table.th>
+                                <x-table.th numeric>Total</x-table.th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ([
+                                ['KRK-20261125-0001', 'Budi Santoso', 'Menunggu verifikasi', 'warning', 3, 87000],
+                                ['KRK-20261125-0002', 'Siti Rahma', 'Diproses', 'info', 2, 56000],
+                                ['KRK-20261125-0003', 'Andi Pratama', 'Selesai', 'success', 5, 143500],
+                                ['KRK-20261124-0011', 'Dewi Lestari', 'Ditolak', 'destructive', 1, 28000],
+                                ['KRK-20261124-0010', 'Rizky Maulana', 'Selesai', 'success', 4, 112000],
+                                ['KRK-20261124-0009', 'Putri Ayu', 'Selesai', 'success', 2, 49000],
+                            ] as [$kode, $nama, $status, $nada, $item, $total])
+                                <tr>
+                                    <x-table.td class="font-mono">{{ $kode }}</x-table.td>
+                                    <x-table.td>{{ $nama }}</x-table.td>
+                                    <x-table.td><x-badge :tone="$nada">{{ $status }}</x-badge></x-table.td>
+                                    <x-table.td numeric>{{ $item }}</x-table.td>
+                                    <x-table.td numeric>@rupiah($total)</x-table.td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </x-table>
+                </div>
+
+                {{-- Alpine --}}
+                <div x-data="{ buka: false }">
+                    <h3 class="font-mono text-xs text-muted-foreground">Alpine.js aktif</h3>
+                    <x-button class="mt-3" variant="outline" x-on:click="buka = !buka" x-bind:aria-expanded="buka.toString()" aria-controls="catatan-alpine">
+                        <span x-text="buka ? 'Sembunyikan catatan' : 'Tampilkan catatan'"></span>
+                    </x-button>
+                    <p id="catatan-alpine" x-show="buka" x-cloak class="mt-3 text-sm text-muted-foreground">Alpine berjalan: teks ini muncul tanpa memuat ulang halaman.</p>
+                </div>
+            </div>
+        </section>
+
         <footer class="screen-line-top px-4 py-6 text-sm text-muted-foreground sm:px-8">
             Coba blok teks ini untuk melihat selection terbalik: latar mengikuti warna teks.
         </footer>

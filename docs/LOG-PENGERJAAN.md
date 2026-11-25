@@ -90,3 +90,23 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: style(L6): token desain, font Geist, dan utility CSS
 - Catatan & risiko: Dependency baru hanya dua paket font (alasan: font lokal agar bisa offline). `html { overflow-x: clip }` ditambahkan karena garis `screen-line-*` sengaja melebihi lebar layar. Folder `_referensi/` dihapus setelah Fase C selesai. Tidak ada tes PHP yang dijalankan (belum ada test).
 - Screenshot: L6-S1-prompt, L6-S2-laporan, L6-S3-log; khusus: A – rencana di plan mode, B – halaman uji token mode light, C – halaman uji token mode dark.
+
+## Langkah 7 – Komponen Blade dasar
+- Tanggal: 25 November 2026
+- Tujuan: Menyediakan komponen Blade dasar (tombol, badge, formulir, panel, tabel, dsb.), ikon Lucide, helper rupiah, dan Alpine.js, tanpa layout halaman.
+- Yang dikerjakan:
+  - Membaca hanya `button.tsx`, `panel.tsx`, `input.tsx` dari repo referensi (`badge.tsx` tidak ada; gaya badge diturunkan dari token).
+  - Alpine.js dipasang dan diinisialisasi di `resources/js/app.js`.
+  - Ikon: `lucide-static` + helper PHP `lucide_icon()` + komponen `x-icon`. Dipilih karena server-side (tanpa JS, tanpa ikon berkedip, tidak menambah bundel JS).
+  - `app/helpers.php` (autoload lewat `composer.json` "files"): `rupiah()`, `lucide_icon()`, `field_aria()`; Blade directive `@rupiah` di `AppServiceProvider`.
+  - Komponen: `button`, `badge`, `input`, `textarea`, `select`, `label`, `field`, `checkbox`, `radio-card`, `panel`, `card`, `stat`, `empty-state`, `price`, `image-placeholder`, `table` (+ `table.th`, `table.td`), `icon`.
+  - Halaman uji: bagian "Komponen" menampilkan semua komponen dan variannya, termasuk contoh error formulir dan uji Alpine.
+  - Menambah token `*-text` (success, warning, info, destructive, brand) dan menyesuaikan `--brand` mode dark agar teks lolos kontras AA (hasil hitung: putih di atas brand dark lama hanya 3,83:1; sekarang 4,59:1).
+  - `docs/DESAIN.md` bagian 2 (daftar komponen dan contoh pemanggilan) serta pembaruan tabel token.
+  - Unit test `RupiahTest`.
+- Perintah penting yang dijalankan: `npm i alpinejs lucide-static`, `composer dump-autoload`, `npm run build`, `php artisan test`
+- File dibuat/diubah: `app/helpers.php`, `app/Providers/AppServiceProvider.php`, `composer.json`, `package.json`, `package-lock.json`, `resources/js/app.js`, `resources/css/app.css`, `resources/views/components/*`, `resources/views/welcome.blade.php`, `tests/Unit/RupiahTest.php`, `docs/DESAIN.md`
+- Hasil verifikasi: `php artisan test` 5 lulus (termasuk 3 tes rupiah); `npm run build` sukses; halaman `/` HTTP 200 dan terender tanpa error (9 ikon SVG, aria-invalid dan aria-describedby tersambung, guard aria-label tombol ikon aktif, nama ikon berisi path traversal ditolak). Tampilan visual light/dark perlu dicek manual di browser.
+- Commit: style(L7): komponen Blade dasar
+- Catatan & risiko: Dependency baru: `alpinejs` (interaksi kecil) dan `lucide-static` (ikon). Ikon dibaca dari `node_modules` saat runtime, jadi `npm install` harus dijalankan di mesin demo (dicatat untuk README). `x-button` ukuran icon tanpa `aria-label` melempar error hanya saat `APP_DEBUG=true`. Contoh error di halaman uji memakai `view()->share` buatan; halaman itu sementara.
+- Screenshot: L7-S1-prompt, L7-S2-laporan, L7-S3-log; khusus: bagian "Komponen" halaman uji (light dan dark), fokus keyboard pada tombol dan radio-card, contoh field dengan pesan error, tabel dengan header menempel.

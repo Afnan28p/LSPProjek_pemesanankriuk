@@ -36,12 +36,21 @@ Semua token ada di `resources/css/app.css`. Tulis warna lewat utility Tailwind (
 | `info` | `oklch(0.623 0.214 259.815)` | `oklch(0.623 0.214 259.815)` | Informasi, sedang diproses |
 | `warning` | `oklch(0.769 0.188 70.08)` | `oklch(0.828 0.189 84.429)` | Perhatian, menunggu tindakan |
 | `destructive` | `oklch(0.577 0.245 27.325)` | `oklch(0.505 0.213 27.518)` | Gagal, ditolak, hapus |
-| `brand` | `oklch(0.577 0.245 27.325)` | `oklch(0.637 0.237 25.331)` | Aksen merah Kriuk (lihat aturan di bawah) |
+| `brand` | `oklch(0.577 0.245 27.325)` | `oklch(0.59 0.245 27.325)` | Aksen merah Kriuk (lihat aturan di bawah) |
 | `brand-foreground` | `oklch(1 0 0)` | `oklch(1 0 0)` | Teks di atas `brand` |
+| `success-text` | `color-mix(in oklab, var(--success), black 60%)` | `var(--success)` | Teks status berhasil (lolos AA) |
+| `warning-text` | `color-mix(in oklab, var(--warning), black 60%)` | `var(--warning)` | Teks status perhatian (lolos AA) |
+| `info-text` | `color-mix(in oklab, var(--info), black 35%)` | `var(--info)` | Teks status informasi (lolos AA) |
+| `destructive-text` | `color-mix(in oklab, var(--destructive), black 20%)` | `oklch(0.704 0.191 22.216)` | Teks error dan tombol hapus (lolos AA) |
+| `brand-text` | `color-mix(in oklab, var(--brand), black 20%)` | `oklch(0.704 0.191 22.216)` | Teks bernuansa merah Kriuk di atas latar netral |
 | `selection` | `oklch(0.141 0.005 285.823)` | `oklch(0.985 0 0)` | Latar teks yang diblok |
 | `selection-foreground` | `oklch(0.985 0 0)` | `oklch(0.141 0.005 285.823)` | Teks yang diblok |
 
-Catatan: `brand` dan `destructive` di mode light bernilai sama (merah). Jangan memakai `brand` untuk status gagal; gunakan `destructive` agar maknanya jelas.
+Catatan:
+- `brand` dan `destructive` di mode light bernilai sama (merah). Jangan memakai `brand` untuk status gagal; gunakan `destructive` agar maknanya jelas.
+- **Kontras (AA, minimal 4,5:1 untuk teks kecil).** Warna status mentah (`success`, `warning`, `info`, `destructive`) terlalu terang untuk teks kecil di atas latar putih, sedangkan `destructive` mode dark terlalu gelap di atas latar gelap. Karena itu teks status selalu memakai token `*-text`, bukan warna mentah. Warna mentah hanya untuk garis tepi dan latar transparan (`border-success/30`, `bg-success/10`).
+- `brand` mode dark sengaja hanya sedikit lebih terang dari mode light (L 0,59): nilai yang lebih terang membuat teks putih di atasnya turun ke 3,8:1 (tidak lolos AA).
+- Hindari `text-muted-foreground` di atas latar `muted` (4,39:1 di mode light); pakai `text-foreground` di sana.
 
 ### Aturan aksen brand
 
@@ -87,3 +96,148 @@ Mode gelap memakai class `.dark` di `<html>`. Pilihan pengguna (`light`, `dark`,
 - Tanpa Inter atau Poppins. Pakai Geist.
 - Heading ditulis sentence case: hanya huruf pertama dan nama diri yang kapital.
 - Kolom konten ber-`border-x` dan section dipisah garis `screen-line-*`.
+
+## Bagian 2 – Komponen Blade dasar
+
+Semua komponen adalah komponen anonim di `resources/views/components/` dan dipakai lewat `<x-nama>`. Halaman uji (`/`, bagian "Komponen") menampilkan seluruh komponen dan variannya.
+
+### Ikon: `x-icon`
+
+```blade
+<x-icon name="shopping-bag" class="size-4" />
+```
+
+Ikon Lucide dibaca dari paket npm `lucide-static` oleh helper PHP `lucide_icon()`, lalu dibungkus `<svg>` di komponen. Alasan memilih cara ini dibanding `createIcons()` di JavaScript: tidak perlu JS dan tidak ada ikon yang berkedip atau muncul terlambat, tidak menambah ukuran bundel JS, dan hasilnya HTML biasa yang bisa diberi kelas Tailwind. Ukuran bawaan `size-4`; beri kelas `size-*` untuk mengubahnya. Ikon bersifat dekoratif (`aria-hidden`); tombol yang hanya berisi ikon wajib memakai `aria-label`. Nama ikon lihat https://lucide.dev/icons.
+
+### Uang: `rupiah()` dan `@rupiah`
+
+```blade
+@rupiah($menu->harga)                      {{-- Rp 25.000 --}}
+<x-price :value="25000" />                 {{-- harga mono tabular-nums --}}
+<x-price :value="25000" :old="32000" />    {{-- dengan harga coret --}}
+```
+
+Di PHP: `rupiah(25000)` mengembalikan `"Rp 25.000"`. Uang selalu integer rupiah.
+
+### Tombol: `x-button`
+
+Varian: `default`, `brand`, `outline`, `secondary`, `ghost`, `destructive`, `link`. Ukuran: `xs`, `sm`, `default`, `lg`, `icon`. Dengan atribut `href` dirender sebagai `<a>`.
+
+```blade
+<x-button>Simpan</x-button>
+<x-button variant="brand"><x-icon name="shopping-bag" />Tambah ke keranjang</x-button>
+<x-button variant="destructive" size="sm">Hapus</x-button>
+<x-button href="{{ route('menu') }}" variant="outline">Lihat menu</x-button>
+<x-button size="icon" variant="ghost" aria-label="Buka keranjang"><x-icon name="shopping-cart" /></x-button>
+```
+
+Ukuran `icon` tanpa `aria-label` melempar error saat `APP_DEBUG=true` supaya pelanggaran aksesibilitas ketahuan saat pengembangan. Default `type="button"`; untuk submit tulis `type="submit"`.
+
+### Badge: `x-badge`
+
+Tone: `neutral`, `success`, `warning`, `info`, `destructive`, `brand`.
+
+```blade
+<x-badge tone="success">Diterima</x-badge>
+<x-badge :tone="$pesanan->status->tone()">{{ $pesanan->status->label() }}</x-badge>
+```
+
+### Formulir
+
+| Komponen | Fungsi |
+|---|---|
+| `x-label` | Label; `required` menambah tanda bintang dan teks "(wajib diisi)" untuk pembaca layar |
+| `x-input` | Input teks (type apa pun); mengisi ulang `old()`, kecuali password |
+| `x-textarea` | Area teks; isi ulang `old()` |
+| `x-select` | Pilihan dropdown (isi dengan `<option>`) |
+| `x-field` | Pembungkus: label + kontrol + hint + pesan error otomatis dari `$errors` |
+| `x-checkbox` | Kotak centang dengan teks di slot |
+| `x-radio-card` | Pilihan berbentuk kartu (radio sungguhan di dalamnya) |
+
+```blade
+<x-field label="Email" name="email" hint="Dipakai untuk masuk." required>
+    <x-input name="email" type="email" autocomplete="email" />
+</x-field>
+
+<x-field label="Catatan" name="catatan">
+    <x-textarea name="catatan" placeholder="Tanpa sambal"></x-textarea>
+</x-field>
+
+<x-field label="Kategori" name="kategori">
+    <x-select name="kategori">
+        <option value="">Pilih kategori</option>
+        <option value="burger">Burger</option>
+    </x-select>
+</x-field>
+
+<x-checkbox name="setuju">Saya setuju dengan ketentuan.</x-checkbox>
+
+<fieldset class="grid gap-3 sm:grid-cols-2">
+    <legend class="sr-only">Tipe layanan</legend>
+    <x-radio-card name="layanan" value="makan_di_tempat" title="Makan di tempat" description="Diantar ke meja." icon="utensils" checked />
+    <x-radio-card name="layanan" value="bawa_pulang" title="Bawa pulang" icon="shopping-bag" />
+</fieldset>
+```
+
+Cara kerja aksesibilitas formulir: `x-field` dan kontrolnya memakai `id` yang sama (diambil dari `name`). Saat ada error, kontrol otomatis mendapat `aria-invalid="true"` dan `aria-describedby` menunjuk ke pesan error (`role="alert"`) dan hint. Kontrol membaca hint dari `x-field` lewat `@aware`.
+
+### Tata letak dan data
+
+```blade
+<x-panel>
+    <x-slot:title>Menu populer</x-slot:title>
+    <x-slot:sup>3</x-slot:sup>
+    <x-slot:description>Menu yang paling sering dipesan minggu ini.</x-slot:description>
+    Isi panel di sini.
+</x-panel>
+
+<x-card>
+    <x-slot:title>Ringkasan</x-slot:title>
+    Isi kartu.
+    <x-slot:footer>Total: @rupiah(87000)</x-slot:footer>
+</x-card>
+
+<x-stat label="Pesanan hari ini" value="12" hint="3 menunggu verifikasi" />
+
+<x-empty-state title="Keranjang masih kosong" description="Pilih menu dulu." icon="shopping-cart">
+    <x-button variant="brand" href="/menu">Lihat menu</x-button>
+</x-empty-state>
+
+<x-image-placeholder name="Paket Hemat 1" />   {{-- kotak bergaris diagonal berisi inisial "PH" --}}
+```
+
+- `x-panel`: blok ber-`border-x border-line` dengan garis `screen-line-top/bottom`. Slot `title`, `sup`, `description` opsional; isi lewat slot bawaan. Prop `as` mengubah tag judul (`h2` bawaan).
+- `x-card`: border tipis dan latar `card`, tanpa shadow. Slot `title` dan `footer` opsional.
+- `x-stat`: angka besar monospace; `value` berupa teks jadi (untuk uang: `:value="rupiah($total)"`).
+- `x-empty-state`: wajib beri tahu apa yang terjadi dan langkah berikutnya (tombol di slot).
+- `x-image-placeholder`: rasio 4:3 seperti foto menu; punya `role="img"` dan `aria-label`.
+
+### Tabel: `x-table`
+
+```blade
+<x-table class="max-h-96" caption="Daftar pesanan">
+    <thead>
+        <tr>
+            <x-table.th>Kode</x-table.th>
+            <x-table.th numeric>Total</x-table.th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach ($pesanan as $p)
+            <tr>
+                <x-table.td class="font-mono">{{ $p->kode }}</x-table.td>
+                <x-table.td numeric>@rupiah($p->total)</x-table.td>
+            </tr>
+        @endforeach
+    </tbody>
+</x-table>
+```
+
+Header menempel di atas (`sticky`) saat pembungkus diberi tinggi maksimal. Sel `numeric` rata kanan, monospace, `tabular-nums`. `caption` hanya terbaca pembaca layar.
+
+### Aksesibilitas komponen
+
+- Fokus keyboard selalu terlihat (`focus-visible:ring-3 ring-ring/50`); pada `x-radio-card` cincin fokus tampil di kartu lewat `has-focus-visible`.
+- Teks status memakai token `*-text` agar lolos kontras AA.
+- Tombol ikon wajib `aria-label`; ikon dekoratif `aria-hidden`.
+- Error formulir dihubungkan ke kontrol dengan `aria-invalid` dan `aria-describedby`.

@@ -44,6 +44,11 @@
     --color-destructive: var(--destructive);
     --color-brand: var(--brand);
     --color-brand-foreground: var(--brand-foreground);
+    --color-success-text: var(--success-text);
+    --color-warning-text: var(--warning-text);
+    --color-info-text: var(--info-text);
+    --color-destructive-text: var(--destructive-text);
+    --color-brand-text: var(--brand-text);
     --color-selection: var(--selection);
     --color-selection-foreground: var(--selection-foreground);
 }
@@ -83,6 +88,14 @@
     --brand: oklch(0.577 0.245 27.325);
     --brand-foreground: oklch(1 0 0);
     --warning: oklch(0.769 0.188 70.08);
+
+    /* Varian "teks" untuk status: warna status mentah terlalu terang untuk teks kecil di atas latar putih
+       (kontras di bawah 4,5:1), jadi digelapkan. Dipakai untuk teks badge, pesan error, dan tombol destructive. */
+    --success-text: color-mix(in oklab, var(--success), black 60%);
+    --warning-text: color-mix(in oklab, var(--warning), black 60%);
+    --info-text: color-mix(in oklab, var(--info), black 35%);
+    --destructive-text: color-mix(in oklab, var(--destructive), black 20%);
+    --brand-text: color-mix(in oklab, var(--brand), black 20%);
 }
 
 .dark {
@@ -112,9 +125,17 @@
     --selection-foreground: oklch(0.141 0.005 285.823);
 
     /* --line tidak ditulis ulang: rumusnya di :root otomatis memakai --border dan --background versi dark. */
-    --brand: oklch(0.637 0.237 25.331);
+    /* Sedikit lebih terang dari mode light, tetapi dibatasi agar teks putih di atasnya tetap lolos kontras AA (4,59:1). */
+    --brand: oklch(0.59 0.245 27.325);
     --brand-foreground: oklch(1 0 0);
     --warning: oklch(0.828 0.189 84.429);
+
+    /* Teks status di dark: success/warning/info sudah lolos AA di atas latar gelap; merah perlu lebih terang. */
+    --success-text: var(--success);
+    --warning-text: var(--warning);
+    --info-text: var(--info);
+    --destructive-text: oklch(0.704 0.191 22.216);
+    --brand-text: oklch(0.704 0.191 22.216);
 }
 
 /* ------------------------------------------------------------------
@@ -137,6 +158,11 @@
     /* Garis screen-line sengaja melebar melewati layar; clip mencegah scroll horizontal. */
     html {
         overflow-x: clip;
+    }
+
+    /* Alpine memakai x-cloak untuk menyembunyikan elemen sampai JavaScript siap. */
+    [x-cloak] {
+        display: none !important;
     }
 
     body {
