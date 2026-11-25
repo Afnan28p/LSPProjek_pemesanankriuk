@@ -19,6 +19,7 @@
         <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l, d F Y') }}</time>.
         Angka kartu dan badge sidebar yang menunggu diperbarui otomatis tiap 15 detik.
     </p>
+    <x-tombol-notifikasi untuk="pesanan, pembayaran, dan pendaftar baru" class="mt-3" />
 
     {{-- 1. Kartu stat; setiap kartu menaut ke halaman yang menanganinya. --}}
     <section aria-labelledby="judul-ringkasan" class="mt-6">

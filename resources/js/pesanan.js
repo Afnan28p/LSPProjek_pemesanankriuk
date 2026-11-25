@@ -1,7 +1,9 @@
 // Halaman detail pesanan memantau status lewat polling: setiap 10 detik browser bertanya ke server apakah status berubah.
 // Polling dipilih karena sederhana (cukup satu route JSON biasa) dan tidak memerlukan server WebSocket atau layanan
 // tambahan. Untuk aplikasi sekecil ini jeda beberapa detik tidak masalah. Berhenti saat tab tidak terlihat (hemat
-// permintaan) dan saat status sudah final (tidak akan berubah lagi).
+// permintaan, kecuali notifikasi browser diizinkan) dan saat status sudah final (tidak akan berubah lagi).
+import { notifikasiDiizinkan } from './toast';
+
 const JEDA_MS = 10_000;
 
 document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
@@ -31,8 +33,9 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
         },
 
         async periksa() {
-            // Tab tersembunyi: lewati. Pengecekan dilanjutkan oleh kembaliTerlihat().
-            if (this.final || this.sedangMemuat || document.visibilityState !== 'visible') return;
+            // Tab tersembunyi: lewati (dilanjutkan oleh kembaliTerlihat()), kecuali notifikasi browser diizinkan: perubahan status
+            // lalu muncul sebagai notifikasi sistem.
+            if (this.final || this.sedangMemuat || (document.visibilityState !== 'visible' && !notifikasiDiizinkan())) return;
 
             this.sedangMemuat = true;
 
@@ -70,10 +73,17 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             this.$refs.isi.innerHTML = data.html;
             this.versi = data.versi;
 
+            // Tombol "Lihat pesanan" menggulir ke bagian status yang baru diganti.
+            const opsi = {
+                getar: true,
+                aksi: { label: 'Lihat pesanan', onClick: () => this.$refs.isi.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
+                sistem: { judul: 'Kriuk: pesananmu diperbarui', url: window.location.href },
+            };
+
             if (statusBerubah) {
-                window.toast(`Status pesanan diperbarui: ${data.label}`, 'info');
+                window.toast(`Status pesanan diperbarui: ${data.label}`, 'info', opsi);
             } else if (data.pembayaran_label) {
-                window.toast(`Status pembayaran diperbarui: ${data.pembayaran_label}`, 'info');
+                window.toast(`Status pembayaran diperbarui: ${data.pembayaran_label}`, 'info', opsi);
             }
         },
     }));

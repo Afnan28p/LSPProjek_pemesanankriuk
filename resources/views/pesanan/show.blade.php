@@ -8,6 +8,10 @@
             @endunless
         </x-slot:description>
 
+        @unless ($pesanan->status->isFinal())
+            <x-tombol-notifikasi untuk="status pesanan ini" class="mb-4" />
+        @endunless
+
         {{-- Bagian dinamis (status, timeline, pembayaran, tombol) ada di partial _status dan diganti oleh polling
              (resources/js/pesanan.js) bila status berubah. Rincian item dan total di bawah tidak pernah berubah. --}}
         <div x-data="pantauPesanan(@js(['url' => route('pesanan.status', $pesanan), 'versi' => $pesanan->versiTampilan(), 'final' => $pesanan->status->isFinal()]))"

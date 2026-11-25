@@ -1,7 +1,9 @@
 // Badge "menunggu" di sidebar admin dan polling yang memperbaruinya. Polling dipilih karena sederhana (satu route JSON
 // biasa, tanpa server WebSocket). Tiap 15 detik browser menanyakan jumlah akun, pesanan, dan pembayaran yang menunggu;
-// bila ada yang bertambah, muncul toast. Pengecekan dilewati saat tab tidak terlihat dan dilanjutkan segera saat tab
-// terlihat lagi.
+// bila ada yang bertambah, muncul toast. Pengecekan dilewati saat tab tidak terlihat (kecuali notifikasi browser diizinkan)
+// dan dilanjutkan segera saat tab terlihat lagi.
+import { notifikasiDiizinkan } from './toast';
+
 const JEDA_MS = 15_000;
 
 const PESAN = {
@@ -9,6 +11,9 @@ const PESAN = {
     pembayaran: (n) => (n > 1 ? `Ada ${n} bukti pembayaran baru` : 'Ada bukti pembayaran baru'),
     akun: (n) => (n > 1 ? `Ada ${n} pendaftar akun baru` : 'Ada pendaftar akun baru'),
 };
+
+// Tujuan tombol "Buka" di toast dan notifikasi sistem.
+const TUJUAN = { pesanan: '/admin/pesanan?status=menunggu_verifikasi', pembayaran: '/admin/pembayaran', akun: '/admin/akun' };
 
 document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
     // Dibaca oleh badge sidebar dan kartu stat di dashboard (x-text), jadi keduanya berubah bersamaan.
@@ -92,7 +97,8 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
         },
 
         async periksa() {
-            if (this.berhenti || this.sedangMemuat || document.visibilityState !== 'visible') return;
+            // Tab tersembunyi: lewati, kecuali notifikasi browser diizinkan (pesanan baru lalu muncul sebagai notifikasi sistem).
+            if (this.berhenti || this.sedangMemuat || (document.visibilityState !== 'visible' && !notifikasiDiizinkan())) return;
 
             this.sedangMemuat = true;
 
@@ -125,7 +131,11 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             for (const kunci of Object.keys(PESAN)) {
                 const naik = Number(data[kunci]) - toko[kunci];
 
-                if (naik > 0) window.toast(PESAN[kunci](naik), 'info');
+                if (naik > 0) {
+                    const url = new URL(TUJUAN[kunci], window.location.origin).href;
+
+                    window.toast(PESAN[kunci](naik), 'info', { getar: true, aksi: { label: 'Buka', url }, sistem: { judul: 'Kriuk admin', url } });
+                }
             }
 
             toko.isi(data);
