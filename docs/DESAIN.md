@@ -29,7 +29,8 @@ Semua token ada di `resources/css/app.css`. Tulis warna lewat utility Tailwind (
 | `border` | `oklch(0.92 0.004 286.32)` | `oklch(0.274 0.006 286.033)` | Garis tepi komponen |
 | `line` | `color-mix(in oklab, var(--border) 64%, var(--background))` | sama (rumus yang sama, memakai `border` dan `background` dark) | Garis pemisah section (`screen-line-*`) |
 | `input` | `oklch(0.92 0.004 286.32)` | `lab(100% 0 0 / 0.15)` | Garis tepi input |
-| `ring` | `oklch(0.705 0.015 286.067)` | `oklch(0.552 0.016 285.938)` | Cincin fokus |
+| `ring` | `oklch(0.552 0.016 285.938)` | `oklch(0.552 0.016 285.938)` | Cincin fokus (light lebih gelap dari acuan agar lolos kontras 3:1) |
+| `control` | `oklch(0.62 0.015 286.067)` | `oklch(0.5 0.016 286.067)` | Garis tepi kontrol formulir: input, textarea, select, penanda radio (lolos 3:1) |
 | `surface` | `oklch(0.985 0 0)` | `oklch(0.21 0.006 285.885)` | Blok yang dibedakan dari halaman lewat latar |
 | `surface-foreground` | `oklch(0.141 0.005 285.823)` | `oklch(0.985 0 0)` | Teks di `surface` |
 | `success` | `oklch(0.723 0.219 149.579)` | `oklch(0.723 0.219 149.579)` | Berhasil, diterima, selesai |
@@ -237,7 +238,8 @@ Header menempel di atas (`sticky`) saat pembungkus diberi tinggi maksimal. Sel `
 
 ### Aksesibilitas komponen
 
-- Fokus keyboard selalu terlihat (`focus-visible:ring-3 ring-ring/50`); pada `x-radio-card` cincin fokus tampil di kartu lewat `has-focus-visible`.
+- Fokus keyboard selalu terlihat (`focus-visible:ring-2 ring-ring`, opasitas penuh); pada `x-radio-card` cincin fokus tampil di kartu lewat `has-focus-visible`. Jangan memakai `ring-ring/50` (terlalu pucat, kontras di bawah 3:1).
+- Garis tepi input, textarea, dan select memakai `border-control`, bukan `border-input` atau `border-border` (terlalu pucat untuk batas kontrol).
 - Teks status memakai token `*-text` agar lolos kontras AA.
 - Tombol ikon wajib `aria-label`; ikon dekoratif `aria-hidden`.
 - Error formulir dihubungkan ke kontrol dengan `aria-invalid` dan `aria-describedby`.
@@ -334,6 +336,15 @@ Timeline vertikal berbasis utility `step`. Warna nomor: `selesai` memakai `prima
 
 Tombol ikon (menampilkan tema saat ini) yang membuka pilihan Terang / Gelap / Ikuti sistem. Pilihan disimpan di `localStorage` kunci `tema` dan diterapkan ulang saat pengaturan OS berubah (jika memilih "Ikuti sistem"). Logikanya di `resources/js/tema.js`.
 
+### Wordmark: `x-wordmark`
+
+```blade
+<x-wordmark />                          {{-- tautan ke beranda --}}
+<x-wordmark href="{{ url('/admin') }}" class="text-3xl" />
+```
+
+Teks "Kriuk." (Geist, `font-semibold`) dengan titik berwarna `brand-text`. Berupa tautan dengan `aria-label="Kriuk, ke beranda"`; ukuran diubah lewat kelas `text-*`. Dipakai di header, footer, sidebar admin, dan layout auth; jangan membuat versi logo lain.
+
 ### Halaman uji
 
 `/_desain` (komponen), `/_desain/admin`, dan `/_desain/auth` hanya didaftarkan saat `APP_ENV=local`; di lingkungan lain hasilnya 404. Beranda `/` sementara berisi placeholder sampai Langkah 19.
@@ -341,3 +352,55 @@ Tombol ikon (menampilkan tema saat ini) yang membuka pilihan Terang / Gelap / Ik
 ### Pengecekan responsif
 
 Setiap layout diuji di lebar 375px dan 1280px, mode terang dan gelap: tidak boleh ada scroll horizontal (`scrollWidth` sama dengan `clientWidth`) dan tidak boleh ada error di console browser. Garis `screen-line-*` sengaja melebihi lebar layar; `html { overflow-x: clip }` mencegahnya menimbulkan scroll.
+
+## Bagian 4 – Hasil review sistem desain (Langkah 9)
+
+Review dilakukan sebelum sistem desain dipakai fitur: `/_desain` dibandingkan dengan daftar larangan, kontras diukur dari warna yang benar-benar dirender browser, dan seluruh halaman dijelajahi dengan keyboard.
+
+### Pelanggaran yang ditemukan dan perbaikannya
+
+| Elemen | Masalah | Perbaikan |
+|---|---|---|
+| `vite.config.js` | Masih mengunduh font Instrument Sans dari CDN Bunny saat build. Melanggar "Geist lokal, tanpa CDN" dan "pakai Geist" | Blok `fonts` dan importnya dihapus; `public/build` dibangun ulang tanpa font itu |
+| Badge status di bagian "Aksen brand" (`/_desain`) | Ditulis tangan dengan warna status mentah (`text-success`, `text-warning`, `text-info`, `text-destructive`): kontras 2,13 sampai 3,76:1 (light) dan 3,10:1 (dark), di bawah AA | Diganti `x-badge` yang memakai token `*-text` |
+| Kartu `x-radio-card` terpilih | Teks pendukung `muted-foreground` di atas latar `muted`: 4,39:1 | Latar terpilih jadi `bg-muted/50`: 4,61:1 |
+| Garis input, textarea, select, penanda radio | `border-input` hanya 1,27:1 (light) dan 1,47:1 (dark); batas kontrol minimal 3:1 | Token baru `--control` dan utility `border-control`: 3,65:1 dan 3,30:1 |
+| Cincin fokus di semua komponen | `ring-ring/50` dengan `--ring` zinc-400: efektif sekitar 1,6:1 di light, di bawah 3:1 | `--ring` light jadi zinc-500; cincin `ring-2 ring-ring` opasitas penuh (4,83:1 light, 4,12:1 dark). Varian tombol destructive tidak lagi menimpa cincin dengan warna redup |
+| `x-field` di dalam grid | Bila baris sebelahnya lebih tinggi, sisa tinggi dibagi ke label dan input sehingga kontrol tidak sejajar | `content-start` pada `x-field` |
+| `x-stat` | Nilai seperti "Rp 1.250.000" pada `text-3xl` terpecah dua baris di kolom sempit | `text-2xl` |
+| Demo `x-panel` di `/_desain` | Bersarang di dalam kolom ber-border sehingga garis tepinya dobel dan `screen-line` melintasi kolom luar | Demo dipindah ke luar kolom pembungkus, sejajar dengan kolom halaman |
+| Teks demo `x-panel` | "Isi panel: daftar menu, tabel, atau formulir." adalah copy hampa | Diganti isi spesifik (nama menu) |
+
+Diperiksa dan tidak melanggar: tanpa gradien warna (hanya pola garis dan titik tipis `diagonal-stripes` dan `dot-grid`), tanpa emoji (pindai seluruh `resources/`: 0 temuan), tanpa glassmorphism, blob, atau orb, tanpa `shadow-xl` atau `shadow-2xl` (hanya `shadow-xs` tipis pada input), tanpa `rounded-3xl` (`rounded-full` hanya untuk penanda radio, sesuai konvensi), tanpa hero tiga kartu fitur, tanpa lorem ipsum, semua heading sentence case, kolom ber-`border-x` dengan garis `screen-line` sebagai pemisah section.
+
+### Kontras (dihitung dari warna yang dirender)
+
+Ambang WCAG AA: teks kecil 4,5:1, teks besar 3:1, batas kontrol dan indikator fokus 3:1.
+
+| Pasangan | Light | Dark |
+|---|---|---|
+| `foreground` / `background` | 19,90:1 | 19,06:1 |
+| `muted-foreground` / `background` | 4,83:1 | 7,59:1 |
+| `muted-foreground` / `muted` | 4,39:1 (hindari) | 5,68:1 |
+| `brand-foreground` / `brand` | 4,77:1 | 4,59:1 |
+| `primary-foreground` / `primary` | 19,06:1 | 19,06:1 |
+| `success-text` / `background` | 13,68:1 | 8,97:1 |
+| `warning-text` / `background` | 13,48:1 | 11,55:1 |
+| `info-text` / `background` | 9,25:1 | 5,29:1 |
+| `destructive-text` / `background` | 7,68:1 | 6,89:1 |
+| `brand-text` / `background` | 7,68:1 | 6,89:1 |
+| Garis kontrol (`control`) / `background` | 3,65:1 | 3,30:1 |
+| Cincin fokus (`ring`) / `background` | 4,83:1 | 4,12:1 |
+
+Pindai otomatis seluruh teks yang terlihat di `/_desain` (sekitar 254 simpul teks, memperhitungkan latar bertingkat dan transparansi): 0 teks di bawah ambang di mode light maupun dark. Satu-satunya pasangan di bawah 4,5:1 adalah `muted-foreground` di atas `muted` (light); jangan dipakai, gunakan `foreground`.
+
+### Navigasi keyboard
+
+Dijelajahi dengan Tab dari awal sampai akhir halaman `/_desain` pada 1280px (light dan dark) dan 375px: 46 tab stop, semuanya menampilkan indikator fokus (cincin atau outline), dan tidak ada loncatan urutan mundur. Urutannya: tautan "Lewati ke konten", wordmark, navigasi header, keranjang, pemilih tema, Masuk, Daftar, isi halaman dari atas ke bawah (tombol, formulir, radio, tabel, toast, modal), lalu footer. Di mobile navigasi bawah berada paling akhir. Radio hanya satu tab stop per grup (pilih dengan panah), sesuai perilaku bawaan browser. Isi menu tema dan dialog tidak masuk urutan Tab saat tertutup.
+
+### Daftar periksa sebelum memakai di fitur
+
+- Warna lewat utility token; teks status memakai `*-text`.
+- Tombol ikon memakai `aria-label`; formulir memakai `x-field` agar error dan hint tersambung.
+- Garis input `border-control`; cincin fokus `ring-2 ring-ring`.
+- Setelah membuat halaman baru: cek 375px dan 1280px (tanpa scroll horizontal, tanpa error console), light dan dark, dan Tab sampai akhir.

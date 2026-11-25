@@ -32,7 +32,7 @@
                         @foreach ($menu as $item)
                             <li>
                                 <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
-                                   class="rounded-lg px-2.5 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 {{ $item['aktif'] ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">{{ $item['label'] }}</a>
+                                   class="rounded-lg px-2.5 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">{{ $item['label'] }}</a>
                             </li>
                         @endforeach
                     </ul>
@@ -102,7 +102,7 @@
             @foreach ([...$menu, ['label' => 'Masuk', 'href' => url('/masuk'), 'ikon' => 'user', 'aktif' => request()->is('masuk*')]] as $item)
                 <li>
                     <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
-                       class="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset {{ $item['aktif'] ? 'font-medium text-foreground' : 'text-muted-foreground' }}">
+                       class="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset {{ $item['aktif'] ? 'font-medium text-foreground' : 'text-muted-foreground' }}">
                         <x-icon :name="$item['ikon']" class="size-5" />
                         {{ $item['label'] }}
                     </a>

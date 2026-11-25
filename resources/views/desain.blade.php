@@ -144,11 +144,11 @@
                     <p class="font-mono text-xs text-muted-foreground">Aksen brand, dipakai hemat</p>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
                         <button type="button" class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:opacity-90">Tambah ke keranjang</button>
-                        <span class="rounded-md bg-brand px-2 py-0.5 text-xs font-medium text-brand-foreground">Promo</span>
-                        <span class="rounded-md border border-success/40 px-2 py-0.5 text-xs text-success">Diterima</span>
-                        <span class="rounded-md border border-warning/40 px-2 py-0.5 text-xs text-warning">Menunggu</span>
-                        <span class="rounded-md border border-destructive/40 px-2 py-0.5 text-xs text-destructive">Ditolak</span>
-                        <span class="rounded-md border border-info/40 px-2 py-0.5 text-xs text-info">Diproses</span>
+                        <x-badge tone="brand">Promo</x-badge>
+                        <x-badge tone="success">Diterima</x-badge>
+                        <x-badge tone="warning">Menunggu</x-badge>
+                        <x-badge tone="destructive">Ditolak</x-badge>
+                        <x-badge tone="info">Diproses</x-badge>
                     </div>
                 </div>
             </div>
@@ -269,7 +269,7 @@
                 {{-- Kartu, stat, placeholder --}}
                 <div>
                     <h3 class="font-mono text-xs text-muted-foreground">x-card, x-stat, x-image-placeholder</h3>
-                    <div class="mt-3 grid gap-3 sm:grid-cols-3">
+                    <div class="mt-3 grid items-start gap-3 sm:grid-cols-3">
                         <x-stat label="Pesanan hari ini" value="12" hint="3 menunggu verifikasi" />
                         <x-stat label="Pendapatan hari ini" :value="rupiah(1250000)" />
                         <x-card>
@@ -286,17 +286,6 @@
                     <x-empty-state class="mt-3" title="Keranjang masih kosong" description="Pilih menu dari katalog, lalu kembali ke sini untuk checkout." icon="shopping-cart">
                         <x-button variant="brand" href="#judul-komponen">Lihat menu</x-button>
                     </x-empty-state>
-                </div>
-
-                {{-- Panel --}}
-                <div>
-                    <h3 class="font-mono text-xs text-muted-foreground">x-panel (slot title, sup, description; isi di slot bawaan)</h3>
-                    <x-panel class="mt-3">
-                        <x-slot:title>Menu populer</x-slot:title>
-                        <x-slot:sup>3</x-slot:sup>
-                        <x-slot:description>Tiga menu yang paling sering dipesan minggu ini.</x-slot:description>
-                        <p class="text-sm text-muted-foreground">Isi panel: daftar menu, tabel, atau formulir.</p>
-                    </x-panel>
                 </div>
 
                 {{-- Tabel --}}
@@ -344,6 +333,18 @@
             </div>
         </section>
 
+    </div>
+
+    {{-- x-panel dipakai langsung di dalam layout (bukan di dalam kolom ber-border lain), jadi demonya diletakkan
+         di luar kolom pembungkus halaman uji; kalau tidak, garis tepinya dobel. --}}
+    <x-panel>
+        <x-slot:title>Menu populer</x-slot:title>
+        <x-slot:sup>3</x-slot:sup>
+        <x-slot:description>x-panel: slot title, sup, description, dan isi bawaan. Tiga menu paling sering dipesan minggu ini.</x-slot:description>
+        <p class="text-sm text-muted-foreground">Ayam Kriuk Original, Burger Kriuk, dan Es Teh Lemon.</p>
+    </x-panel>
+
+    <div class="border-x border-line">
         <div class="stripe-divider"></div>
 
         {{-- Layout dan interaksi (Langkah 8) --}}

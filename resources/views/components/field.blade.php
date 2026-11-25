@@ -12,7 +12,8 @@
 @endphp
 
 {{-- Isi slot adalah kontrolnya (<x-input>, <x-textarea>, <x-select>). Kontrol membaca "hint" lewat @aware. --}}
-<div {{ $attributes->merge(['class' => 'grid gap-1.5']) }}>
+{{-- content-start: tanpa ini, bila field berada di grid dan baris sebelahnya lebih tinggi, sisa tinggi dibagi ke label dan input sehingga kontrol tidak sejajar. --}}
+<div {{ $attributes->merge(['class' => 'grid content-start gap-1.5']) }}>
     <x-label :for="$id" :required="$required">{{ $label }}</x-label>
 
     {{ $slot }}

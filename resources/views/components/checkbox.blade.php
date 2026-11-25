@@ -10,6 +10,6 @@
            @if ($name) name="{{ $name }}" @endif
            value="{{ $value }}"
            @checked($dicentang)
-           {{ $attributes->merge(['class' => 'mt-0.5 size-4 shrink-0 rounded-sm border-input accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50']) }}>
+           {{ $attributes->merge(['class' => 'mt-0.5 size-4 shrink-0 rounded-sm border-control accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50']) }}>
     <span>{{ $slot }}</span>
 </label>

@@ -129,3 +129,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: style(L8): layout, navigasi, toast, dan modal
 - Catatan & risiko: Dua bug ditemukan dan diperbaiki lewat uji browser: (1) `@js` di dalam atribut tag komponen tidak dikompilasi sehingga error JavaScript; (2) `<body>` belum ber-`x-data` sehingga `x-on:click` di isi halaman tidak jalan. Tautan navigasi (Menu, Pengumuman, Pesanan saya, Masuk, Daftar) mengarah ke halaman yang belum ada (404) sampai langkah berikutnya. Tombol Masuk/Daftar, nama admin, dan Keluar masih statis. Tidak ada dependency baru di proyek (puppeteer-core hanya dipasang di folder sementara di luar proyek untuk pengujian).
 - Screenshot: L8-S1-prompt, L8-S2-laporan, L8-S3-log; khusus: `/` di 375px dan 1280px (light dan dark), `/_desain/admin` (desktop dan sidebar terbuka di mobile), `/_desain/auth`, toast di `/_desain`, modal konfirmasi, steps, dan pemilih tema terbuka.
+
+## Langkah 9 – Review dan perbaikan sistem desain
+- Tanggal: 25 November 2026
+- Tujuan: Mengaudit sistem desain (larangan anti AI slop, kontras, keyboard, kelengkapan dokumen) dan memperbaiki temuan sebelum dipakai fitur.
+- Yang dikerjakan:
+  - Audit statis seluruh `resources/` (shadow, rounded, gradien, blur, emoji, lorem, font terlarang, kapitalisasi heading) dan audit visual halaman `/_desain`.
+  - Audit kontras dari warna yang dirender browser: pasangan token utama (light dan dark) dan pindai ~254 simpul teks di `/_desain`.
+  - Audit keyboard: Tab dari awal sampai akhir pada 1280px (light dan dark) dan 375px.
+  - Memperbaiki 9 temuan (tabel lengkap di `docs/DESAIN.md` bagian 4): font CDN di `vite.config.js`, badge status mentah di halaman uji, teks pendukung radio-card terpilih, garis kontrol formulir (token `--control`), cincin fokus (token `--ring` light dan `ring-2` opasitas penuh), `x-field` dalam grid (`content-start`), nilai `x-stat` terpecah, demo `x-panel` bersarang, dan copy demo yang hampa.
+  - Melengkapi `docs/DESAIN.md`: token `control`, bagian 4 (hasil review, tabel kontras, daftar periksa), dan dokumentasi `x-wordmark` yang sebelumnya belum ada. Tidak ada komponen baru.
+- Perintah penting yang dijalankan: `npm run build` (setelah `public/build` dibersihkan), `php artisan test`, audit browser headless (Chrome + puppeteer-core di folder sementara di luar proyek)
+- File dibuat/diubah: `vite.config.js`, `resources/css/app.css`, `resources/views/components/{button,input,textarea,select,checkbox,radio-card,field,stat,wordmark,theme-toggle,toast}.blade.php`, `resources/views/components/layouts/{app,admin}.blade.php`, `resources/views/desain.blade.php`, `docs/DESAIN.md`
+- Hasil verifikasi: 0 teks di bawah ambang kontras AA di light maupun dark; kontras: foreground/background 19,90 (light) dan 19,06 (dark), muted-foreground/background 4,83 dan 7,59, brand-foreground/brand 4,77 dan 4,59, garis kontrol 3,65 dan 3,30, cincin fokus 4,83 dan 4,12. Keyboard: 46 tab stop, semuanya punya indikator fokus, tanpa loncatan urutan. `php artisan test` 11 lulus; `npm run build` sukses; uji regresi browser 70/70 lulus.
+- Commit: style(L9): review dan perbaikan sistem desain
+- Catatan & risiko: `--ring` light dan indikator fokus sengaja lebih gelap dari acuan visual demi kontras 3:1. `muted-foreground` di atas `muted` (light) tetap 4,39:1; dicatat sebagai pasangan yang dihindari. Audit hanya mencakup `/_desain` dan layout; halaman fitur diaudit lagi saat dibuat (daftar periksa ada di DESAIN.md bagian 4).
+- Screenshot: L9-S1-prompt, L9-S2-laporan, L9-S3-log; khusus: tabel pelanggaran dan tabel kontras di laporan, `/_desain` light dan dark (bagian formulir), fokus keyboard pada input dan radio-card, `docs/DESAIN.md` bagian 4.

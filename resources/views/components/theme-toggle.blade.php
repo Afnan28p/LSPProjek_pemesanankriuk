@@ -12,7 +12,7 @@
          class="absolute right-0 z-50 mt-2 w-40 rounded-xl border border-border bg-popover p-1 text-popover-foreground">
         @foreach ([['light', 'Terang', 'sun'], ['dark', 'Gelap', 'moon'], ['system', 'Ikuti sistem', 'monitor']] as [$nilai, $nama, $ikon])
             <button type="button" x-on:click="set('{{ $nilai }}')" x-bind:aria-pressed="(pilihan === '{{ $nilai }}').toString()"
-                    class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-muted aria-pressed:font-medium">
+                    class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-muted aria-pressed:font-medium">
                 <x-icon :name="$ikon" />
                 {{ $nama }}
                 <x-icon name="check" class="ml-auto size-4" x-show="pilihan === '{{ $nilai }}'" x-cloak />

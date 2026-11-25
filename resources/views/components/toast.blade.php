@@ -33,7 +33,7 @@
             </span>
             <p class="min-w-0 flex-1 text-sm leading-5 break-words" x-text="item.pesan"></p>
             <button type="button" x-on:click="$store.toast.remove(item.id)" aria-label="Tutup notifikasi"
-                    class="-m-1 shrink-0 rounded-md p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+                    class="-m-1 shrink-0 rounded-md p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                 <x-icon name="x" />
             </button>
         </div>
