@@ -1,10 +1,60 @@
 # Desain Kriuk
 
-Dokumen ini menjadi acuan visual seluruh halaman Kriuk. Bagian lain (komponen, layout, pola halaman) ditambahkan di langkah berikutnya.
+Dokumen ini menjadi acuan visual seluruh halaman Kriuk. **Bagian 0 (Langkah R1) berlaku di atas bagian lain**: bila ada aturan lama yang bertentangan (monokrom, tanpa shadow, tanpa rounded besar, kolom ber-`border-x`), yang dipakai adalah Bagian 0.
+
+## Bagian 0 – Arah desain R1: hangat, berani, ramah keluarga
+
+Struktur dan ritme halaman mengikuti situs restoran cepat saji besar (header putih dengan "Pesan sekarang", mega-menu kategori, hero carousel, promo, menu favorit, ubin kategori, band kuning, footer multi-kolom). **Yang ditiru hanya struktur, ritme, dan interaksi.** Tidak ada logo, huruf M, nama produk, foto, teks, font, atau kode warna milik merek lain. Merek tetap "Kriuk".
+
+### Token warna merek
+
+| Token | Light | Dark | Pakai untuk |
+|---|---|---|---|
+| `brand` (`bg-brand`) | `oklch(0.56 0.215 28)` merah tomat | `oklch(0.58 0.215 28)` | Aksi utama: "Pesan sekarang", "Tambah", "Lanjut ke checkout"; badge keranjang; chip aktif |
+| `brand-foreground` | putih | putih | Teks di atas merah (kontras AA) |
+| `accent-kuning` (`bg-kuning`) | `oklch(0.85 0.17 85)` kuning mustard | `oklch(0.84 0.16 85)` | Promo, ajakan kedua, bar pengumuman, band ajakan |
+| `accent-kuning-foreground` (`text-kuning-foreground`) | `oklch(0.21 0.02 60)` | sama | Teks di atas kuning: **selalu gelap**, di kedua mode |
+| `krem` (`bg-krem`) | `oklch(0.98 0.02 85)` | `oklch(0.19 0.012 60)` | Latar section selang-seling, latar foto produk, ubin kategori |
+| `destructive` | merah | merah | Tombol aksi berbahaya (Hapus, Tolak), padat dengan teks putih |
+
+Netral tetap zinc untuk teks, garis, dan latar. Dark mode memakai latar zinc-950 dengan merah sedikit lebih terang dan kuning yang tetap terbaca. Footer selalu gelap (zinc-950) di kedua mode.
+
+### Aturan pemakaian warna
+
+- **Hierarki tombol:** utama merah (`variant="brand"`), kedua kuning (`variant="kuning"`), lainnya `outline` atau `ghost`. Dalam satu area pandang paling banyak satu tombol merah yang paling menonjol.
+- **Bentuk:** tombol ajakan utama berbentuk pill (`<x-button pill>`); tombol lain `rounded-xl`; kartu `rounded-2xl`; dialog `rounded-3xl`; gambar produk di latar krem atau lingkaran.
+- **Kedalaman:** bayangan halus (`shadow-sm` sampai `shadow-lg`) yang membesar saat hover (`kartu-angkat`). Tanpa bayangan tebal berwarna.
+- **Target sentuh:** semua kontrol minimal 44 x 44 px (`h-11`/`size-11`).
+- Teks di atas merah selalu putih; teks di atas kuning selalu `text-kuning-foreground`.
+
+### Tipografi R1
+
+- Tetap Geist (tanpa font tambahan). Judul besar memakai `judul-besar` (extrabold, `tracking-tight`, ukuran fluid `clamp(2rem, ..., 3.75rem)`); judul section `judul-section` (`clamp(1.5rem, ..., 2.25rem)`).
+- Harga memakai `tabular-nums`.
+
+### Gerak
+
+- Elemen `[data-muncul]` memudar dan naik sedikit saat pertama kali masuk layar (IntersectionObserver, sekali saja; `resources/js/gerak.js`).
+- Modal muncul dengan skala + pudar; di mobile menjadi bottom sheet yang naik dari bawah dan bisa diseret turun lewat pegangannya.
+- Toast masuk dengan pantulan, ikon beranimasi kecil, keluar memudar. Badge keranjang memantul saat menu ditambahkan, setelah salinan foto "terbang" ke ikon keranjang.
+- **Semua animasi dan autoplay mati bila `prefers-reduced-motion`.**
+
+### Komponen baru dan yang diperbarui (R1)
+
+| Komponen | Fungsi |
+|---|---|
+| `x-button` | Varian baru `kuning`, prop `pill`; varian `destructive` padat merah; tinggi minimal 44 px |
+| `x-kartu-menu` | Kartu menu (beranda dan halaman menu): foto di latar krem, harga, tombol "Tambah" / stepper; `detail` membuka popup |
+| `x-ubin-kategori` | Ubin kategori bergambar (foto menu pertama, atau ikon Lucide) untuk mega-menu dan beranda |
+| `x-modal` | Bottom sheet di mobile dengan pegangan seret; isian `required` kosong membatalkan kirim dan dialog bergetar |
+| `x-sheet` | Pegangan seret di mobile |
+| `x-toast` | Batang hitung mundur, geser untuk menutup, tombol aksi, maksimal 3 |
+| `x-tombol-notifikasi` | Meminta izin notifikasi browser |
+| `layouts.app` prop `penuh` | Halaman yang mengatur lebarnya sendiri (beranda, menu); tanpa prop, isi dibungkus `max-w-3xl` |
 
 ## Bagian 1 – Fondasi visual
 
-Bahasa desain: minimalis monokrom dengan garis tipis, mengikuti gaya situs referensi (hanya prinsip visualnya, tidak ada komponen, nama, logo, font, atau data pribadi yang disalin). Satu-satunya warna beraksen adalah merah Kriuk.
+Bahasa desain awal (Langkah 6 sampai 36): minimalis monokrom dengan garis tipis. Sejak Langkah R1 diganti oleh Bagian 0; token netral, kontras, dan aksesibilitas di bawah tetap berlaku.
 
 Semua token ada di `resources/css/app.css`. Tulis warna lewat utility Tailwind (misalnya `bg-background`, `text-muted-foreground`, `border-line`), jangan menulis nilai warna langsung di Blade.
 
@@ -90,13 +140,13 @@ Mode gelap memakai class `.dark` di `<html>`. Pilihan pengguna (`light`, `dark`,
 - Tanpa gradien ungu atau biru-ungu, dan tanpa teks bergradien.
 - Tanpa emoji sebagai ikon atau dekorasi. Ikon memakai SVG Lucide.
 - Tanpa glassmorphism, blob, atau orb bercahaya.
-- Tanpa `shadow-xl` atau `shadow-2xl`. Kedalaman datang dari border tipis dan perbedaan latar.
-- Tanpa `rounded-3xl` di semua elemen: tombol dan input `rounded-lg`, kartu `rounded-xl`.
+- Tanpa bayangan tebal (`shadow-2xl`) atau bayangan berwarna. Bayangan halus yang membesar saat hover boleh (Bagian 0).
+- Bentuk mengikuti Bagian 0: pill untuk ajakan utama, `rounded-xl` tombol lain, `rounded-2xl` kartu, `rounded-3xl` hanya untuk dialog.
 - Tanpa hero generik berisi "3 kartu fitur dengan ikon dalam lingkaran".
-- Tanpa lorem ipsum dan copy hampa. Teks harus spesifik (nama menu, harga, status pesanan yang nyata).
+- Tanpa lorem ipsum dan copy hampa ("Selamat datang di platform terbaik kami"). Teks harus spesifik (nama menu, harga, jam buka, status pesanan yang nyata).
 - Tanpa Inter atau Poppins. Pakai Geist.
 - Heading ditulis sentence case: hanya huruf pertama dan nama diri yang kapital.
-- Kolom konten ber-`border-x` dan section dipisah garis `screen-line-*`.
+- (Sebelum R1) kolom konten ber-`border-x` dan section dipisah garis `screen-line-*`. Sejak R1 section dipisah perbedaan latar (putih dan krem).
 
 ## Bagian 2 – Komponen Blade dasar
 
