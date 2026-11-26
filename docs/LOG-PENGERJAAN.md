@@ -734,3 +734,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
   - Dokumen riwayat (LOG-PENGERJAAN lama, AUDIT, UAT, ERD, PENGUJIAN, DEBUGGING) tidak ditulis ulang ke nama baru agar riwayat tetap utuh; README, CLAUDE.md, DESAIN.md sudah memakai Kriyuk.
   - Pesan flash dari server (dipakai tanpa JavaScript) tidak diubah; "Kukuruyuk!" hanya muncul di toast JavaScript.
 - Screenshot: R2-S1-prompt, R2-S2-laporan, R2-S3-log; khusus: beranda 1280 px terang dan gelap (header wordmark, hero maskot, footer logo gelap), beranda 390 px, `/masuk` dengan logo lengkap, `/menu` dengan badge Populer kuning dan harga Lilita One, toast "Kukuruyuk!" setelah menambah menu, popup detail dengan "Sebentar ya…", popup promo kuning (buka beranda di jendela samaran dan tunggu 3 detik), popup pesanan terkirim setelah checkout, `/admin` dengan sidebar coklat, halaman 404, `/_desain` bagian identitas brand, pratinjau tautan (og-image) bila diuji lewat WhatsApp.
+
+
+## Langkah R2-fix1 – Lingkaran kuning di hero beranda terpotong
+- Tanggal: 26 November 2026, WIB
+- Tujuan: Menampilkan lingkaran kuning di belakang maskot hero secara utuh.
+- Yang dikerjakan: Wadah maskot dibuat persegi (`aspect-square`) dan lingkaran memakai `inset-[4%]`. Penyebabnya: wadah setinggi gambar maskot (rasio melebar 1341x916) sementara lingkaran persegi lebih tinggi, dan jalur carousel (`overflow-x-auto`) ikut memotong bagian yang meluber ke atas dan bawah.
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test --filter="Beranda|Layout"`, skrip puppeteer-core (posisi lingkaran dibandingkan dengan batas jalur carousel)
+- File dibuat/diubah: `resources/views/beranda.blade.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: lingkaran utuh di dalam jalur carousel pada 1280 px terang, 390 px terang, dan 768 px gelap (dicek dari koordinat dan tangkapan layar); test beranda dan layout lulus; build berhasil.
+- Commit: fix(R2-fix1): lingkaran maskot hero beranda tidak lagi terpotong
+- Catatan & risiko: Maskot di mobile kini sedikit lebih kecil (maksimal 18rem) agar hero tidak terlalu tinggi.
+- Screenshot: R2-fix1-S1-prompt, R2-fix1-S2-laporan, R2-fix1-S3-log; khusus: hero `/` di 1280 px dan 390 px.

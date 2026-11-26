@@ -35,10 +35,12 @@
                             </div>
                         </div>
 
-                        {{-- Ilustrasi utama: maskot Kriyuk di atas lingkaran kuning lembut (bukan foto stok). Tidak lazy: terlihat pertama. --}}
-                        <div class="relative mx-auto flex w-full max-w-md items-center justify-center" aria-hidden="true">
-                            <span class="absolute aspect-square w-[88%] rounded-full bg-kuning/45"></span>
-                            <x-logo jenis="maskot" alt="" muat="eager" fetchpriority="high" class="relative h-auto w-[92%]" />
+                        {{-- Ilustrasi utama: maskot Kriyuk di atas lingkaran kuning lembut (bukan foto stok). Tidak lazy: terlihat pertama.
+                             Wadah persegi: lingkaran harus muat utuh, karena jalur carousel (overflow-x-auto) memotong apa pun yang
+                             meluber ke atas atau bawah. --}}
+                        <div class="relative mx-auto flex aspect-square w-full max-w-[18rem] items-center justify-center sm:max-w-sm md:max-w-md" aria-hidden="true">
+                            <span class="absolute inset-[4%] rounded-full bg-kuning/45"></span>
+                            <x-logo jenis="maskot" alt="" muat="eager" fetchpriority="high" class="relative h-auto w-[86%]" />
                         </div>
                     </div>
                 </div>
