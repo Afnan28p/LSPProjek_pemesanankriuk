@@ -690,3 +690,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
   - Notifikasi sistem di Chrome Android butuh service worker; tidak dibuat (di sana cukup toast).
   - Halaman admin hanya ikut berubah lewat komponen bersama (tombol, modal, toast); tata letak admin tidak didesain ulang.
 - Screenshot: R1-S1-prompt, R1-S2-laporan, R1-S3-log; khusus: beranda 1440 px terang dan 390 px gelap, mega-menu terbuka, menu mobile layar penuh, halaman `/menu` dengan chip lengket, popup detail menu (desktop) dan bottom sheet (mobile), toast "Ditambahkan ke keranjang" dengan tombol "Lihat keranjang", dialog konfirmasi hapus dan toast "Urungkan", dialog tolak admin yang kosong (field merah), tombol "Aktifkan notifikasi" di detail pesanan, popup promo kunjungan pertama, halaman 404.
+
+
+## Langkah R1-fix1 – Website lambat (rata-rata respons 1,5 detik)
+- Tanggal: 26 November 2026, WIB
+- Tujuan: Mengembalikan waktu respons halaman ke normal setelah kartu Kesehatan sistem menunjukkan rata-rata 1.496,9 ms.
+- Yang dikerjakan:
+  - Mengukur penyebab dengan empat server uji (OPcache mati/hidup, debugbar mati/hidup) pada `/`, `/menu`, `/pengumuman`: tanpa OPcache + debugbar 1,25-1,96 detik; debugbar dimatikan 0,59-0,92 detik; OPcache saja 0,18-0,34 detik; keduanya 0,12-0,17 detik.
+  - Mengaktifkan OPcache di `php.ini` Laragon (di luar repositori; cadangan `php.ini.bak-sebelum-opcache`): `zend_extension=opcache`, `opcache.enable=1`, `opcache.enable_cli=1` (dibutuhkan `php artisan serve`), `opcache.revalidate_freq=0` dengan `validate_timestamps` tetap aktif agar perubahan kode langsung terlihat.
+  - Debugbar dimatikan secara bawaan: `DEBUGBAR_ENABLED=false` di `.env` dan `.env.example` (bisa dinyalakan lagi untuk demo debugging); `docs/DEBUGGING.md` diperbarui.
+  - Foto menu contoh dikecilkan dari 1200x900 ke 800x600 (2,9 MB menjadi 1,3 MB untuk 19 foto) di `database/seeders/foto-menu/` dan di `storage/app/public/menu/` (hanya foto yang masih sama dengan contoh).
+  - Sampel waktu respons di halaman Kesehatan dikosongkan (`PencatatWaktu::kosongkan()`), karena berisi permintaan saat MySQL mati dan ratusan permintaan uji otomatis Langkah R1 yang mengantre di server satu proses (sumber angka 23 detik).
+- Perintah penting yang dijalankan: `php -m`, `php --ini`, `php -S` dengan dan tanpa `-d zend_extension=opcache`, `php artisan serve --port=8006`, `php artisan test`
+- File dibuat/diubah: `.env.example`, `docs/DEBUGGING.md`, `database/seeders/foto-menu/*.jpg`, `docs/LOG-PENGERJAAN.md` (di luar repositori: `C:\laragon\bin\php\php-8.3.37-Win32-vs16-x64\php.ini`, `.env`, `storage/app/public/menu/*.jpg`)
+- Hasil verifikasi: dengan `php artisan serve` baru: `/` 0,20-0,31 detik, `/menu` 0,20-0,22, `/pengumuman` 0,16-0,17, `/masuk` 0,12-0,15 (sebelumnya 1,3-1,6 detik). `php artisan test` 729 test, 726 lulus, 3 dilewati, 0 gagal.
+- Commit: fix(R1-fix1): website lebih cepat dengan OPcache, debugbar mati, dan foto lebih kecil
+- Catatan & risiko: Server yang sudah berjalan (`php artisan serve` dan Apache Laragon) harus dijalankan ulang agar membaca `php.ini` baru. `php artisan serve` di Windows hanya satu proses, jadi permintaan bersamaan tetap mengantre; untuk demo dengan banyak tab, Apache Laragon (virtual host) lebih lancar. Bila OPcache perlu dimatikan, kembalikan `php.ini` dari cadangan.
+- Screenshot: R1-fix1-S1-prompt, R1-fix1-S2-laporan, R1-fix1-S3-log; khusus: kartu "Waktu respons" di `/admin/kesehatan` setelah beberapa menit dipakai (rata-rata di bawah 500 ms, status Baik).

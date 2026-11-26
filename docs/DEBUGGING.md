@@ -46,7 +46,7 @@ Mengosongkan log supaya mudah dibaca saat mengulang bug: hapus isi berkasnya (`>
 Bilah di bagian bawah halaman yang menampilkan apa yang terjadi pada permintaan itu. Aktif **hanya** bila `APP_ENV=local` **dan**
 `APP_DEBUG=true` (lihat `config/debugbar.php`). Paketnya ada di `require-dev`, jadi tidak ikut terpasang di server produksi
 (`composer install --no-dev`): debugbar menampilkan query SQL, session, dan konfigurasi, sehingga tidak boleh ada di produksi.
-Untuk mematikannya sementara: `DEBUGBAR_ENABLED=false` di `.env`.
+Sejak perbaikan performa (R1-fix1) debugbar **mati secara bawaan** lewat `DEBUGBAR_ENABLED=false` di `.env`, karena membuat tiap halaman sekitar dua kali lebih lambat. Untuk mendemokan atau mencari masalah, ubah menjadi `DEBUGBAR_ENABLED=true`, lalu kembalikan ke `false`.
 
 Tab yang paling berguna:
 
