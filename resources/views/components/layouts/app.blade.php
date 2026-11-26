@@ -64,7 +64,7 @@
                 class="sticky top-0 z-40 bg-background transition-shadow">
             <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 transition-[height] duration-200 md:gap-4"
                  x-bind:class="kecil ? 'h-16' : 'h-16 md:h-20'">
-                <x-wordmark class="text-2xl font-extrabold" />
+                <x-wordmark />
 
                 {{-- Navigasi tengah (desktop). "Menu" membuka mega-menu kategori. --}}
                 <nav aria-label="Navigasi utama" class="mx-auto max-md:hidden">
@@ -147,6 +147,10 @@
         {{-- Footer multi-kolom; di mobile tiap kolom menjadi accordion. --}}
         <footer class="bg-coklat text-coklat-foreground">
             <div class="mx-auto max-w-6xl px-4 py-10">
+                {{-- Logo versi gelap: logo berwarna tidak boleh di atas latar coklat. --}}
+                <a href="{{ url('/') }}" aria-label="Kriyuk, ke beranda" class="mb-8 inline-flex rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-kuning">
+                    <x-logo jenis="lengkap" latar="gelap" alt="" class="h-28 w-auto" />
+                </a>
                 <div class="grid gap-2 md:grid-cols-4 md:gap-8">
                     @foreach ([
                         'Tentang Kriyuk' => [['Menu', url('/menu')], ['Promo', url('/').'#promo'], ['Pengumuman', url('/pengumuman')]],
@@ -240,7 +244,7 @@
             x-on:modal-tutup.window="if ($event.detail === 'menu-mobile') $el.close()"
             class="menu-mobile fixed inset-0 m-0 ml-auto h-dvh max-h-none w-full max-w-sm flex-col bg-background p-0 text-foreground backdrop:bg-black/50 open:flex">
         <div class="flex h-16 shrink-0 items-center justify-between px-4">
-            <x-wordmark class="text-2xl font-extrabold" />
+            <x-wordmark />
             <x-button size="icon" variant="ghost" aria-label="Tutup menu navigasi" x-on:click="$el.closest('dialog').close()">
                 <x-icon name="x" class="size-6" />
             </x-button>

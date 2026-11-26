@@ -16,8 +16,8 @@
                         <img x-bind:src="item.gambar" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-xl object-cover">
                     </template>
                     <template x-if="! item.gambar">
-                        <div aria-hidden="true" class="diagonal-stripes flex aspect-[4/3] items-center justify-center rounded-lg border border-line bg-surface">
-                            <span class="font-mono text-sm font-medium tracking-widest text-muted-foreground" x-text="$store.keranjang.inisial(item.nama)"></span>
+                        <div aria-hidden="true" class="flex aspect-[4/3] items-center justify-center rounded-xl bg-krem">
+                            <x-logo jenis="maskot" alt="" class="w-1/2 opacity-30" />
                         </div>
                     </template>
                 </div>

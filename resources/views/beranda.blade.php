@@ -1,10 +1,11 @@
 @php
-    // Slide hero: slide merek (selalu pertama, berisi video/poster), lalu pengumuman terbit yang punya gambar (maks. 5).
+    // Slide hero: slide merek dengan maskot (selalu pertama), slide dapur (video/poster), lalu pengumuman terbit yang punya
+    // gambar (maks. 5).
     // Tanpa pengumuman bergambar: dua slide tetap yang isinya diambil dari data nyata (menu populer termurah, metode bayar).
     $slidePengumuman = $pengumumanTerbaru->filter(fn ($p) => $p->gambar_url)->take(5)->values();
     $menuHemat = $populer->filter(fn ($m) => $m->gambar_url)->sortBy('harga')->first();
     $promo = $pengumumanTerbaru->take(3);
-    $jumlahSlide = 1 + ($slidePengumuman->isNotEmpty() ? $slidePengumuman->count() : 1 + ($menuHemat ? 1 : 0));
+    $jumlahSlide = 2 + ($slidePengumuman->isNotEmpty() ? $slidePengumuman->count() : 1 + ($menuHemat ? 1 : 0));
     $nomorSlide = 1;
     $kelasSlide = 'relative w-full shrink-0 snap-start';
 @endphp
@@ -34,6 +35,24 @@
                             </div>
                         </div>
 
+                        {{-- Ilustrasi utama: maskot Kriyuk di atas lingkaran kuning lembut (bukan foto stok). Tidak lazy: terlihat pertama. --}}
+                        <div class="relative mx-auto flex w-full max-w-md items-center justify-center" aria-hidden="true">
+                            <span class="absolute aspect-square w-[88%] rounded-full bg-kuning/45"></span>
+                            <x-logo jenis="maskot" alt="" muat="eager" fetchpriority="high" class="relative w-[92%]" />
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Slide 2: suasana dapur (video hero, atau poster foto, atau pengganti). --}}
+                <div class="{{ $kelasSlide }}" role="group" aria-roledescription="slide" aria-label="{{ $nomorSlide++ }} dari {{ $jumlahSlide }}">
+                    <div class="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+                        <div>
+                            <p class="inline-flex rounded-full bg-kuning px-3 py-1 text-sm font-bold text-kuning-foreground">Langsung dari dapur</p>
+                            <h2 class="judul-besar mt-4">Digoreng saat dipesan, bukan dihangatkan.</h2>
+                            <p class="mt-4 max-w-md text-lg text-pretty text-muted-foreground">Setiap porsi baru masuk wajan setelah pesananmu dikonfirmasi admin, jadi tetap renyah sampai ke meja.</p>
+                            <x-button href="{{ route('menu') }}" variant="brand" size="lg" pill class="mt-6">Pesan sekarang <x-icon name="arrow-right" /></x-button>
+                        </div>
+
                         {{-- Video hero (multimedia). Tiga keadaan: ada video, hanya ada poster, atau belum ada keduanya. --}}
                         @if ($videoAda)
                             <div class="relative aspect-video overflow-hidden rounded-2xl bg-surface shadow-lg"
@@ -54,9 +73,8 @@
                                 </x-button>
                             </div>
                         @elseif ($posterAda)
-                            {{-- Slide pertama tidak lazy: gambar ini yang pertama dilihat pengunjung. --}}
                             <img src="{{ asset('images/hero-poster.jpg') }}" alt="Ayam goreng kriyuk yang baru diangkat dari wajan"
-                                 class="aspect-video w-full rounded-2xl object-cover shadow-lg" width="1280" height="720" fetchpriority="high">
+                                 class="aspect-video w-full rounded-2xl object-cover shadow-lg" width="1280" height="720" loading="lazy">
                         @else
                             <x-image-placeholder name="Kriyuk" class="aspect-video rounded-2xl" />
                         @endif

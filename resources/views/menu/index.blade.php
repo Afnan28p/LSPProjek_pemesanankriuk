@@ -31,7 +31,6 @@
             m: { id: null, nama: '', kategori: '', deskripsi: '', harga: '', hargaAngka: 0, gambar: null, populer: false, tersedia: true },
             jumlah: 1,
             keadaan: 'siap',
-            inisial(n) { return n.split(' ').filter(Boolean).slice(0, 2).map((k) => k[0].toUpperCase()).join('') },
             {{-- Total di popup hanya tampilan; total yang berlaku dihitung server dari harga di database. --}}
             get totalFormat() { return 'Rp ' + (this.m.hargaAngka * this.jumlah).toLocaleString('id-ID') },
             async tambahDetail() {
@@ -136,8 +135,8 @@
                         <img x-ref="fotoDetail" x-bind:src="m.gambar" x-bind:alt="m.nama" width="1200" height="900" class="aspect-[4/3] w-full object-cover">
                     </template>
                     <template x-if="! m.gambar">
-                        <div role="img" x-bind:aria-label="'Foto ' + m.nama + ' belum tersedia'" class="diagonal-stripes flex aspect-[4/3] items-center justify-center">
-                            <span class="font-mono text-2xl font-medium tracking-widest text-muted-foreground" aria-hidden="true" x-text="inisial(m.nama)"></span>
+                        <div role="img" x-bind:aria-label="'Foto ' + m.nama + ' belum tersedia'" class="flex aspect-[4/3] items-center justify-center">
+                            <x-logo jenis="maskot" alt="" class="w-2/5 opacity-30" />
                         </div>
                     </template>
                 </div>

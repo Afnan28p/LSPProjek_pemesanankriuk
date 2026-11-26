@@ -10,12 +10,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ $judul }} - {{ config('app.name') }}</title>
+    @include('partials.meta-brand', ['title' => $judul])
     @include('partials.theme-script')
     @vite('resources/css/app.css')
 </head>
 <body class="bg-background font-sans">
     <div class="dot-grid flex min-h-dvh flex-col items-center px-4 py-12 sm:justify-center">
-        <a href="{{ url('/') }}" aria-label="Kriyuk, ke beranda" class="inline-flex min-h-11 items-center rounded-md judul-section outline-none focus-visible:ring-2 focus-visible:ring-ring">Kriyuk<span class="text-brand-text">.</span></a>
+        <x-wordmark />
 
         <main class="mt-10 w-full max-w-md text-center">
             <p class="font-mono text-8xl font-semibold tracking-tighter text-muted-foreground tabular-nums" aria-hidden="true">{{ $kode }}</p>

@@ -52,10 +52,6 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             return this.items.find((item) => item.id === Number(id))?.jumlah ?? 0;
         },
 
-        inisial(nama) {
-            return nama.split(' ').filter(Boolean).slice(0, 2).map((kata) => kata[0].toUpperCase()).join('');
-        },
-
         /**
          * Menambah $jumlah porsi (popup detail; tiap klik menambah). $sumber: elemen foto/kartu asal animasi
          * "terbang ke keranjang". Mengembalikan Promise<boolean> (berhasil atau tidak).

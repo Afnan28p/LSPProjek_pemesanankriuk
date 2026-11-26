@@ -169,9 +169,10 @@ class BerandaTest extends TestCase
     {
         $html = $this->get('/')->getContent();
 
-        // Tanpa pengumuman bergambar dan tanpa menu populer: slide merek + slide cara bayar.
-        $this->assertSame(2, substr_count($html, 'aria-roledescription="slide"'));
-        $this->assertStringContainsString('aria-label="1 dari 2"', $html);
+        // Tanpa pengumuman bergambar dan tanpa menu populer: slide merek (maskot) + slide dapur + slide cara bayar.
+        $this->assertSame(3, substr_count($html, 'aria-roledescription="slide"'));
+        $this->assertStringContainsString('aria-label="1 dari 3"', $html);
+        $this->assertStringContainsString('images/brand/kriyuk-maskot.webp', $html);
         $this->assertStringContainsString('aria-label="Slide sebelumnya"', $html);
         $this->assertStringContainsString('aria-label="Slide berikutnya"', $html);
         $this->assertStringContainsString('aria-label="Ke slide 2"', $html);
