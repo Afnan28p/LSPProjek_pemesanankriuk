@@ -746,3 +746,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(R2-fix1): lingkaran maskot hero beranda tidak lagi terpotong
 - Catatan & risiko: Maskot di mobile kini sedikit lebih kecil (maksimal 18rem) agar hero tidak terlalu tinggi.
 - Screenshot: R2-fix1-S1-prompt, R2-fix1-S2-laporan, R2-fix1-S3-log; khusus: hero `/` di 1280 px dan 390 px.
+
+
+## Langkah R2-fix2 – Maskot hero tidak sejajar dengan lingkaran
+- Tanggal: 26 November 2026, WIB
+- Tujuan: Memusatkan maskot tepat di tengah lingkaran kuning hero beranda.
+- Yang dikerjakan: Gambar maskot sendiri simetris (margin 50 px di keempat sisi kanvas). Penyebabnya ada di `x-logo`: `<img>` dibungkus `<picture>`, sehingga lebar persentase (`w-[86%]`) dihitung terhadap `<picture>`, bukan wadah, dan gambar mengecil lalu menempel ke kiri. `<picture>` kini memakai `display: contents` (`contents`, `contents dark:hidden`, `hidden dark:contents`), jadi gambar menjadi anak langsung wadah. Perbaikan ini juga berlaku untuk maskot di placeholder foto, keranjang, dan popup detail yang memakai lebar persentase.
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test --filter="Beranda|Layout|Masuk|Galat|Pendaftaran"`, skrip puppeteer-core (selisih titik tengah maskot dan lingkaran)
+- File dibuat/diubah: `resources/views/components/logo.blade.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: selisih titik tengah maskot dan lingkaran 0 px horizontal dan vertikal pada 1280 px terang, 390 px terang, dan 768 px gelap; `/masuk`, 404, dan beranda 390 px tetap normal tanpa overflow; 143 test terkait lulus; build berhasil.
+- Commit: fix(R2-fix2): maskot hero berpusat di lingkaran
+- Catatan & risiko: tidak ada.
+- Screenshot: R2-fix2-S1-prompt, R2-fix2-S2-laporan, R2-fix2-S3-log; khusus: hero `/` di 1280 px dan 390 px.

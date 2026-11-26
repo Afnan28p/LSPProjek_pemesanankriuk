@@ -18,10 +18,12 @@
     throw_unless(isset($aset[$jenis]), InvalidArgumentException::class, "Jenis logo tidak dikenal: {$jenis}");
     [$terang, $gelap, $lebar, $tinggi] = $aset[$jenis];
 
+    // <picture> diberi display: contents agar tidak ikut tata letak: lebar persentase pada <img> (w-1/2, w-[86%]) dihitung
+    // terhadap wadah sebenarnya, dan gambar ikut dipusatkan oleh flex wadah. Tanpa ini gambar mengecil dan menempel ke kiri.
     $versi = match ($latar) {
-        'terang' => [[$terang, '']],
-        'gelap' => [[$gelap, '']],
-        default => [[$terang, 'dark:hidden'], [$gelap, 'hidden dark:block']],
+        'terang' => [[$terang, 'contents']],
+        'gelap' => [[$gelap, 'contents']],
+        default => [[$terang, 'contents dark:hidden'], [$gelap, 'hidden dark:contents']],
     };
 @endphp
 
