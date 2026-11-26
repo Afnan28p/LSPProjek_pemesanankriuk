@@ -76,6 +76,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             // Tombol "Lihat pesanan" menggulir ke bagian status yang baru diganti.
             const opsi = {
                 getar: true,
+                maskot: true,
                 aksi: { label: 'Lihat pesanan', onClick: () => this.$refs.isi.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
                 sistem: { judul: 'Kriyuk: pesananmu diperbarui', url: window.location.href },
             };

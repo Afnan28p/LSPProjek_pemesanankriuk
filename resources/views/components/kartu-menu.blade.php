@@ -16,7 +16,7 @@
 
         <div class="absolute top-5 left-5 flex flex-wrap gap-1">
             @if ($item->populer)
-                <x-badge tone="brand">Populer</x-badge>
+                <x-badge tone="kuning">Populer</x-badge>
             @endif
             @unless ($item->tersedia)
                 <x-badge tone="neutral" class="bg-background">Habis</x-badge>

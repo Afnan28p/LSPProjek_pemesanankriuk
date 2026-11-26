@@ -223,13 +223,15 @@ class MenuKatalogTest extends TestCase
         $this->assertSame(2, substr_count($this->get('/menu')->getContent(), '>Populer</span>'));
     }
 
-    public function test_harga_ditampilkan_mono_dengan_angka_tabular(): void
+    public function test_harga_ditampilkan_dengan_angka_tabular(): void
     {
         $this->menu($this->ayam, 'Ayam Kriyuk Original', 28000);
 
+        // Harga kartu memakai utility harga-besar (font display + font-variant-numeric: tabular-nums, lihat app.css).
         $this->get('/menu')
             ->assertSee('Rp 28.000')
-            ->assertSee('font-mono tabular-nums', false);
+            ->assertSee('<span class="harga-besar text-xl">Rp 28.000</span>', false);
+        $this->assertStringContainsString('tabular-nums', file_get_contents(resource_path('css/app.css')));
     }
 
     public function test_deskripsi_dipotong_dua_baris(): void

@@ -161,7 +161,7 @@
 
             @if ($promo->isEmpty())
                 <div class="mt-6">
-                    <x-empty-state title="Belum ada pengumuman" description="Pengumuman dan promo dari admin akan muncul di sini." icon="megaphone" />
+                    <x-empty-state maskot title="Belum ada pengumuman" description="Pengumuman dan promo dari admin akan muncul di sini." icon="megaphone" />
                 </div>
             @else
                 <ul class="tanpa-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
@@ -209,7 +209,7 @@
 
             @if ($populer->isEmpty())
                 <div class="mt-6">
-                    <x-empty-state title="Belum ada menu populer" description="Menu yang ditandai populer oleh admin akan muncul di sini." icon="utensils">
+                    <x-empty-state maskot title="Belum ada menu populer" description="Menu yang ditandai populer oleh admin akan muncul di sini." icon="utensils">
                         <x-button href="{{ route('menu') }}" variant="outline" pill>Lihat semua menu</x-button>
                     </x-empty-state>
                 </div>
@@ -311,18 +311,25 @@
 
     {{-- Popup promo kunjungan pertama: 3 detik setelah beranda dibuka, sekali saja per promo, tidak untuk admin. --}}
     @if ($pengumumanBaru && ! auth()->user()?->isAdmin())
-        <x-modal name="promo-pertama" title="{{ $pengumumanBaru->judul }}" description="{{ $pengumumanBaru->ringkasan }}">
+        {{-- Latar kuning, judul display merah besar (merah di atas kuning hanya untuk teks besar: 3,42:1), teks coklat. --}}
+        <x-modal name="promo-pertama" latar="kuning" kelas-judul="font-display text-3xl leading-tight text-brand pr-2" title="{{ $pengumumanBaru->judul }}" description="{{ $pengumumanBaru->ringkasan }}">
             @php $kunciPromo = 'promo-dilihat-'.$pengumumanBaru->id; @endphp
-            <div x-data x-init="if (! bacaLokal(@js($kunciPromo))) setTimeout(() => { simpanLokal(@js($kunciPromo), '1'); $dispatch('modal-buka', 'promo-pertama') }, 3000)">
+            <div class="relative" x-data x-init="if (! bacaLokal(@js($kunciPromo))) setTimeout(() => { simpanLokal(@js($kunciPromo), '1'); $dispatch('modal-buka', 'promo-pertama') }, 3000)">
                 @if ($pengumumanBaru->gambar_url)
-                    <img src="{{ $pengumumanBaru->gambar_url }}" alt="" loading="lazy" width="640" height="360" class="aspect-video w-full rounded-xl object-cover">
+                    <img src="{{ $pengumumanBaru->gambar_url }}" alt="" loading="lazy" width="640" height="360" class="aspect-video w-full rounded-2xl object-cover">
                 @else
-                    <div class="flex aspect-video items-center justify-center rounded-xl bg-kuning text-kuning-foreground" aria-hidden="true"><x-icon name="megaphone" class="size-14" /></div>
+                    <div class="flex aspect-video items-center justify-center gap-3 rounded-2xl bg-background text-brand-text" aria-hidden="true">
+                        <x-garis-kejut class="size-10 text-kuning-foreground" />
+                        <x-icon name="ticket-percent" class="size-16" />
+                        <x-garis-kejut sisi="kanan" class="size-10 text-kuning-foreground" />
+                    </div>
                 @endif
+                {{-- Maskot di pojok (dekoratif). --}}
+                <x-logo jenis="maskot" latar="terang" alt="" class="absolute -right-3 -bottom-6 h-auto w-24" />
             </div>
             <x-slot:footer>
                 <x-button variant="outline" pill x-on:click="$el.closest('dialog').close()">Nanti saja</x-button>
-                <x-button href="{{ route('pengumuman.show', $pengumumanBaru->slug) }}" variant="kuning" pill>Lihat promo</x-button>
+                <x-button href="{{ route('pengumuman.show', $pengumumanBaru->slug) }}" variant="brand" pill>Lihat promo</x-button>
             </x-slot:footer>
         </x-modal>
     @endif

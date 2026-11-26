@@ -33,10 +33,11 @@
              }"
              class="toast-masuk pointer-events-auto relative flex touch-pan-y items-start gap-3 overflow-hidden rounded-2xl border border-border bg-popover p-3 pb-4 text-popover-foreground shadow-lg transition-[opacity,transform] duration-200">
             <span class="ikon-pop mt-0.5 shrink-0">
-                <x-icon name="circle-check" class="size-5 text-success-text" x-show="item.tipe === 'success'" />
+                <span x-show="item.maskot" x-cloak class="-my-1 flex size-8 items-center justify-center rounded-full bg-krem"><x-logo jenis="maskot" alt="" class="h-auto w-6" /></span>
+                <x-icon name="circle-check" class="size-5 text-success-text" x-show="! item.maskot && item.tipe === 'success'" />
                 <x-icon name="circle-x" class="size-5 text-destructive-text" x-show="item.tipe === 'error'" x-cloak />
-                <x-icon name="triangle-alert" class="size-5 text-warning-text" x-show="item.tipe === 'warning'" x-cloak />
-                <x-icon name="info" class="size-5 text-info-text" x-show="item.tipe === 'info'" x-cloak />
+                <x-icon name="triangle-alert" class="size-5 text-warning-text" x-show="! item.maskot && item.tipe === 'warning'" x-cloak />
+                <x-icon name="info" class="size-5 text-info-text" x-show="! item.maskot && item.tipe === 'info'" x-cloak />
             </span>
             <div class="min-w-0 flex-1">
                 <p class="text-sm leading-5 break-words" x-text="item.pesan"></p>

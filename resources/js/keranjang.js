@@ -14,6 +14,13 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
         ? null
         : { label: 'Lihat keranjang', onClick: () => window.dispatchEvent(new CustomEvent('modal-buka', { detail: 'keranjang' })) });
 
+    // Suara brand saat menu masuk keranjang (sekali per interaksi). Nama diambil dari keranjang terbaru balasan server.
+    const pesanMasuk = (id) => (isi) => {
+        const nama = isi?.keranjang?.items?.find((i) => i.id === Number(id))?.nama;
+
+        return nama ? `Kukuruyuk! ${nama} masuk keranjang.` : isi.pesan;
+    };
+
     Alpine.store('keranjang', {
         jumlah: 0,
         total: 0,
@@ -59,7 +66,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
         tambah(id, jumlah = 1, sumber = null) {
             terbangKeKeranjang(sumber);
 
-            return this.antreKan(() => ({ jalur: '/tambah', method: 'POST', data: { menu_id: Number(id), jumlah }, toast: aksiLihat() ?? true }));
+            return this.antreKan(() => ({ jalur: '/tambah', method: 'POST', data: { menu_id: Number(id), jumlah }, toast: aksiLihat() ?? true, pesan: pesanMasuk(id) }));
         },
 
         /**
@@ -69,7 +76,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
         tambahSekali(id, sumber = null) {
             if (this.qty(id) === 0) terbangKeKeranjang(sumber);
 
-            return this.antreKan(() => (this.qty(id) > 0 ? null : { jalur: '/tambah', method: 'POST', data: { menu_id: Number(id), jumlah: 1 }, toast: aksiLihat() ?? true }));
+            return this.antreKan(() => (this.qty(id) > 0 ? null : { jalur: '/tambah', method: 'POST', data: { menu_id: Number(id), jumlah: 1 }, toast: aksiLihat() ?? true, pesan: pesanMasuk(id) }));
         },
 
         ubah(id, jumlah) {
@@ -150,7 +157,11 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
                 // Pada kegagalan aturan (422) server tetap mengirim keranjang terbaru, jadi tampilan ikut dikoreksi.
                 this.terapkan(isi?.keranjang);
 
-                if (ok && permintaan.toast) window.toast(isi.pesan, 'success', permintaan.toast === true ? {} : { aksi: permintaan.toast });
+                if (ok && permintaan.toast) {
+                    const aksi = permintaan.toast === true ? {} : { aksi: permintaan.toast };
+
+                    window.toast(permintaan.pesan ? permintaan.pesan(isi) : isi.pesan, 'success', permintaan.pesan ? { ...aksi, maskot: true } : aksi);
+                }
 
                 return ok;
             });

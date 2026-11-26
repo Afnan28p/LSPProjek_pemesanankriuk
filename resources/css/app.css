@@ -555,6 +555,65 @@ dialog[open].getar {
     }
 }
 
+/* ------------------------------------------------------------------
+   Langkah R2: gerak maskot Kriyuk (semua mati bila prefers-reduced-motion, lewat aturan global di atas)
+   ------------------------------------------------------------------ */
+
+/* Maskot kecil muncul di atas ikon keranjang, bergoyang, lalu menghilang (setelah animasi terbang ke keranjang). */
+.maskot-goyang {
+    animation: maskot-goyang 1100ms ease-out both;
+}
+
+@keyframes maskot-goyang {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 8px) scale(0.6) rotate(0);
+    }
+    20% {
+        opacity: 1;
+        transform: translate(-50%, -4px) scale(1) rotate(-12deg);
+    }
+    40% {
+        transform: translate(-50%, -4px) rotate(12deg);
+    }
+    60% {
+        transform: translate(-50%, -4px) rotate(-8deg);
+    }
+    80% {
+        opacity: 1;
+        transform: translate(-50%, -4px) rotate(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -10px);
+    }
+}
+
+/* Maskot melompat kecil (popup pesanan terkirim). */
+.maskot-lompat {
+    animation: maskot-lompat 900ms cubic-bezier(0.3, 1.6, 0.5, 1) 2;
+}
+
+@keyframes maskot-lompat {
+    30% {
+        transform: translateY(-18%) scaleY(1.05);
+    }
+    55% {
+        transform: translateY(0) scaleY(0.92);
+    }
+}
+
+/* Maskot memantul terus selama memuat ("Sebentar ya..."). */
+.maskot-pantul {
+    animation: maskot-pantul 600ms ease-in-out infinite alternate;
+}
+
+@keyframes maskot-pantul {
+    to {
+        transform: translateY(-25%);
+    }
+}
+
 /* Potongan kode atau nilai teknis di dalam kalimat. */
 @utility code-inline {
     border-radius: var(--radius-md);

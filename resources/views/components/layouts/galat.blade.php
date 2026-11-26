@@ -1,4 +1,4 @@
-@props(['kode', 'judul', 'pesan' => null])
+@props(['kode', 'judul', 'pesan' => null, 'sapaan' => null])
 
 {{-- Kerangka halaman error. SENGAJA berdiri sendiri: tidak memakai session, pengguna login, token CSRF, atau query database,
      karena halaman ini juga dipakai saat database mati (500, 503) atau saat session bermasalah (419). Hanya CSS dari build
@@ -15,12 +15,17 @@
     @vite('resources/css/app.css')
 </head>
 <body class="bg-background font-sans">
-    <div class="dot-grid flex min-h-dvh flex-col items-center px-4 py-12 sm:justify-center">
+    <div class="flex min-h-dvh bg-krem flex-col items-center px-4 py-12 sm:justify-center">
         <x-wordmark />
 
         <main class="mt-10 w-full max-w-md text-center">
-            <p class="font-mono text-8xl font-semibold tracking-tighter text-muted-foreground tabular-nums" aria-hidden="true">{{ $kode }}</p>
-            <h1 class="mt-4 text-2xl font-semibold tracking-tight text-balance">
+            {{-- Maskot ditampilkan tenang (tanpa animasi); di halaman galat server tidak ada candaan. --}}
+            <x-logo jenis="maskot" alt="" muat="eager" class="mx-auto h-auto w-44" />
+            <p class="mt-2 font-display text-5xl text-muted-foreground tabular-nums" aria-hidden="true">{{ $kode }}</p>
+            @if ($sapaan)
+                <p class="mt-3 font-display text-3xl text-balance text-brand-text">{{ $sapaan }}</p>
+            @endif
+            <h1 class="mt-3 text-2xl font-semibold tracking-tight text-balance">
                 <span class="sr-only">Error {{ $kode }}: </span>{{ $judul }}
             </h1>
 

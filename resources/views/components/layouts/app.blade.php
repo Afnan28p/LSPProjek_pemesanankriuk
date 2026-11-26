@@ -96,6 +96,7 @@
                               :x-on:click.prevent="$bukaSheet">
                         <x-icon name="shopping-bag" class="size-5" />
                         <span class="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] leading-none font-bold text-brand-foreground tabular-nums" aria-hidden="true" data-badge-keranjang x-text="$store.keranjang.jumlah">{{ $cartCount }}</span>
+                        <span data-maskot-keranjang class="pointer-events-none absolute -top-9 left-1/2 w-9 opacity-0" aria-hidden="true"><x-logo jenis="maskot" alt="" class="h-auto w-9" /></span>
                     </x-button>
 
                     <x-theme-toggle />
@@ -222,6 +223,7 @@
                             <span class="relative flex size-10 items-center justify-center rounded-full bg-brand text-brand-foreground" data-target-keranjang-mobile>
                                 <x-icon name="shopping-bag" class="size-5" />
                                 <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-kuning px-1 text-[11px] leading-none font-bold text-kuning-foreground tabular-nums" aria-hidden="true" data-badge-keranjang x-text="$store.keranjang.jumlah">{{ $cartCount }}</span>
+                                <span data-maskot-keranjang class="pointer-events-none absolute -top-9 left-1/2 w-9 opacity-0" aria-hidden="true"><x-logo jenis="maskot" alt="" class="h-auto w-9" /></span>
                             </span>
                             <span aria-hidden="true">Keranjang</span>
                         </a>

@@ -1,3 +1,12 @@
+@php
+    // Baru saja dikirim dari checkout: pesan flash itu ditampilkan sebagai popup sukses dengan maskot, bukan toast.
+    // Slot dirender sebelum layout (tempat x-toast), jadi flash yang sudah ditangani di sini dilepas agar tidak tampil dua kali.
+    $baruTerkirim = session('success') === "Pesanan {$pesanan->kode} terkirim, menunggu konfirmasi admin.";
+    if ($baruTerkirim) {
+        session()->forget('success');
+    }
+@endphp
+
 <x-layouts.app :title="'Pesanan '.$pesanan->kode">
     <x-panel>
         <x-slot:title><span class="font-mono">{{ $pesanan->kode }}</span></x-slot:title>
@@ -7,6 +16,18 @@
                 Halaman ini diperbarui otomatis.
             @endunless
         </x-slot:description>
+
+        @if ($baruTerkirim)
+            <x-modal name="pesanan-terkirim" kelas-judul="font-display text-3xl leading-tight" title="Pesanan {{ $pesanan->kode }} terkirim." description="Tunggu konfirmasi admin ya. Status di halaman ini berubah sendiri.">
+                <div x-data x-init="$nextTick(() => $dispatch('modal-buka', 'pesanan-terkirim'))" class="flex justify-center rounded-2xl bg-krem py-4">
+                    <x-logo jenis="maskot" alt="" muat="eager" class="maskot-lompat h-auto w-40" />
+                </div>
+                <x-slot:footer>
+                    <x-button variant="brand" pill x-on:click="$el.closest('dialog').close()">Oke, saya tunggu</x-button>
+                </x-slot:footer>
+            </x-modal>
+            <noscript><p class="mb-4 rounded-2xl bg-krem p-4 text-sm">Pesanan {{ $pesanan->kode }} terkirim. Tunggu konfirmasi admin ya.</p></noscript>
+        @endif
 
         @unless ($pesanan->status->isFinal())
             <x-tombol-notifikasi untuk="status pesanan ini" class="mb-4" />

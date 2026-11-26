@@ -2,7 +2,7 @@
     use App\Enums\StatusPesanan;
 
     $pesanKosong = [
-        'aktif' => ['Belum ada pesanan yang berjalan', 'Pesanan yang sedang diverifikasi, dibayar, atau diproses akan tampil di sini.'],
+        'aktif' => ['Belum ada pesanan yang berjalan', 'Ayamnya sudah siap, tinggal dipilih. Pesanan yang sedang diverifikasi, dibayar, atau diproses akan tampil di sini.'],
         'selesai' => ['Belum ada pesanan selesai', 'Pesanan yang sudah selesai akan tampil di sini.'],
         'ditolak' => ['Tidak ada pesanan ditolak atau dibatalkan', 'Pesanan yang ditolak admin atau kamu batalkan akan tampil di sini.'],
     ];
@@ -26,8 +26,8 @@
 
         <div class="mt-4">
             @if ($pesanan->isEmpty())
-                <x-empty-state :title="$pesanKosong[$tab][0]" :description="$pesanKosong[$tab][1]" icon="receipt-text">
-                    <x-button href="{{ route('menu') }}" variant="brand">Lihat menu</x-button>
+                <x-empty-state maskot :title="$pesanKosong[$tab][0]" :description="$pesanKosong[$tab][1]" icon="receipt-text">
+                    <x-button href="{{ route('menu') }}" variant="brand" pill>Lihat menu</x-button>
                 </x-empty-state>
             @else
                 <ul class="grid gap-3">

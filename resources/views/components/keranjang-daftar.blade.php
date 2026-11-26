@@ -3,7 +3,7 @@
      (halaman /keranjang menyediakan versi <noscript> berbasis form). --}}
 <div x-cloak>
     <div x-show="$store.keranjang.items.length === 0" class="py-6">
-        <x-empty-state title="Keranjangmu masih kosong" description="Pilih menu dulu, lalu kembali ke sini untuk checkout." icon="shopping-bag">
+        <x-empty-state maskot title="Keranjangmu masih kosong" description="Ayamnya sudah siap, tinggal dipilih." icon="shopping-bag">
             <x-button href="{{ route('menu') }}" variant="brand" x-on:click="$dispatch('modal-tutup', 'keranjang')">Lihat menu</x-button>
         </x-empty-state>
     </div>

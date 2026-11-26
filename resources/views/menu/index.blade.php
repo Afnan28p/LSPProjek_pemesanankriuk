@@ -108,11 +108,11 @@
 
                 @if ($menu->isEmpty())
                     @if ($adaFilter)
-                        <x-empty-state title="Tidak ada menu yang cocok" description="Coba kata kunci lain atau pilih kategori yang berbeda." icon="search-x">
+                        <x-empty-state maskot title="Tidak ada menu yang cocok" description="Coba kata kunci lain, misalnya “ayam” atau “burger”, atau pilih kategori yang berbeda." icon="search-x">
                             <x-button href="{{ route('menu') }}" variant="outline" pill>Lihat semua menu</x-button>
                         </x-empty-state>
                     @else
-                        <x-empty-state title="Menu belum tersedia" description="Admin sedang menyiapkan daftar menu. Silakan kembali lagi nanti." icon="utensils" />
+                        <x-empty-state maskot title="Menu belum tersedia" description="Admin sedang menyiapkan daftar menu. Silakan kembali lagi nanti." icon="utensils" />
                     @endif
                 @else
                     <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
@@ -144,7 +144,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <p class="text-xs text-muted-foreground" x-text="m.kategori"></p>
-                        <x-badge tone="brand" x-show="m.populer" x-cloak>Populer</x-badge>
+                        <x-badge tone="kuning" x-show="m.populer" x-cloak>Populer</x-badge>
                         <x-badge tone="neutral" x-show="! m.tersedia" x-cloak>Habis</x-badge>
                     </div>
                     <h3 class="mt-1 font-display text-3xl leading-tight" x-text="m.nama"></h3>
@@ -163,7 +163,7 @@
                 <x-button variant="brand" size="lg" pill class="w-full" data-aksi="tambah-keranjang" x-bind:data-menu-id="m.id"
                           x-bind:disabled="! m.tersedia || keadaan !== 'siap'" x-on:click="tambahDetail()">
                     <span x-show="keadaan === 'siap'" class="inline-flex items-center gap-2"><x-icon name="plus" /> <span x-text="m.tersedia ? 'Tambah ke keranjang' : 'Sedang habis'">Tambah ke keranjang</span></span>
-                    <span x-show="keadaan === 'memuat'" x-cloak class="inline-flex items-center gap-2"><x-icon name="loader-circle" class="animate-spin" /> Menambahkan</span>
+                    <x-memuat x-show="keadaan === 'memuat'" x-cloak />
                     <span x-show="keadaan === 'selesai'" x-cloak class="inline-flex items-center gap-2"><x-icon name="check" class="ikon-pop" /> Ditambahkan</span>
                 </x-button>
             </div>

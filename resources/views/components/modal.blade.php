@@ -8,6 +8,8 @@
     'tone' => 'default',
     'action' => null,
     'method' => 'POST',
+    'latar' => 'default',   // default | kuning (popup promo; teks selalu coklat)
+    'kelasJudul' => 'text-xl font-extrabold tracking-tight',
 ])
 
 @php
@@ -16,6 +18,8 @@
 
     // Directive Blade (@js) tidak diproses di dalam atribut tag komponen (<x-button ...>), jadi ekspresi Alpine
     // untuk tombol dibuat di PHP dan dikirim lewat atribut terikat (:x-on:click).
+    $kelasLatar = $latar === 'kuning' ? 'bg-kuning text-kuning-foreground' : 'bg-popover text-popover-foreground';
+
     $aksiLanjut = "\$dispatch('modal-lanjut', ".\Illuminate\Support\Js::from($name)."); \$el.closest('dialog').close()";
 @endphp
 
@@ -37,7 +41,7 @@
         x-on:submit.capture="periksaWajib($event)"
         aria-labelledby="{{ $idJudul }}"
         @if ($description) aria-describedby="{{ $idDeskripsi }}" @endif
-        {{ $attributes->merge(['class' => 'm-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-border bg-popover p-0 text-popover-foreground shadow-lg backdrop:bg-black/55 max-md:mb-0 max-md:max-h-[90dvh] max-md:w-full max-md:max-w-none max-md:rounded-b-none']) }}>
+        {{ $attributes->merge(['class' => 'm-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-border p-0 shadow-lg '.$kelasLatar.' backdrop:bg-black/55 max-md:mb-0 max-md:max-h-[90dvh] max-md:w-full max-md:max-w-none max-md:rounded-b-none']) }}>
     {{-- Pegangan bottom sheet (hanya mobile): seret ke bawah untuk menutup. --}}
     <div class="flex touch-none justify-center pt-3 pb-1 md:hidden" aria-hidden="true"
          x-on:pointerdown="mulai($event)" x-on:pointermove="geser($event)" x-on:pointerup="lepas()" x-on:pointercancel="lepas()">
@@ -47,9 +51,9 @@
     <div class="p-5 max-md:pt-2 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
-                <h2 id="{{ $idJudul }}" class="text-xl font-extrabold tracking-tight text-balance">{{ $title }}</h2>
+                <h2 id="{{ $idJudul }}" class="{{ $kelasJudul }} text-balance">{{ $title }}</h2>
                 @if ($description)
-                    <p id="{{ $idDeskripsi }}" class="mt-1.5 text-sm text-muted-foreground">{{ $description }}</p>
+                    <p id="{{ $idDeskripsi }}" class="mt-1.5 text-sm {{ $latar === 'kuning' ? '' : 'text-muted-foreground' }}">{{ $description }}</p>
                 @endif
             </div>
 

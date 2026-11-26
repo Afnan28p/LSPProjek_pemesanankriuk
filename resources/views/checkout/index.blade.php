@@ -64,7 +64,7 @@
                 <x-button href="{{ route('keranjang') }}" variant="outline" size="lg">Kembali ke keranjang</x-button>
                 <x-button type="submit" variant="brand" size="lg" x-bind:disabled="mengirim" x-bind:aria-busy="mengirim">
                     <span x-show="! mengirim">Kirim pesanan</span>
-                    <span x-show="mengirim" x-cloak>Mengirim pesanan...</span>
+                    <x-memuat x-show="mengirim" x-cloak teks="Sebentar ya… pesananmu dikirim" />
                 </x-button>
             </div>
         </form>

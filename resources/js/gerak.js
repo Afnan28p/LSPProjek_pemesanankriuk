@@ -132,15 +132,19 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
     }));
 });
 
-/** Badge jumlah keranjang (header dan navigasi bawah) memantul sekali. */
+/** Memutar ulang animasi CSS pada elemen (kelas dilepas, reflow, lalu dipasang lagi). */
+function putarUlang(el, kelas) {
+    el.classList.remove(kelas);
+    void el.offsetWidth; // memaksa reflow agar animasi bisa diputar ulang
+    el.classList.add(kelas);
+}
+
+/** Badge jumlah keranjang memantul, lalu maskot kecil muncul di atas ikon keranjang dan bergoyang sebentar. */
 export function pantulkanBadge() {
     if (kurangiGerak()) return;
 
-    document.querySelectorAll('[data-badge-keranjang]').forEach((el) => {
-        el.classList.remove('pantul');
-        void el.offsetWidth; // memaksa reflow agar animasi bisa diputar ulang
-        el.classList.add('pantul');
-    });
+    document.querySelectorAll('[data-badge-keranjang]').forEach((el) => putarUlang(el, 'pantul'));
+    document.querySelectorAll('[data-maskot-keranjang]').forEach((el) => putarUlang(el, 'maskot-goyang'));
 }
 
 /**

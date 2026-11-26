@@ -138,7 +138,7 @@
                 <x-button href="{{ route('pesanan.show', $pesanan) }}" variant="outline" size="lg">Kembali ke pesanan</x-button>
                 <x-button type="submit" variant="brand" size="lg" x-bind:disabled="mengirim" x-bind:aria-busy="mengirim">
                     <span x-show="! mengirim">Kirim bukti pembayaran</span>
-                    <span x-show="mengirim" x-cloak>Mengirim bukti...</span>
+                    <x-memuat x-show="mengirim" x-cloak teks="Sebentar ya… bukti diunggah" />
                 </x-button>
             </div>
         </form>

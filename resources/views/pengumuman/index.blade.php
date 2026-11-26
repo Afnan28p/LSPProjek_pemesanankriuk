@@ -4,7 +4,7 @@
         <x-slot:description>Kabar menu baru, jam buka, dan cara pembayaran dari Kriyuk.</x-slot:description>
 
         @if ($pengumuman->isEmpty())
-            <x-empty-state title="Belum ada pengumuman" description="Pengumuman dari admin akan muncul di sini." icon="megaphone">
+            <x-empty-state maskot title="Belum ada pengumuman" description="Pengumuman dari admin akan muncul di sini." icon="megaphone">
                 <x-button href="{{ route('menu') }}" variant="outline">Lihat menu</x-button>
             </x-empty-state>
         @else

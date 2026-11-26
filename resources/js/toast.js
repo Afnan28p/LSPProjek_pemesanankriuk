@@ -3,6 +3,7 @@
 // Opsi (semua opsional):
 //   aksi:  { label, url } atau { label, onClick }  -> tombol di dalam toast ("Lihat keranjang", "Urungkan", ...)
 //   getar: true                                     -> getaran pendek di ponsel (otomatis untuk error)
+//   maskot: true                                    -> maskot Kriyuk mini menggantikan ikon (interaksi pelanggan, bukan error)
 //   sistem: { judul, url }                          -> juga tampil sebagai notifikasi sistem bila tab sedang tidak terlihat
 //                                                      dan pengguna sudah mengizinkan (lihat izinNotifikasi di bawah)
 export const DURASI_TOAST = 5000;
@@ -40,7 +41,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             if (!pesan) return;
 
             tipe = TIPE.includes(tipe) ? tipe : 'info';
-            this.items.push({ id: ++urutan, pesan: String(pesan), tipe, aksi: opsi.aksi ?? null, keluar: false });
+            this.items.push({ id: ++urutan, pesan: String(pesan), tipe, aksi: opsi.aksi ?? null, maskot: Boolean(opsi.maskot) && tipe !== 'error', keluar: false });
 
             // Maksimal tiga di layar; yang paling lama dibuang.
             while (this.items.length > BATAS) this.items.shift();
