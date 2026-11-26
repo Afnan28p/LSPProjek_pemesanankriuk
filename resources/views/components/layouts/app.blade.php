@@ -168,7 +168,7 @@
                             </h2>
                             <ul class="space-y-1 pb-4 text-sm md:block" x-bind:class="buka ? 'block' : 'hidden md:block'">
                                 @foreach ($tautan as [$label, $href])
-                                    <li><a href="{{ $href }}" class="inline-flex min-h-11 items-center outline-none hover:text-kuning hover:underline focus-visible:ring-2 focus-visible:ring-kuning">{{ $label }}</a></li>
+                                    <li><a href="{{ $href }}" class="inline-flex min-h-11 min-w-11 items-center outline-none hover:text-kuning hover:underline focus-visible:ring-2 focus-visible:ring-kuning">{{ $label }}</a></li>
                                 @endforeach
                             </ul>
                         </div>

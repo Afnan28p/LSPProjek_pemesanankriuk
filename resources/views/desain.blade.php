@@ -33,6 +33,8 @@
         ];
     @endphp
 
+    @include('partials.desain-brand')
+
     <div class="border-x border-line">
 
         {{-- Judul --}}

@@ -145,6 +145,27 @@ class CheckoutTest extends TestCase
 
     // ---- membuat pesanan -----------------------------------------------------------------------
 
+    public function test_setelah_checkout_detail_pesanan_menampilkan_popup_sukses_bukan_toast_ganda(): void
+    {
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
+
+        $this->denganKeranjang([[$ayam, 1]])->kirim(['tipe_layanan' => 'take_away']);
+        $pesanan = Pesanan::query()->sole();
+
+        // Halaman tujuan redirect masih membawa flash: popup maskot tampil, dan flash itu tidak lagi diteruskan ke toast.
+        $html = $this->actingAs($this->pelanggan)->get(route('pesanan.show', $pesanan))
+            ->assertOk()
+            ->assertSee('pesanan-terkirim', false)
+            ->assertSee("Pesanan {$pesanan->kode} terkirim.")
+            ->assertSee('Tunggu konfirmasi admin ya.')
+            ->getContent();
+        $this->assertStringNotContainsString('terkirim, menunggu konfirmasi admin.', $html);
+
+        // Kunjungan berikutnya (flash sudah habis): tanpa popup.
+        $this->get(route('pesanan.show', $pesanan))->assertOk()->assertDontSee('pesanan-terkirim', false);
+    }
+
+
     public function test_checkout_membuat_pesanan_detail_snapshot_dan_mengosongkan_keranjang(): void
     {
         $ayam = $this->menu('Ayam Kriyuk', 28000);
