@@ -145,7 +145,7 @@
         </main>
 
         {{-- Footer multi-kolom; di mobile tiap kolom menjadi accordion. --}}
-        <footer class="bg-zinc-950 text-zinc-300">
+        <footer class="bg-coklat text-coklat-foreground">
             <div class="mx-auto max-w-6xl px-4 py-10">
                 <div class="grid gap-2 md:grid-cols-4 md:gap-8">
                     @foreach ([
@@ -153,32 +153,32 @@
                         'Layanan' => [['Pesan sekarang', url('/menu')], ['Pesanan saya', route('pesanan.index')], ...(auth()->check() ? [] : [['Daftar akun', route('daftar')]])],
                         'Bantuan' => [['Cara pesan', url('/').'#cara-pesan'], ['Cek status pendaftaran', route('status-pendaftaran')], auth()->check() ? ['Akun saya', route('akun')] : ['Masuk', route('login')]],
                     ] as $judul => $tautan)
-                        <div x-data="{ buka: matchMedia('(min-width: 48rem)').matches }" class="border-b border-zinc-800 md:border-0">
+                        <div x-data="{ buka: matchMedia('(min-width: 48rem)').matches }" class="border-b border-coklat-foreground/15 md:border-0">
                             <h2>
                                 <button type="button" x-on:click="buka = ! buka" x-bind:aria-expanded="buka.toString()"
-                                        class="flex min-h-11 w-full items-center justify-between text-left font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-kuning md:pointer-events-none">
+                                        class="flex min-h-11 w-full items-center justify-between text-left font-bold text-coklat-foreground outline-none focus-visible:ring-2 focus-visible:ring-kuning md:pointer-events-none">
                                     {{ $judul }}
                                     <x-icon name="chevron-down" class="transition-transform md:hidden" x-bind:class="buka && 'rotate-180'" />
                                 </button>
                             </h2>
                             <ul class="space-y-1 pb-4 text-sm md:block" x-bind:class="buka ? 'block' : 'hidden md:block'">
                                 @foreach ($tautan as [$label, $href])
-                                    <li><a href="{{ $href }}" class="inline-flex min-h-11 items-center outline-none hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-kuning">{{ $label }}</a></li>
+                                    <li><a href="{{ $href }}" class="inline-flex min-h-11 items-center outline-none hover:text-kuning hover:underline focus-visible:ring-2 focus-visible:ring-kuning">{{ $label }}</a></li>
                                 @endforeach
                             </ul>
                         </div>
                     @endforeach
 
                     <div class="pt-4 text-sm md:pt-0">
-                        <h2 class="flex min-h-11 items-center font-bold text-white">Kunjungi kami</h2>
-                        <address class="not-italic">Jl. Contoh No. 12, Bandung 40123<br><span class="text-xs text-zinc-400">Alamat contoh untuk demo</span></address>
-                        <p class="mt-2">Setiap hari <span class="font-semibold text-white tabular-nums">10.00 - 22.00</span> WIB</p>
+                        <h2 class="flex min-h-11 items-center font-bold text-coklat-foreground">Kunjungi kami</h2>
+                        <address class="not-italic">Jl. Contoh No. 12, Bandung 40123<br><span class="text-xs text-coklat-foreground/80">Alamat contoh untuk demo</span></address>
+                        <p class="mt-2">Setiap hari <span class="font-semibold text-coklat-foreground tabular-nums">10.00 - 22.00</span> WIB</p>
                         {{-- Akun media sosial contoh (proyek demo): tautan menuju situs platformnya. --}}
                         <ul class="mt-4 flex gap-2" aria-label="Media sosial Kriyuk (contoh)">
                             @foreach ([['Instagram', 'camera', 'https://www.instagram.com'], ['YouTube', 'play', 'https://www.youtube.com'], ['WhatsApp', 'message-circle', 'https://www.whatsapp.com']] as [$nama, $ikon, $href])
                                 <li>
                                     <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $nama }} Kriyuk (contoh, tab baru)"
-                                       class="flex size-11 items-center justify-center rounded-full bg-zinc-800 outline-none hover:bg-brand hover:text-white focus-visible:ring-2 focus-visible:ring-kuning">
+                                       class="flex size-11 items-center justify-center rounded-full bg-coklat-foreground/10 outline-none hover:bg-brand hover:text-white focus-visible:ring-2 focus-visible:ring-kuning">
                                         <x-icon :name="$ikon" class="size-5" />
                                     </a>
                                 </li>
@@ -187,12 +187,12 @@
                     </div>
                 </div>
 
-                <p class="mt-8 border-t border-zinc-800 pt-6 text-xs text-zinc-400">&copy; {{ date('Y') }} Kriyuk. Proyek uji kompetensi LSP. Semua data hanya untuk demo.</p>
+                <p class="mt-8 border-t border-coklat-foreground/15 pt-6 text-xs text-coklat-foreground/80">&copy; {{ date('Y') }} Kriyuk. Proyek uji kompetensi LSP. Semua data hanya untuk demo.</p>
             </div>
         </footer>
 
         {{-- Ruang untuk bar total mobile agar tidak menutupi akhir halaman. --}}
-        <div x-cloak x-show="$store.keranjang.jumlah > 0" class="h-16 bg-zinc-950 md:hidden" aria-hidden="true"></div>
+        <div x-cloak x-show="$store.keranjang.jumlah > 0" class="h-16 bg-coklat md:hidden" aria-hidden="true"></div>
     </div>
 
     {{-- Navigasi bawah, hanya mobile. Keranjang di tengah: tujuan animasi "terbang ke keranjang" di mobile. --}}

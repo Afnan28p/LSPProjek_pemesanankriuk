@@ -14,12 +14,12 @@
     // Hierarki (docs/DESAIN.md): brand (merah) untuk aksi utama, kuning untuk promo dan ajakan, outline untuk aksi lain.
     $varian = [
         'default' => 'border-transparent bg-primary text-primary-foreground hover:bg-primary/85',
-        'brand' => 'border-transparent bg-brand text-brand-foreground shadow-sm hover:bg-brand/90 hover:shadow-md',
+        'brand' => 'border-transparent bg-brand text-brand-foreground shadow-sm hover:bg-brand-hover hover:shadow-md',
         'kuning' => 'border-transparent bg-kuning text-kuning-foreground shadow-sm hover:bg-kuning/90 hover:shadow-md',
         'outline' => 'border-border bg-background hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
         'secondary' => 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
         'ghost' => 'border-transparent hover:bg-muted hover:text-foreground dark:hover:bg-muted/50',
-        'destructive' => 'border-transparent bg-destructive text-white shadow-sm hover:bg-destructive/90',
+        'destructive' => 'border-transparent bg-destructive text-white shadow-sm hover:bg-brand-hover',
         'link' => 'border-transparent text-primary decoration-1 underline-offset-3 hover:underline active:scale-none',
     ];
 

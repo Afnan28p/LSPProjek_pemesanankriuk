@@ -55,103 +55,122 @@
     --color-kuning: var(--accent-kuning);
     --color-kuning-foreground: var(--accent-kuning-foreground);
     --color-krem: var(--krem);
+    --color-coklat: var(--coklat);
+    --color-coklat-foreground: var(--coklat-foreground);
+    --color-brand-hover: var(--brand-hover);
 }
 
 /* ------------------------------------------------------------------
-   Token warna. Nilai oklch diambil dari acuan visual; --brand, --warning
-   adalah tambahan khusus Kriyuk.
+   Token warna (Langkah R2): palet diukur dari logo Kriyuk. Hex di bawah adalah sumber kebenaran.
+   Semua token lain diturunkan dari lima warna ini; rasio kontras ada di docs/DESAIN.md bagian "Identitas brand".
    ------------------------------------------------------------------ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.141 0.005 285.823);
-    --primary: oklch(0.141 0.005 285.823);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.141 0.005 285.823);
-    --muted: oklch(0.967 0.001 286.375);
-    --muted-foreground: oklch(0.552 0.016 285.938);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.141 0.005 285.823);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.141 0.005 285.823);
-    --accent: oklch(0.967 0.001 286.375);
-    --accent-foreground: oklch(0.21 0.006 285.885);
-    --border: oklch(0.92 0.004 286.32);
-    --line: color-mix(in oklab, var(--border) 64%, var(--background));
-    --input: oklch(0.92 0.004 286.32);
-    /* Cincin fokus: lebih gelap dari acuan (zinc-500, 4,8:1) agar indikator fokus lolos kontras 3:1. */
-    --ring: oklch(0.552 0.016 285.938);
-    /* Garis tepi kontrol formulir (input, textarea, select): --input/--border terlalu pucat (1,3:1) untuk batas kontrol. */
-    --control: oklch(0.62 0.015 286.067);
-    --info: oklch(0.623 0.214 259.815);
-    --success: oklch(0.723 0.219 149.579);
-    --destructive: oklch(0.577 0.245 27.325);
-    --surface: oklch(0.985 0 0);
-    --surface-foreground: oklch(0.141 0.005 285.823);
-    --selection: oklch(0.141 0.005 285.823);
-    --selection-foreground: oklch(0.985 0 0);
+    --merah: #d4132a;
+    --merah-gelap: #b30f23;
+    --coklat-brand: #52331b;
+    --kuning-brand: #ffc645;
+    --krem-brand: #fff8ec;
+    --putih: #ffffff;
 
-    /* Warna merek Kriyuk (Langkah R1): merah tomat hangat untuk aksi utama, kuning mustard untuk promo dan ajakan,
-       krem untuk latar section. Teks di atas kuning selalu gelap; teks di atas merah selalu putih (lolos AA). */
-    --brand: oklch(0.56 0.215 28);
-    --brand-foreground: oklch(1 0 0);
-    --accent-kuning: oklch(0.85 0.17 85);
-    --accent-kuning-foreground: oklch(0.21 0.02 60);
-    --krem: oklch(0.98 0.02 85);
-    --warning: oklch(0.769 0.188 70.08);
+    --background: var(--putih);
+    --foreground: var(--coklat-brand);
+    --primary: var(--coklat-brand);
+    --primary-foreground: var(--krem-brand);
+    --secondary: var(--krem-brand);
+    --secondary-foreground: var(--coklat-brand);
+    --muted: var(--krem-brand);
+    /* Teks sekunder: coklat 75% (5,2:1 di atas krem). 70% hanya 4,53:1, terlalu mepet ambang AA. */
+    --muted-foreground: color-mix(in srgb, var(--coklat-brand) 75%, var(--putih));
+    --card: var(--putih);
+    --card-foreground: var(--coklat-brand);
+    --popover: var(--putih);
+    --popover-foreground: var(--coklat-brand);
+    --accent: var(--krem-brand);
+    --accent-foreground: var(--coklat-brand);
+    --border: color-mix(in srgb, var(--coklat-brand) 14%, var(--putih));
+    --line: color-mix(in srgb, var(--coklat-brand) 10%, var(--putih));
+    --input: var(--border);
+    /* Garis tepi kontrol formulir perlu 3:1 terhadap latar: coklat 60% (3,5:1). */
+    --control: color-mix(in srgb, var(--coklat-brand) 60%, var(--putih));
+    --ring: color-mix(in srgb, var(--coklat-brand) 75%, var(--putih));
+    --info: #2f6fb8;
+    --success: #3f8f3a;
+    --destructive: var(--merah);
+    --surface: var(--krem-brand);
+    --surface-foreground: var(--coklat-brand);
+    --selection: var(--coklat-brand);
+    --selection-foreground: var(--krem-brand);
 
-    /* Varian "teks" untuk status: warna status mentah terlalu terang untuk teks kecil di atas latar putih
-       (kontras di bawah 4,5:1), jadi digelapkan. Dipakai untuk teks badge, pesan error, dan tombol destructive. */
-    --success-text: color-mix(in oklab, var(--success), black 60%);
-    --warning-text: color-mix(in oklab, var(--warning), black 60%);
-    --info-text: color-mix(in oklab, var(--info), black 35%);
-    --destructive-text: color-mix(in oklab, var(--destructive), black 20%);
-    --brand-text: color-mix(in oklab, var(--brand), black 20%);
+    /* Merah untuk aksi utama (teks putih 5,35:1), kuning untuk aksen (teks selalu coklat, 7,26:1), krem untuk section. */
+    --brand: var(--merah);
+    --brand-hover: var(--merah-gelap);
+    --brand-foreground: var(--putih);
+    --accent-kuning: var(--kuning-brand);
+    --accent-kuning-foreground: var(--coklat-brand);
+    --krem: var(--krem-brand);
+    /* Latar gelap bernuansa coklat (footer, sidebar admin, band gelap); teks di atasnya krem. */
+    --coklat: var(--coklat-brand);
+    --coklat-foreground: var(--krem-brand);
+    --warning: var(--kuning-brand);
+
+    /* Teks status (lolos AA di atas putih dan krem). Peringatan memakai coklat di atas latar kuning lembut. */
+    --success-text: color-mix(in srgb, var(--success), black 30%);
+    --warning-text: var(--coklat-brand);
+    --info-text: color-mix(in srgb, var(--info), black 15%);
+    --destructive-text: var(--merah);
+    --brand-text: var(--merah);
+
+    /* Bayangan hangat bernuansa coklat, hanya untuk kartu yang bisa diklik (kartu-angkat). */
+    --bayangan: 0 12px 28px -14px rgb(82 51 27 / 0.35);
 }
 
 .dark {
-    --background: oklch(0.141 0.005 285.823);
-    --foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.141 0.005 285.823);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.274 0.006 286.033);
-    --muted-foreground: oklch(0.705 0.015 286.067);
-    --card: oklch(0.21 0.006 285.885);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.21 0.006 285.885);
-    --popover-foreground: oklch(0.985 0 0);
-    --accent: oklch(0.274 0.006 286.033);
-    --accent-foreground: oklch(0.985 0 0);
-    --border: oklch(0.274 0.006 286.033);
-    --input: lab(100% 0 0 / 0.15);
-    --ring: oklch(0.552 0.016 285.938);
-    --control: oklch(0.5 0.016 286.067);
-    --info: oklch(0.623 0.214 259.815);
-    --success: oklch(0.723 0.219 149.579);
-    --destructive: oklch(0.505 0.213 27.518);
-    --surface: oklch(0.21 0.006 285.885);
-    --surface-foreground: oklch(0.985 0 0);
-    --selection: oklch(0.985 0 0);
-    --selection-foreground: oklch(0.141 0.005 285.823);
+    --background: #1c120a;
+    --foreground: var(--krem-brand);
+    --primary: var(--krem-brand);
+    --primary-foreground: #1c120a;
+    --secondary: #2a1b10;
+    --secondary-foreground: var(--krem-brand);
+    --muted: #2a1b10;
+    --muted-foreground: color-mix(in srgb, var(--krem-brand) 72%, #1c120a);
+    --card: #2a1b10;
+    --card-foreground: var(--krem-brand);
+    --popover: #2a1b10;
+    --popover-foreground: var(--krem-brand);
+    --accent: #2a1b10;
+    --accent-foreground: var(--krem-brand);
+    --border: color-mix(in srgb, var(--krem-brand) 14%, #1c120a);
+    --line: color-mix(in srgb, var(--krem-brand) 10%, #1c120a);
+    --input: var(--border);
+    --control: color-mix(in srgb, var(--krem-brand) 45%, #1c120a);
+    --ring: color-mix(in srgb, var(--krem-brand) 70%, #1c120a);
+    --info: #6ea8e8;
+    --success: #7cc46f;
+    --destructive: var(--merah);
+    --surface: #2a1b10;
+    --surface-foreground: var(--krem-brand);
+    --selection: var(--krem-brand);
+    --selection-foreground: #1c120a;
 
-    /* --line tidak ditulis ulang: rumusnya di :root otomatis memakai --border dan --background versi dark. */
-    /* Sedikit lebih terang dari mode light, tetapi dibatasi agar teks putih di atasnya tetap lolos kontras AA (4,59:1). */
-    --brand: oklch(0.58 0.215 28);
-    --brand-foreground: oklch(1 0 0);
-    --accent-kuning: oklch(0.84 0.16 85);
-    --accent-kuning-foreground: oklch(0.21 0.02 60);
-    /* Krem versi gelap: zinc hangat sedikit lebih terang dari latar, supaya section tetap terasa hangat. */
-    --krem: oklch(0.19 0.012 60);
-    --warning: oklch(0.828 0.189 84.429);
+    /* Isian tombol tetap #D4132A (teks putih 5,35:1). Teks merah di latar gelap memakai merah yang lebih terang:
+       #EE4A5D lolos 4,5:1 di atas latar (#1C120A) maupun kartu (#2A1B10); #E8394D hanya 4,06:1 di atas kartu. */
+    --brand: var(--merah);
+    --brand-hover: var(--merah-gelap);
+    --brand-foreground: var(--putih);
+    --accent-kuning: var(--kuning-brand);
+    --accent-kuning-foreground: var(--coklat-brand);
+    --krem: #2a1b10;
+    --coklat: #120b06;
+    --coklat-foreground: var(--krem-brand);
+    --warning: var(--kuning-brand);
 
-    /* Teks status di dark: success dan warning sudah lolos AA di atas latar gelap. Info (biru) hanya 4,2:1 di atas kartu (latar lebih terang + tint badge), jadi dicampur putih; merah juga lebih terang. */
     --success-text: var(--success);
-    --warning-text: var(--warning);
-    --info-text: color-mix(in oklab, var(--info), white 25%);
-    --destructive-text: oklch(0.704 0.191 22.216);
-    --brand-text: oklch(0.704 0.191 22.216);
+    --warning-text: var(--kuning-brand);
+    --info-text: var(--info);
+    --destructive-text: #ee4a5d;
+    --brand-text: #ee4a5d;
+
+    --bayangan: 0 12px 28px -14px rgb(0 0 0 / 0.6);
 }
 
 /* ------------------------------------------------------------------
@@ -394,7 +413,7 @@
     transition: transform 200ms ease, box-shadow 200ms ease;
     &:hover {
         transform: translateY(-3px);
-        box-shadow: 0 10px 24px -12px oklch(0.3 0.05 40 / 0.35);
+        box-shadow: var(--bayangan);
     }
     & [data-zoom] {
         transition: transform 300ms ease;
