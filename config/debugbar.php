@@ -16,7 +16,7 @@ return [
      |
      */
 
-    // Kriuk: aktif HANYA bila APP_ENV=local DAN APP_DEBUG=true. Paket ini sengaja hanya ada di require-dev (tidak terpasang
+    // Kriyuk: aktif HANYA bila APP_ENV=local DAN APP_DEBUG=true. Paket ini sengaja hanya ada di require-dev (tidak terpasang
     // di produksi dengan `composer install --no-dev`), karena debugbar menampilkan query SQL, session, dan konfigurasi.
     // DEBUGBAR_ENABLED=false mematikannya sementara (misalnya saat uji otomatis di browser).
     'enabled' => env('DEBUGBAR_ENABLED', env('APP_ENV') === 'local' && filter_var(env('APP_DEBUG', false), FILTER_VALIDATE_BOOL)),

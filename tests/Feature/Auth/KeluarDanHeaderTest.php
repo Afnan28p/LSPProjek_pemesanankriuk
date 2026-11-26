@@ -76,11 +76,11 @@ class KeluarDanHeaderTest extends TestCase
 
     public function test_header_admin_menampilkan_nama_dan_tombol_keluar_form_post(): void
     {
-        $this->actingAs(User::factory()->admin()->create(['name' => 'Admin Kriuk']))
+        $this->actingAs(User::factory()->admin()->create(['name' => 'Admin Kriyuk']))
             ->get('/admin')
             ->assertOk()
             ->assertSee('Ringkasan')
-            ->assertSee('Admin Kriuk')
+            ->assertSee('Admin Kriyuk')
             ->assertSee('action="'.route('logout').'"', false)
             ->assertSee('Keluar');
     }
@@ -94,6 +94,6 @@ class KeluarDanHeaderTest extends TestCase
 
     public function test_daftar_menu_bisa_dibuka_tamu(): void
     {
-        $this->get('/menu')->assertOk()->assertSee('Menu Kriuk');
+        $this->get('/menu')->assertOk()->assertSee('Menu Kriyuk');
     }
 }

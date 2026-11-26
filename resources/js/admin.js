@@ -134,7 +134,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
                 if (naik > 0) {
                     const url = new URL(TUJUAN[kunci], window.location.origin).href;
 
-                    window.toast(PESAN[kunci](naik), 'info', { getar: true, aksi: { label: 'Buka', url }, sistem: { judul: 'Kriuk admin', url } });
+                    window.toast(PESAN[kunci](naik), 'info', { getar: true, aksi: { label: 'Buka', url }, sistem: { judul: 'Kriyuk admin', url } });
                 }
             }
 

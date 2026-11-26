@@ -20,7 +20,7 @@ class VerifikasiAkunTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriuk']);
+        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriyuk']);
     }
 
     protected function tearDown(): void
@@ -205,7 +205,7 @@ class VerifikasiAkunTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)->get('/admin/akun?status=ditolak')
-            ->assertSee('Oleh Admin Kriuk')
+            ->assertSee('Oleh Admin Kriyuk')
             ->assertSee('Alasan: Nomor HP tidak dapat dihubungi.');
     }
 

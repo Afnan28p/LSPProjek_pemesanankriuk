@@ -54,7 +54,7 @@ class MenuSeeder extends Seeder
     private function tulisDaftarFoto(array $daftar): void
     {
         $baris = [
-            'DAFTAR FOTO MENU KRIUK',
+            'DAFTAR FOTO MENU KRIYUK',
             '',
             'Isi folder ini dengan foto menu. Nama file harus persis seperti di bawah.',
             '- Format JPG, rasio 4:3 (misalnya 1200 x 900 px), ukuran di bawah 2 MB.',
@@ -79,20 +79,20 @@ class MenuSeeder extends Seeder
     {
         return [
             // Ayam goreng
-            ['ayam-goreng', 'Ayam Kriuk Original 2 pcs', 'Dua potong ayam goreng tepung dengan bumbu original.', 28000, true, true],
-            ['ayam-goreng', 'Ayam Kriuk Pedas 2 pcs', 'Dua potong ayam goreng tepung dengan lapisan bumbu cabai.', 29000, false, true],
-            ['ayam-goreng', 'Sayap Kriuk 6 pcs', 'Enam potong sayap ayam goreng tepung dengan bumbu original.', 32000, false, true],
+            ['ayam-goreng', 'Ayam Kriyuk Original 2 pcs', 'Dua potong ayam goreng tepung dengan bumbu original.', 28000, true, true],
+            ['ayam-goreng', 'Ayam Kriyuk Pedas 2 pcs', 'Dua potong ayam goreng tepung dengan lapisan bumbu cabai.', 29000, false, true],
+            ['ayam-goreng', 'Sayap Kriyuk 6 pcs', 'Enam potong sayap ayam goreng tepung dengan bumbu original.', 32000, false, true],
 
             // Burger
-            ['burger', 'Kriuk Burger Original', 'Roti burger dengan fillet ayam goreng tepung, selada, dan saus mayones.', 24000, true, true],
-            ['burger', 'Kriuk Burger Pedas', 'Roti burger dengan fillet ayam goreng tepung, selada, dan saus sambal.', 26000, true, true],
-            ['burger', 'Double Kriuk Burger', 'Roti burger dengan dua fillet ayam goreng tepung, keju, selada, dan saus mayones.', 38000, false, true],
+            ['burger', 'Kriyuk Burger Original', 'Roti burger dengan fillet ayam goreng tepung, selada, dan saus mayones.', 24000, true, true],
+            ['burger', 'Kriyuk Burger Pedas', 'Roti burger dengan fillet ayam goreng tepung, selada, dan saus sambal.', 26000, true, true],
+            ['burger', 'Double Kriyuk Burger', 'Roti burger dengan dua fillet ayam goreng tepung, keju, selada, dan saus mayones.', 38000, false, true],
 
             // Paket hemat
-            ['paket-hemat', 'Paket Kriuk Hemat 1 (nasi + ayam + es teh)', 'Satu potong ayam goreng tepung, nasi putih, dan es teh manis.', 25000, true, true],
-            ['paket-hemat', 'Paket Kriuk Hemat 2 (nasi + 2 ayam + es teh)', 'Dua potong ayam goreng tepung, nasi putih, dan es teh manis.', 35000, false, true],
-            ['paket-hemat', 'Paket Burger Kriuk (burger + kentang + es teh)', 'Kriuk Burger Original, kentang goreng, dan es teh manis.', 42000, false, true],
-            ['paket-hemat', 'Paket Keluarga Kriuk (8 ayam + 4 nasi)', 'Delapan potong ayam goreng tepung dan empat porsi nasi putih untuk berbagi.', 65000, false, true],
+            ['paket-hemat', 'Paket Kriyuk Hemat 1 (nasi + ayam + es teh)', 'Satu potong ayam goreng tepung, nasi putih, dan es teh manis.', 25000, true, true],
+            ['paket-hemat', 'Paket Kriyuk Hemat 2 (nasi + 2 ayam + es teh)', 'Dua potong ayam goreng tepung, nasi putih, dan es teh manis.', 35000, false, true],
+            ['paket-hemat', 'Paket Burger Kriyuk (burger + kentang + es teh)', 'Kriyuk Burger Original, kentang goreng, dan es teh manis.', 42000, false, true],
+            ['paket-hemat', 'Paket Keluarga Kriyuk (8 ayam + 4 nasi)', 'Delapan potong ayam goreng tepung dan empat porsi nasi putih untuk berbagi.', 65000, false, true],
 
             // Rice bowl
             ['rice-bowl', 'Rice Bowl Ayam Sambal Matah', 'Nasi putih dengan potongan ayam goreng tepung dan sambal matah.', 27000, true, true],

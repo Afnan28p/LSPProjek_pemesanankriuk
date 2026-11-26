@@ -15,7 +15,7 @@ class LayoutTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Ayam kriuk, panas dari dapur.')
+            ->assertSee('Ayam kriyuk, panas dari dapur.')
             ->assertSee('Navigasi utama', false)
             ->assertSee('Navigasi bawah', false)
             ->assertSee('Keranjang belanja, 0 item', false);

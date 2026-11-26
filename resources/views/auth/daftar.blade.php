@@ -1,5 +1,5 @@
 <x-layouts.auth title="Daftar akun">
-    <h1 class="text-xl font-semibold tracking-tight">Daftar akun Kriuk</h1>
+    <h1 class="text-xl font-semibold tracking-tight">Daftar akun Kriyuk</h1>
     <p class="mt-1 text-sm text-muted-foreground">
         Daftar dulu, admin kami memverifikasi akunmu biasanya dalam hitungan jam. Setelah diterima, kamu bisa langsung memesan.
     </p>

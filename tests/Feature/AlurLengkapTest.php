@@ -47,8 +47,8 @@ class AlurLengkapTest extends TestCase
 
     public function test_alur_lengkap_daftar_sampai_pesanan_selesai_dengan_pembayaran_ditolak_lalu_diunggah_ulang(): void
     {
-        $admin = User::factory()->admin()->create(['name' => 'Admin Kriuk', 'email' => 'admin@kriuk.test']);
-        $ayam = Menu::factory()->for(Kategori::factory()->create(['nama' => 'Ayam goreng']))->create(['nama' => 'Ayam Kriuk', 'harga' => 28000]);
+        $admin = User::factory()->admin()->create(['name' => 'Admin Kriyuk', 'email' => 'admin@kriuk.test']);
+        $ayam = Menu::factory()->for(Kategori::factory()->create(['nama' => 'Ayam goreng']))->create(['nama' => 'Ayam Kriyuk', 'harga' => 28000]);
         $teh = Menu::factory()->for($ayam->kategori)->create(['nama' => 'Es Teh Manis', 'harga' => 10000]);
 
         // 1. PELANGGAN: daftar akun, lalu cek status pendaftaran (menunggu) dan belum bisa masuk.
@@ -69,7 +69,7 @@ class AlurLengkapTest extends TestCase
 
         // 3. PELANGGAN: masuk, memilih menu, mengisi keranjang, checkout.
         $this->sebagai(null)->post('/masuk', ['email' => 'budi@kriuk.test', 'password' => 'rahasia123'])->assertRedirect(route('menu'));
-        $this->get('/menu')->assertOk()->assertSee('Ayam Kriuk');
+        $this->get('/menu')->assertOk()->assertSee('Ayam Kriyuk');
         $this->postJson('/keranjang/tambah', ['menu_id' => $ayam->id, 'jumlah' => 2])->assertOk()->assertJsonPath('keranjang.total', 56000);
         $this->postJson('/keranjang/tambah', ['menu_id' => $teh->id])->assertOk()->assertJsonPath('keranjang.total', 66000);
 

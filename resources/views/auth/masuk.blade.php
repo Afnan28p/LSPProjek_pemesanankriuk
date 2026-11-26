@@ -1,5 +1,5 @@
 <x-layouts.auth title="Masuk">
-    <h1 class="text-xl font-semibold tracking-tight">Masuk ke akun Kriuk</h1>
+    <h1 class="text-xl font-semibold tracking-tight">Masuk ke akun Kriyuk</h1>
     <p class="mt-1 text-sm text-muted-foreground">Masuk untuk memesan menu dan memantau status pesananmu.</p>
 
     {{-- Kredensial benar tetapi akun belum diterima: jelaskan statusnya dan arahkan ke halaman cek status. --}}

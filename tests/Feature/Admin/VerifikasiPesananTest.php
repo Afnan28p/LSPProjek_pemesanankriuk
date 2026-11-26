@@ -27,7 +27,7 @@ class VerifikasiPesananTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriuk']);
+        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriyuk']);
         $this->budi = User::factory()->create(['name' => 'Budi Santoso', 'no_hp' => '081234567801', 'email' => 'budi@contoh.com']);
     }
 
@@ -204,14 +204,14 @@ class VerifikasiPesananTest extends TestCase
 
     public function test_detail_menampilkan_pelanggan_item_total_tipe_catatan_dan_timeline(): void
     {
-        $menu = Menu::factory()->for(Kategori::factory())->create(['nama' => 'Ayam Kriuk', 'harga' => 28000]);
+        $menu = Menu::factory()->for(Kategori::factory())->create(['nama' => 'Ayam Kriyuk', 'harga' => 28000]);
         $p = Pesanan::factory()->for($this->budi, 'user')->denganDetail([[$menu, 2]])->create(['catatan' => 'Tanpa sambal', 'tipe_layanan' => 'take_away']);
 
         $this->sebagaiAdmin()->get(route('admin.pesanan.show', $p))
             ->assertOk()
             ->assertSee($p->kode)
             ->assertSee('Budi Santoso')->assertSee('081234567801')->assertSee('budi@contoh.com')
-            ->assertSee('Ayam Kriuk')->assertSee('Rp 28.000')->assertSee('Rp 56.000')
+            ->assertSee('Ayam Kriyuk')->assertSee('Rp 28.000')->assertSee('Rp 56.000')
             ->assertSee('Bawa pulang')->assertSee('Tanpa sambal')
             ->assertSee('Perkembangan pesanan')->assertSee('Pesanan dikirim')
             ->assertSee('Terima pesanan')->assertSee('Tolak pesanan')

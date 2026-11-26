@@ -47,7 +47,7 @@ class BerandaTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Ayam kriuk, panas dari dapur.')
+            ->assertSee('Ayam kriyuk, panas dari dapur.')
             ->assertSee('10.00 - 22.00 WIB')
             ->assertSee('siap dalam 15 menit')
             ->assertSee('Lihat menu')
@@ -71,20 +71,20 @@ class BerandaTest extends TestCase
     public function test_menu_populer_hanya_menampilkan_yang_populer_dan_tersedia(): void
     {
         $kategori = Kategori::factory()->create(['nama' => 'Burger']);
-        Menu::factory()->populer()->for($kategori)->create(['nama' => 'Kriuk Burger Pedas', 'harga' => 26000]);
+        Menu::factory()->populer()->for($kategori)->create(['nama' => 'Kriyuk Burger Pedas', 'harga' => 26000]);
         Menu::factory()->populer()->habis()->for($kategori)->create(['nama' => 'Burger Habis']);
         Menu::factory()->for($kategori)->create(['nama' => 'Burger Biasa Saja']);
         Menu::factory()->populer()->for($kategori)->create(['nama' => 'Burger Dihapus'])->delete();
 
         $this->get('/')
             ->assertSee('Menu favorit')
-            ->assertSee('Kriuk Burger Pedas')
+            ->assertSee('Kriyuk Burger Pedas')
             ->assertSee('Rp 26.000')
             ->assertSee('Burger')
             ->assertDontSee('Burger Habis')
             ->assertDontSee('Burger Biasa Saja')
             ->assertDontSee('Burger Dihapus')
-            ->assertSee('aria-label="Tambah Kriuk Burger Pedas ke keranjang"', false);
+            ->assertSee('aria-label="Tambah Kriyuk Burger Pedas ke keranjang"', false);
     }
 
     public function test_jumlah_menu_populer_tampil_sebagai_sup_dan_dibatasi_enam(): void
@@ -161,7 +161,7 @@ class BerandaTest extends TestCase
     {
         $this->get('/')->assertSeeInOrder([
             'aria-roledescription="carousel"', 'Promo menarik', 'Menu favorit', 'Mau makan apa hari ini?', 'Cara pesan',
-            'Pesan dari meja atau bawa pulang, tanpa antre.', 'Datang langsung ke Kriuk',
+            'Pesan dari meja atau bawa pulang, tanpa antre.', 'Datang langsung ke Kriyuk',
         ], false);
     }
 
@@ -197,7 +197,7 @@ class BerandaTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertDontSee('<video', false)
-            ->assertSee('aria-label="Foto Kriuk belum tersedia"', false);
+            ->assertSee('aria-label="Foto Kriyuk belum tersedia"', false);
     }
 
     public function test_hanya_poster_menampilkan_gambar_bukan_video(): void
@@ -209,7 +209,7 @@ class BerandaTest extends TestCase
 
         $this->get('/')
             ->assertSee('images/hero-poster.jpg', false)
-            ->assertSee('alt="Ayam goreng kriuk yang baru diangkat dari wajan"', false)
+            ->assertSee('alt="Ayam goreng kriyuk yang baru diangkat dari wajan"', false)
             ->assertDontSee('<video', false);
     }
 

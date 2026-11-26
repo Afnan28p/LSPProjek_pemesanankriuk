@@ -26,7 +26,7 @@
             ['info', 'Status informasi'],
             ['warning', 'Status perhatian'],
             ['destructive', 'Status gagal atau hapus'],
-            ['brand', 'Aksen merah Kriuk'],
+            ['brand', 'Aksen merah Kriyuk'],
             ['brand-foreground', 'Teks di atas brand'],
             ['selection', 'Latar teks terblok'],
             ['selection-foreground', 'Teks terblok'],
@@ -38,7 +38,7 @@
         {{-- Judul --}}
         <header class="screen-line-bottom px-4 py-10 sm:px-8">
             <p class="font-mono text-sm text-muted-foreground">/_desain &middot; hanya aktif saat APP_ENV=local</p>
-            <h1 class="mt-2 text-3xl font-semibold tracking-tight text-balance">Token desain Kriuk</h1>
+            <h1 class="mt-2 text-3xl font-semibold tracking-tight text-balance">Token desain Kriyuk</h1>
             <p class="mt-3 max-w-xl text-pretty text-muted-foreground">
                 Halaman ini hanya untuk memeriksa warna, font, dan utility CSS dalam mode terang dan gelap.
                 Pilihan tema diatur lewat tombol tema di header.
@@ -72,10 +72,10 @@
             <div class="mt-6 space-y-6">
                 <div>
                     <p class="font-mono text-xs text-muted-foreground">Geist Sans, tebal 400 sampai 700</p>
-                    <p class="mt-1 text-lg font-normal">Ayam Kriuk Original, 2 potong, nasi, dan es teh</p>
-                    <p class="text-lg font-medium">Ayam Kriuk Original, 2 potong, nasi, dan es teh</p>
-                    <p class="text-lg font-semibold">Ayam Kriuk Original, 2 potong, nasi, dan es teh</p>
-                    <p class="text-lg font-bold">Ayam Kriuk Original, 2 potong, nasi, dan es teh</p>
+                    <p class="mt-1 text-lg font-normal">Ayam Kriyuk Original, 2 potong, nasi, dan es teh</p>
+                    <p class="text-lg font-medium">Ayam Kriyuk Original, 2 potong, nasi, dan es teh</p>
+                    <p class="text-lg font-semibold">Ayam Kriyuk Original, 2 potong, nasi, dan es teh</p>
+                    <p class="text-lg font-bold">Ayam Kriyuk Original, 2 potong, nasi, dan es teh</p>
                 </div>
                 <div>
                     <p class="font-mono text-xs text-muted-foreground">Geist Mono dengan angka nol bergaris (zero) dan tabular-nums</p>
@@ -251,7 +251,7 @@
                         </x-field>
 
                         <div class="sm:col-span-2">
-                            <x-checkbox name="setuju" checked>Saya setuju dengan ketentuan pemesanan Kriuk.</x-checkbox>
+                            <x-checkbox name="setuju" checked>Saya setuju dengan ketentuan pemesanan Kriyuk.</x-checkbox>
                         </div>
                     </form>
                 </div>
@@ -341,7 +341,7 @@
         <x-slot:title>Menu populer</x-slot:title>
         <x-slot:sup>3</x-slot:sup>
         <x-slot:description>x-panel: slot title, sup, description, dan isi bawaan. Tiga menu paling sering dipesan minggu ini.</x-slot:description>
-        <p class="text-sm text-muted-foreground">Ayam Kriuk Original, Burger Kriuk, dan Es Teh Lemon.</p>
+        <p class="text-sm text-muted-foreground">Ayam Kriyuk Original, Burger Kriyuk, dan Es Teh Lemon.</p>
     </x-panel>
 
     <div class="border-x border-line">
@@ -385,15 +385,15 @@
             </div>
         </section>
 
-        <x-modal name="detail-menu" title="Ayam Kriuk Original" description="Dua potong ayam goreng tepung renyah dengan nasi hangat.">
-            <x-image-placeholder name="Ayam Kriuk Original" />
+        <x-modal name="detail-menu" title="Ayam Kriyuk Original" description="Dua potong ayam goreng tepung renyah dengan nasi hangat.">
+            <x-image-placeholder name="Ayam Kriyuk Original" />
             <p class="mt-3 flex items-center justify-between"><span class="text-muted-foreground">Harga</span> <x-price :value="25000" /></p>
             <x-slot:footer>
                 <x-button variant="brand" x-on:click="window.toast('Ditambahkan ke keranjang.', 'success'); $dispatch('modal-tutup', 'detail-menu')"><x-icon name="shopping-bag" />Tambah</x-button>
             </x-slot:footer>
         </x-modal>
 
-        <x-modal name="hapus-menu" confirm tone="destructive" title="Hapus menu Ayam Kriuk Original?" description="Menu akan disembunyikan dari katalog. Riwayat pesanan lama tetap aman." confirm-label="Ya, hapus" cancel-label="Batal" />
+        <x-modal name="hapus-menu" confirm tone="destructive" title="Hapus menu Ayam Kriyuk Original?" description="Menu akan disembunyikan dari katalog. Riwayat pesanan lama tetap aman." confirm-label="Ya, hapus" cancel-label="Batal" />
 
         <footer class="screen-line-top px-4 py-6 text-sm text-muted-foreground sm:px-8">
             Coba blok teks ini untuk melihat selection terbalik: latar mengikuti warna teks.

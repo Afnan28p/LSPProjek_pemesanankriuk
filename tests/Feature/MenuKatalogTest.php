@@ -41,14 +41,14 @@ class MenuKatalogTest extends TestCase
 
     public function test_katalog_bisa_dibuka_tamu_dan_menampilkan_semua_menu(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original');
-        $this->menu($this->burger, 'Kriuk Burger Pedas');
+        $this->menu($this->ayam, 'Ayam Kriyuk Original');
+        $this->menu($this->burger, 'Kriyuk Burger Pedas');
 
         $this->get('/menu')
             ->assertOk()
-            ->assertSee('Menu Kriuk')
-            ->assertSee('Ayam Kriuk Original')
-            ->assertSee('Kriuk Burger Pedas')
+            ->assertSee('Menu Kriyuk')
+            ->assertSee('Ayam Kriyuk Original')
+            ->assertSee('Kriyuk Burger Pedas')
             ->assertSee('2')
             ->assertSee('menu ditemukan');
     }
@@ -65,12 +65,12 @@ class MenuKatalogTest extends TestCase
 
     public function test_filter_kategori_hanya_menampilkan_menu_kategori_itu(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original');
-        $this->menu($this->burger, 'Kriuk Burger Pedas');
+        $this->menu($this->ayam, 'Ayam Kriyuk Original');
+        $this->menu($this->burger, 'Kriyuk Burger Pedas');
 
         $this->get('/menu?kategori=burger')
-            ->assertSee('Kriuk Burger Pedas')
-            ->assertDontSee('Ayam Kriuk Original');
+            ->assertSee('Kriyuk Burger Pedas')
+            ->assertDontSee('Ayam Kriyuk Original');
 
         $this->assertStringContainsString('menu ditemukan di Burger', $this->teks('/menu?kategori=burger'));
     }
@@ -94,47 +94,47 @@ class MenuKatalogTest extends TestCase
 
     public function test_kategori_tidak_dikenal_dianggap_tanpa_filter(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original');
-        $this->menu($this->burger, 'Kriuk Burger Pedas');
+        $this->menu($this->ayam, 'Ayam Kriyuk Original');
+        $this->menu($this->burger, 'Kriyuk Burger Pedas');
 
         $this->get('/menu?kategori=tidak-ada')
-            ->assertSee('Ayam Kriuk Original')->assertSee('Kriuk Burger Pedas');
+            ->assertSee('Ayam Kriyuk Original')->assertSee('Kriyuk Burger Pedas');
 
-        $this->get('/menu?kategori[]=burger')->assertOk()->assertSee('Ayam Kriuk Original');
+        $this->get('/menu?kategori[]=burger')->assertOk()->assertSee('Ayam Kriyuk Original');
     }
 
     // ---- pencarian -----------------------------------------------------------------------------
 
     public function test_cari_berdasarkan_nama_tanpa_peduli_huruf_besar_kecil(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original');
-        $this->menu($this->burger, 'Kriuk Burger Pedas');
+        $this->menu($this->ayam, 'Ayam Kriyuk Original');
+        $this->menu($this->burger, 'Kriyuk Burger Pedas');
 
         $this->get('/menu?q=BURGER')
-            ->assertSee('Kriuk Burger Pedas')->assertDontSee('Ayam Kriuk Original')
+            ->assertSee('Kriyuk Burger Pedas')->assertDontSee('Ayam Kriyuk Original')
             ->assertSee('untuk &ldquo;BURGER&rdquo;', false);
     }
 
     public function test_pencarian_digabung_dengan_filter_kategori(): void
     {
-        $this->menu($this->ayam, 'Kriuk Ayam Pedas');
-        $this->menu($this->burger, 'Kriuk Burger Pedas');
+        $this->menu($this->ayam, 'Kriyuk Ayam Pedas');
+        $this->menu($this->burger, 'Kriyuk Burger Pedas');
 
         $this->get('/menu?kategori=burger&q=pedas')
-            ->assertSee('Kriuk Burger Pedas')->assertDontSee('Kriuk Ayam Pedas');
+            ->assertSee('Kriyuk Burger Pedas')->assertDontSee('Kriyuk Ayam Pedas');
     }
 
     public function test_karakter_pencarian_sql_dianggap_huruf_biasa(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original');
+        $this->menu($this->ayam, 'Ayam Kriyuk Original');
 
-        $this->get('/menu?q=%25')->assertDontSee('Ayam Kriuk Original')->assertSee('Tidak ada menu yang cocok');
-        $this->get('/menu?q=_')->assertDontSee('Ayam Kriuk Original');
+        $this->get('/menu?q=%25')->assertDontSee('Ayam Kriyuk Original')->assertSee('Tidak ada menu yang cocok');
+        $this->get('/menu?q=_')->assertDontSee('Ayam Kriyuk Original');
     }
 
     public function test_pencarian_tanpa_hasil_menampilkan_empty_state_dengan_tombol_hapus_filter(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original');
+        $this->menu($this->ayam, 'Ayam Kriyuk Original');
 
         $this->get('/menu?kategori=ayam-goreng&q=sushi')
             ->assertSee('Tidak ada menu yang cocok')
@@ -203,14 +203,14 @@ class MenuKatalogTest extends TestCase
 
     public function test_tombol_tambah_membawa_atribut_data_untuk_keranjang(): void
     {
-        $menu = $this->menu($this->burger, 'Kriuk Burger Pedas', 26000);
+        $menu = $this->menu($this->burger, 'Kriyuk Burger Pedas', 26000);
 
         $this->get('/menu')
             ->assertSee('data-aksi="tambah-keranjang"', false)
             ->assertSee('data-menu-id="'.$menu->id.'"', false)
-            ->assertSee('data-menu-nama="Kriuk Burger Pedas"', false)
+            ->assertSee('data-menu-nama="Kriyuk Burger Pedas"', false)
             ->assertSee('data-menu-harga="26000"', false)
-            ->assertSee('aria-label="Tambah Kriuk Burger Pedas ke keranjang"', false);
+            ->assertSee('aria-label="Tambah Kriyuk Burger Pedas ke keranjang"', false);
     }
 
     public function test_badge_populer_hanya_untuk_menu_populer(): void
@@ -225,7 +225,7 @@ class MenuKatalogTest extends TestCase
 
     public function test_harga_ditampilkan_mono_dengan_angka_tabular(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original', 28000);
+        $this->menu($this->ayam, 'Ayam Kriyuk Original', 28000);
 
         $this->get('/menu')
             ->assertSee('Rp 28.000')
@@ -234,7 +234,7 @@ class MenuKatalogTest extends TestCase
 
     public function test_deskripsi_dipotong_dua_baris(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original', 28000, ['deskripsi' => 'Dua potong ayam goreng tepung dengan bumbu original.']);
+        $this->menu($this->ayam, 'Ayam Kriyuk Original', 28000, ['deskripsi' => 'Dua potong ayam goreng tepung dengan bumbu original.']);
 
         $this->get('/menu')->assertSee('line-clamp-2', false)->assertSee('Dua potong ayam goreng tepung dengan bumbu original.');
     }
@@ -257,7 +257,7 @@ class MenuKatalogTest extends TestCase
 
     public function test_modal_detail_ada_dan_judul_kartu_membukanya_dengan_data_lengkap(): void
     {
-        $this->menu($this->burger, 'Kriuk Burger Pedas', 26000, ['deskripsi' => 'Roti burger dengan fillet ayam goreng tepung dan saus sambal.']);
+        $this->menu($this->burger, 'Kriyuk Burger Pedas', 26000, ['deskripsi' => 'Roti burger dengan fillet ayam goreng tepung dan saus sambal.']);
 
         $html = $this->get('/menu')
             ->assertSee('aria-labelledby="modal-detail-menu-judul"', false)
@@ -330,8 +330,8 @@ class MenuKatalogTest extends TestCase
 
     public function test_pelanggan_yang_login_juga_bisa_membuka_katalog(): void
     {
-        $this->menu($this->ayam, 'Ayam Kriuk Original');
+        $this->menu($this->ayam, 'Ayam Kriyuk Original');
 
-        $this->actingAs(User::factory()->create())->get('/menu')->assertOk()->assertSee('Ayam Kriuk Original');
+        $this->actingAs(User::factory()->create())->get('/menu')->assertOk()->assertSee('Ayam Kriyuk Original');
     }
 }

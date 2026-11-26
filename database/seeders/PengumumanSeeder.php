@@ -28,8 +28,8 @@ class PengumumanSeeder extends Seeder
             [
                 // Contoh pengumuman dengan video YouTube (tautan contoh).
                 'judul' => 'Jam buka selama libur akhir tahun',
-                'ringkasan' => 'Jadwal buka Kriuk pada 24 Desember 2026 sampai 2 Januari 2027.',
-                'isi' => "Selama libur akhir tahun, Kriuk buka setiap hari pukul 10.00 sampai 22.00 WIB.\n\nPada 25 Desember 2026 dan 1 Januari 2027 kami buka mulai pukul 12.00 WIB. Pesanan terakhir diterima 30 menit sebelum tutup.",
+                'ringkasan' => 'Jadwal buka Kriyuk pada 24 Desember 2026 sampai 2 Januari 2027.',
+                'isi' => "Selama libur akhir tahun, Kriyuk buka setiap hari pukul 10.00 sampai 22.00 WIB.\n\nPada 25 Desember 2026 dan 1 Januari 2027 kami buka mulai pukul 12.00 WIB. Pesanan terakhir diterima 30 menit sebelum tutup.",
                 'video_url' => 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
                 'diterbitkan_pada' => now()->subDays(2),
             ],

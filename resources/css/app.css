@@ -59,7 +59,7 @@
 
 /* ------------------------------------------------------------------
    Token warna. Nilai oklch diambil dari acuan visual; --brand, --warning
-   adalah tambahan khusus Kriuk.
+   adalah tambahan khusus Kriyuk.
    ------------------------------------------------------------------ */
 :root {
     --background: oklch(1 0 0);
@@ -91,7 +91,7 @@
     --selection: oklch(0.141 0.005 285.823);
     --selection-foreground: oklch(0.985 0 0);
 
-    /* Warna merek Kriuk (Langkah R1): merah tomat hangat untuk aksi utama, kuning mustard untuk promo dan ajakan,
+    /* Warna merek Kriyuk (Langkah R1): merah tomat hangat untuk aksi utama, kuning mustard untuk promo dan ajakan,
        krem untuk latar section. Teks di atas kuning selalu gelap; teks di atas merah selalu putih (lolos AA). */
     --brand: oklch(0.56 0.215 28);
     --brand-foreground: oklch(1 0 0);

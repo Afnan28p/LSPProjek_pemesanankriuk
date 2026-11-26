@@ -22,7 +22,7 @@ class DashboardAdminTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriuk']);
+        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriyuk']);
     }
 
     // ---- akses ---------------------------------------------------------------------------------
@@ -41,7 +41,7 @@ class DashboardAdminTest extends TestCase
     public function test_dashboard_menampilkan_kartu_stat_dengan_tautan(): void
     {
         User::factory()->menunggu()->count(2)->create();
-        $menu = Menu::factory()->for(Kategori::factory())->create(['nama' => 'Ayam Kriuk', 'harga' => 20000]);
+        $menu = Menu::factory()->for(Kategori::factory())->create(['nama' => 'Ayam Kriyuk', 'harga' => 20000]);
         Pesanan::factory()->status(StatusPesanan::Diproses)->denganDetail([[$menu, 3]])->create(['created_at' => now()]);
         Pesanan::factory()->status(StatusPesanan::MenungguVerifikasi)->denganDetail([[$menu, 1]])->create(['created_at' => now()]);
         Pembayaran::factory()->for(Pesanan::factory()->create(['created_at' => now()->subDays(20)]), 'pesanan')->create(['status' => StatusPembayaran::Menunggu]);
@@ -65,7 +65,7 @@ class DashboardAdminTest extends TestCase
     public function test_dashboard_menampilkan_menu_terlaris_dan_grafik_tujuh_hari(): void
     {
         $kategori = Kategori::factory()->create(['nama' => 'Ayam goreng']);
-        $ayam = Menu::factory()->for($kategori)->create(['nama' => 'Ayam Kriuk', 'harga' => 20000]);
+        $ayam = Menu::factory()->for($kategori)->create(['nama' => 'Ayam Kriyuk', 'harga' => 20000]);
         $teh = Menu::factory()->for($kategori)->create(['nama' => 'Es Teh Manis', 'harga' => 10000]);
         Pesanan::factory()->status(StatusPesanan::Selesai)->denganDetail([[$ayam, 4], [$teh, 1]])->create(['created_at' => now()->subDay()]);
         Pesanan::factory()->status(StatusPesanan::Diproses)->denganDetail([[$teh, 2]])->create(['created_at' => now()]);
@@ -73,7 +73,7 @@ class DashboardAdminTest extends TestCase
         $respons = $this->actingAs($this->admin)->get('/admin')->assertOk();
 
         $respons->assertSee('5 menu terlaris, 7 hari terakhir')
-            ->assertSeeInOrder(['Ayam Kriuk', '4 porsi', 'Es Teh Manis', '3 porsi'])
+            ->assertSeeInOrder(['Ayam Kriyuk', '4 porsi', 'Es Teh Manis', '3 porsi'])
             ->assertSee('Pendapatan 7 hari terakhir')
             ->assertSee('Hari ini')
             ->assertSee('Rp 110.000');

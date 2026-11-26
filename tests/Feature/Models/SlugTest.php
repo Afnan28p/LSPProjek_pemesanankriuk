@@ -14,9 +14,9 @@ class SlugTest extends TestCase
 
     public function test_slug_dibuat_otomatis_dari_nama(): void
     {
-        $menu = Menu::factory()->create(['nama' => 'Ayam Kriuk Original']);
+        $menu = Menu::factory()->create(['nama' => 'Ayam Kriyuk Original']);
 
-        $this->assertSame('ayam-kriuk-original', $menu->slug);
+        $this->assertSame('ayam-kriyuk-original', $menu->slug);
     }
 
     public function test_slug_bentrok_mendapat_akhiran_angka(): void
@@ -34,13 +34,13 @@ class SlugTest extends TestCase
 
     public function test_slug_menu_yang_di_soft_delete_tetap_dianggap_terpakai(): void
     {
-        $lama = Menu::factory()->create(['nama' => 'Burger Kriuk']);
+        $lama = Menu::factory()->create(['nama' => 'Burger Kriyuk']);
         $lama->delete();
 
-        $baru = Menu::factory()->create(['nama' => 'Burger Kriuk']);
+        $baru = Menu::factory()->create(['nama' => 'Burger Kriyuk']);
 
         // Unique index database masih memegang slug lama, jadi slug baru harus berbeda.
-        $this->assertSame('burger-kriuk-2', $baru->slug);
+        $this->assertSame('burger-kriyuk-2', $baru->slug);
     }
 
     public function test_slug_dibuat_ulang_saat_nama_berubah(): void

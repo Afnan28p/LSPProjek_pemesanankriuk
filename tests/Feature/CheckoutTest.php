@@ -84,7 +84,7 @@ class CheckoutTest extends TestCase
 
     public function test_setelah_masuk_tamu_kembali_ke_checkout(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->withSession(['keranjang' => [$menu->id => 1]]);
 
         $this->get('/checkout')->assertRedirect(route('login'));
@@ -95,7 +95,7 @@ class CheckoutTest extends TestCase
 
     public function test_tamu_tidak_bisa_membuat_pesanan_walau_keranjang_berisi(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->withSession(['keranjang' => [$menu->id => 2], 'checkout_token' => 'abc'])
             ->post('/checkout', ['tipe_layanan' => 'dine_in', 'token' => 'abc'])
@@ -120,7 +120,7 @@ class CheckoutTest extends TestCase
 
     public function test_halaman_checkout_menampilkan_tipe_layanan_catatan_dan_ringkasan(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
         $teh = $this->menu('Es Teh Manis', 10000);
 
         $this->denganKeranjang([[$ayam, 2], [$teh, 1]])
@@ -129,7 +129,7 @@ class CheckoutTest extends TestCase
             ->assertSee('Makan di tempat')
             ->assertSee('Bawa pulang')
             ->assertSee('Tanpa sambal, ayam bagian paha', false)
-            ->assertSee('Ayam Kriuk')
+            ->assertSee('Ayam Kriyuk')
             ->assertSee('Rp 56.000')
             ->assertSee('Rp 66.000')
             ->assertSee('name="token"', false);
@@ -147,7 +147,7 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_membuat_pesanan_detail_snapshot_dan_mengosongkan_keranjang(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
         $teh = $this->menu('Es Teh Manis', 10000);
 
         $respons = $this->denganKeranjang([[$ayam, 2], [$teh, 1]])
@@ -167,7 +167,7 @@ class CheckoutTest extends TestCase
 
         $this->assertCount(2, $pesanan->detail);
         $baris = $pesanan->detail->firstWhere('menu_id', $ayam->id);
-        $this->assertSame('Ayam Kriuk', $baris->nama_menu);
+        $this->assertSame('Ayam Kriyuk', $baris->nama_menu);
         $this->assertSame(28000, $baris->harga);
         $this->assertSame(2, $baris->jumlah);
         $this->assertSame(56000, $baris->subtotal);
@@ -178,20 +178,20 @@ class CheckoutTest extends TestCase
 
     public function test_snapshot_tidak_berubah_ketika_menu_diedit_setelah_checkout(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]])->kirim();
 
-        $ayam->update(['nama' => 'Ayam Kriuk Baru', 'harga' => 99000]);
+        $ayam->update(['nama' => 'Ayam Kriyuk Baru', 'harga' => 99000]);
 
         $detail = DetailPesanan::query()->sole();
-        $this->assertSame('Ayam Kriuk', $detail->nama_menu);
+        $this->assertSame('Ayam Kriyuk', $detail->nama_menu);
         $this->assertSame(28000, $detail->harga);
     }
 
     public function test_total_dihitung_dari_database_walau_request_dimanipulasi(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
         $lain = User::factory()->create();
 
         $this->denganKeranjang([[$ayam, 2]])->kirim([
@@ -215,7 +215,7 @@ class CheckoutTest extends TestCase
 
     public function test_harga_yang_berubah_setelah_masuk_keranjang_memakai_harga_terbaru_dari_database(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 2]]);
         $token = $this->token();
@@ -230,7 +230,7 @@ class CheckoutTest extends TestCase
 
     public function test_catatan_kosong_disimpan_sebagai_null(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]])->kirim(['catatan' => '   ']);
 
@@ -239,7 +239,7 @@ class CheckoutTest extends TestCase
 
     public function test_catatan_di_halaman_pesanan_di_escape(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]])->kirim(['catatan' => '<script>alert(1)</script>']);
 
@@ -263,7 +263,7 @@ class CheckoutTest extends TestCase
 
     public function test_menu_yang_habis_menolak_checkout_dan_tidak_membuat_pesanan(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
         $sundae = $this->menu('Sundae Cokelat', 15000);
 
         $this->denganKeranjang([[$ayam, 1], [$sundae, 1]]);
@@ -282,7 +282,7 @@ class CheckoutTest extends TestCase
 
     public function test_menu_yang_dihapus_menolak_checkout(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]]);
         $token = $this->token();
@@ -299,7 +299,7 @@ class CheckoutTest extends TestCase
 
     public function test_setelah_ditolak_pelanggan_bisa_checkout_lagi_dengan_menu_yang_masih_ada(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
         $sundae = $this->menu('Sundae Cokelat', 15000);
 
         $this->denganKeranjang([[$ayam, 1], [$sundae, 1]]);
@@ -318,7 +318,7 @@ class CheckoutTest extends TestCase
 
     public function test_tipe_layanan_tidak_valid_ditolak_dan_keranjang_tidak_berubah(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]])
             ->kirim(['tipe_layanan' => 'antar_ke_rumah'])
@@ -330,7 +330,7 @@ class CheckoutTest extends TestCase
 
     public function test_tipe_layanan_wajib_diisi(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]])
             ->kirim(['tipe_layanan' => ''])
@@ -339,7 +339,7 @@ class CheckoutTest extends TestCase
 
     public function test_catatan_lebih_dari_255_karakter_ditolak(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]])
             ->kirim(['catatan' => str_repeat('a', 256)])
@@ -353,7 +353,7 @@ class CheckoutTest extends TestCase
 
     public function test_kegagalan_di_tengah_transaksi_tidak_meninggalkan_pesanan_setengah_jadi(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         DetailPesanan::creating(fn () => throw new RuntimeException('gagal menyimpan detail'));
 
@@ -373,7 +373,7 @@ class CheckoutTest extends TestCase
 
     public function test_kirim_dua_kali_dengan_token_yang_sama_hanya_membuat_satu_pesanan(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]]);
         $token = $this->token();
@@ -388,7 +388,7 @@ class CheckoutTest extends TestCase
 
     public function test_dua_permintaan_bersamaan_yang_membaca_session_lama_tetap_satu_pesanan(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $sesi = ['keranjang' => [$ayam->id => 1], 'checkout_token' => 'token-rahasia'];
         $data = ['tipe_layanan' => 'dine_in', 'token' => 'token-rahasia'];
@@ -402,7 +402,7 @@ class CheckoutTest extends TestCase
 
     public function test_token_salah_atau_hilang_ditolak(): void
     {
-        $ayam = $this->menu('Ayam Kriuk', 28000);
+        $ayam = $this->menu('Ayam Kriyuk', 28000);
 
         $this->denganKeranjang([[$ayam, 1]]);
         $this->token();

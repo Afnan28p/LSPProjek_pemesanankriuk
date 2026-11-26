@@ -30,7 +30,7 @@ class VerifikasiPembayaranTest extends TestCase
         parent::setUp();
 
         Storage::fake('local');
-        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriuk']);
+        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriyuk']);
         $this->budi = User::factory()->create(['name' => 'Budi Santoso']);
     }
 

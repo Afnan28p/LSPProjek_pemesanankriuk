@@ -18,7 +18,7 @@ class LaporanGalat extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '[Kriuk] Terjadi error: '.mb_strimwidth($this->pesan, 0, 80, '...'));
+        return new Envelope(subject: '[Kriyuk] Terjadi error: '.mb_strimwidth($this->pesan, 0, 80, '...'));
     }
 
     public function content(): Content

@@ -1,10 +1,10 @@
-# Desain Kriuk
+# Desain Kriyuk
 
-Dokumen ini menjadi acuan visual seluruh halaman Kriuk. **Bagian 0 (Langkah R1) berlaku di atas bagian lain**: bila ada aturan lama yang bertentangan (monokrom, tanpa shadow, tanpa rounded besar, kolom ber-`border-x`), yang dipakai adalah Bagian 0.
+Dokumen ini menjadi acuan visual seluruh halaman Kriyuk. **Bagian 0 (Langkah R1) berlaku di atas bagian lain**: bila ada aturan lama yang bertentangan (monokrom, tanpa shadow, tanpa rounded besar, kolom ber-`border-x`), yang dipakai adalah Bagian 0.
 
 ## Bagian 0 – Arah desain R1: hangat, berani, ramah keluarga
 
-Struktur dan ritme halaman mengikuti situs restoran cepat saji besar (header putih dengan "Pesan sekarang", mega-menu kategori, hero carousel, promo, menu favorit, ubin kategori, band kuning, footer multi-kolom). **Yang ditiru hanya struktur, ritme, dan interaksi.** Tidak ada logo, huruf M, nama produk, foto, teks, font, atau kode warna milik merek lain. Merek tetap "Kriuk".
+Struktur dan ritme halaman mengikuti situs restoran cepat saji besar (header putih dengan "Pesan sekarang", mega-menu kategori, hero carousel, promo, menu favorit, ubin kategori, band kuning, footer multi-kolom). **Yang ditiru hanya struktur, ritme, dan interaksi.** Tidak ada logo, huruf M, nama produk, foto, teks, font, atau kode warna milik merek lain. Merek tetap "Kriyuk".
 
 ### Token warna merek
 
@@ -87,13 +87,13 @@ Semua token ada di `resources/css/app.css`. Tulis warna lewat utility Tailwind (
 | `info` | `oklch(0.623 0.214 259.815)` | `oklch(0.623 0.214 259.815)` | Informasi, sedang diproses |
 | `warning` | `oklch(0.769 0.188 70.08)` | `oklch(0.828 0.189 84.429)` | Perhatian, menunggu tindakan |
 | `destructive` | `oklch(0.577 0.245 27.325)` | `oklch(0.505 0.213 27.518)` | Gagal, ditolak, hapus |
-| `brand` | `oklch(0.577 0.245 27.325)` | `oklch(0.59 0.245 27.325)` | Aksen merah Kriuk (lihat aturan di bawah) |
+| `brand` | `oklch(0.577 0.245 27.325)` | `oklch(0.59 0.245 27.325)` | Aksen merah Kriyuk (lihat aturan di bawah) |
 | `brand-foreground` | `oklch(1 0 0)` | `oklch(1 0 0)` | Teks di atas `brand` |
 | `success-text` | `color-mix(in oklab, var(--success), black 60%)` | `var(--success)` | Teks status berhasil (lolos AA) |
 | `warning-text` | `color-mix(in oklab, var(--warning), black 60%)` | `var(--warning)` | Teks status perhatian (lolos AA) |
 | `info-text` | `color-mix(in oklab, var(--info), black 35%)` | `var(--info)` | Teks status informasi (lolos AA) |
 | `destructive-text` | `color-mix(in oklab, var(--destructive), black 20%)` | `oklch(0.704 0.191 22.216)` | Teks error dan tombol hapus (lolos AA) |
-| `brand-text` | `color-mix(in oklab, var(--brand), black 20%)` | `oklch(0.704 0.191 22.216)` | Teks bernuansa merah Kriuk di atas latar netral |
+| `brand-text` | `color-mix(in oklab, var(--brand), black 20%)` | `oklch(0.704 0.191 22.216)` | Teks bernuansa merah Kriyuk di atas latar netral |
 | `selection` | `oklch(0.141 0.005 285.823)` | `oklch(0.985 0 0)` | Latar teks yang diblok |
 | `selection-foreground` | `oklch(0.985 0 0)` | `oklch(0.141 0.005 285.823)` | Teks yang diblok |
 
@@ -329,7 +329,7 @@ Ketiganya memuat `partials.head` (meta, `theme-script`, Vite), tautan "Lewati ke
 ### Layout app (publik dan pelanggan)
 
 - **Header** menempel di atas (`sticky`, tinggi `h-14`). Kolom tengahnya selebar `max-w-3xl`, ber-`border-x border-line`, dengan garis `screen-line-top` dan `screen-line-bottom`.
-- **Isi header:** wordmark "Kriuk." (titiknya `text-brand-text`), navigasi Menu / Pengumuman / Pesanan saya (hanya `md` ke atas), tombol keranjang dengan badge jumlah, pemilih tema, tombol Masuk dan Daftar. Di bawah `sm`, tombol Daftar disembunyikan (Masuk tetap ada, dan juga ada di navigasi bawah).
+- **Isi header:** wordmark "Kriyuk." (titiknya `text-brand-text`), navigasi Menu / Pengumuman / Pesanan saya (hanya `md` ke atas), tombol keranjang dengan badge jumlah, pemilih tema, tombol Masuk dan Daftar. Di bawah `sm`, tombol Daftar disembunyikan (Masuk tetap ada, dan juga ada di navigasi bawah).
 - **Navigasi bawah** (hanya di bawah `md`): empat tujuan (Menu, Pengumuman, Pesanan saya, Masuk) dengan ikon dan label. Halaman aktif ditandai `aria-current="page"`. Ruang di dasar halaman sudah disediakan (`pb-[calc(3.5rem+env(safe-area-inset-bottom))]`).
 - **Footer:** berisi blurb, alamat contoh (diberi tulisan "contoh untuk demo"), jam buka, dan tautan. Kolomnya sama ber-border-x dengan header.
 - **Isi halaman** dibungkus `mx-auto max-w-3xl`, jadi panel (`x-panel`) otomatis sejajar dengan kolom header.
@@ -361,7 +361,7 @@ Kolom `max-w-sm` di tengah di atas latar `dot-grid` samar, wordmark besar di ata
 
 {{-- Konfirmasi dengan form (CSRF + method spoofing otomatis) --}}
 <x-modal name="hapus-menu" confirm tone="destructive"
-         title="Hapus menu Ayam Kriuk Original?"
+         title="Hapus menu Ayam Kriyuk Original?"
          description="Menu disembunyikan dari katalog."
          confirm-label="Ya, hapus"
          :action="route('admin.menu.destroy', $menu)" method="DELETE" />
@@ -370,7 +370,7 @@ Kolom `max-w-sm` di tengah di atas latar `dot-grid` samar, wordmark besar di ata
 <x-modal name="batal-pesanan" confirm title="Batalkan pesanan?" confirm-label="Ya, batalkan" />
 
 {{-- Modal informasi: isi di slot, tombol di slot footer --}}
-<x-modal name="detail-menu" title="Ayam Kriuk Original" description="...">
+<x-modal name="detail-menu" title="Ayam Kriyuk Original" description="...">
     Isi modal.
     <x-slot:footer><x-button variant="brand">Tambah</x-button></x-slot:footer>
 </x-modal>
@@ -412,7 +412,7 @@ Tombol ikon (menampilkan tema saat ini) yang membuka pilihan Terang / Gelap / Ik
 <x-wordmark href="{{ url('/admin') }}" class="text-3xl" />
 ```
 
-Teks "Kriuk." (Geist, `font-semibold`) dengan titik berwarna `brand-text`. Berupa tautan dengan `aria-label="Kriuk, ke beranda"`; ukuran diubah lewat kelas `text-*`. Dipakai di header, footer, sidebar admin, dan layout auth; jangan membuat versi logo lain.
+Teks "Kriyuk." (Geist, `font-semibold`) dengan titik berwarna `brand-text`. Berupa tautan dengan `aria-label="Kriyuk, ke beranda"`; ukuran diubah lewat kelas `text-*`. Dipakai di header, footer, sidebar admin, dan layout auth; jangan membuat versi logo lain.
 
 ### Halaman uji
 

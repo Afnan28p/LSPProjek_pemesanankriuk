@@ -127,7 +127,7 @@
                         @endforeach
                     </ul>
                     <div class="flex flex-col justify-between gap-4 rounded-2xl bg-brand p-5 text-brand-foreground">
-                        <p class="text-lg leading-snug font-extrabold">Lapar? Ayam kriuk siap dalam 15 menit setelah pembayaran diterima.</p>
+                        <p class="text-lg leading-snug font-extrabold">Lapar? Ayam kriyuk siap dalam 15 menit setelah pembayaran diterima.</p>
                         <x-button href="{{ route('menu') }}" variant="kuning" pill>Lihat semua menu <x-icon name="arrow-right" /></x-button>
                     </div>
                 </div>
@@ -149,7 +149,7 @@
             <div class="mx-auto max-w-6xl px-4 py-10">
                 <div class="grid gap-2 md:grid-cols-4 md:gap-8">
                     @foreach ([
-                        'Tentang Kriuk' => [['Menu', url('/menu')], ['Promo', url('/').'#promo'], ['Pengumuman', url('/pengumuman')]],
+                        'Tentang Kriyuk' => [['Menu', url('/menu')], ['Promo', url('/').'#promo'], ['Pengumuman', url('/pengumuman')]],
                         'Layanan' => [['Pesan sekarang', url('/menu')], ['Pesanan saya', route('pesanan.index')], ...(auth()->check() ? [] : [['Daftar akun', route('daftar')]])],
                         'Bantuan' => [['Cara pesan', url('/').'#cara-pesan'], ['Cek status pendaftaran', route('status-pendaftaran')], auth()->check() ? ['Akun saya', route('akun')] : ['Masuk', route('login')]],
                     ] as $judul => $tautan)
@@ -174,10 +174,10 @@
                         <address class="not-italic">Jl. Contoh No. 12, Bandung 40123<br><span class="text-xs text-zinc-400">Alamat contoh untuk demo</span></address>
                         <p class="mt-2">Setiap hari <span class="font-semibold text-white tabular-nums">10.00 - 22.00</span> WIB</p>
                         {{-- Akun media sosial contoh (proyek demo): tautan menuju situs platformnya. --}}
-                        <ul class="mt-4 flex gap-2" aria-label="Media sosial Kriuk (contoh)">
+                        <ul class="mt-4 flex gap-2" aria-label="Media sosial Kriyuk (contoh)">
                             @foreach ([['Instagram', 'camera', 'https://www.instagram.com'], ['YouTube', 'play', 'https://www.youtube.com'], ['WhatsApp', 'message-circle', 'https://www.whatsapp.com']] as [$nama, $ikon, $href])
                                 <li>
-                                    <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $nama }} Kriuk (contoh, tab baru)"
+                                    <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $nama }} Kriyuk (contoh, tab baru)"
                                        class="flex size-11 items-center justify-center rounded-full bg-zinc-800 outline-none hover:bg-brand hover:text-white focus-visible:ring-2 focus-visible:ring-kuning">
                                         <x-icon :name="$ikon" class="size-5" />
                                     </a>
@@ -187,7 +187,7 @@
                     </div>
                 </div>
 
-                <p class="mt-8 border-t border-zinc-800 pt-6 text-xs text-zinc-400">&copy; {{ date('Y') }} Kriuk. Proyek uji kompetensi LSP. Semua data hanya untuk demo.</p>
+                <p class="mt-8 border-t border-zinc-800 pt-6 text-xs text-zinc-400">&copy; {{ date('Y') }} Kriyuk. Proyek uji kompetensi LSP. Semua data hanya untuk demo.</p>
             </div>
         </footer>
 

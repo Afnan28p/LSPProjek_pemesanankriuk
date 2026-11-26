@@ -1,4 +1,4 @@
-@props(['title' => null, 'badges' => [], 'admin' => 'Admin Kriuk'])
+@props(['title' => null, 'badges' => [], 'admin' => 'Admin Kriyuk'])
 
 @php
     // Jumlah badge: akun, pesanan, dan pembayaran menunggu diisi view composer (AppServiceProvider) di semua halaman admin;

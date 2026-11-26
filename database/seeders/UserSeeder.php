@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $admin = $this->akun('admin@kriuk.test', [
-            'name' => 'Admin Kriuk',
+            'name' => 'Admin Kriyuk',
             'no_hp' => '081200000001',
             'role' => Role::Admin,
             'status_akun' => StatusAkun::Diterima,

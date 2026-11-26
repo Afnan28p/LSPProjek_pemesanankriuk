@@ -104,7 +104,7 @@ class PesananSeeder extends Seeder
 
         $baris = [
             [5, 'BUKTI PEMBAYARAN (CONTOH)', $gelap, 40],
-            [4, 'Data uji untuk demo aplikasi Kriuk', $abu, 75],
+            [4, 'Data uji untuk demo aplikasi Kriyuk', $abu, 75],
             [4, "Kode pesanan : {$kode}", $gelap, 130],
             [4, "Pengirim     : {$nama}", $gelap, 160],
             [4, 'Jumlah       : '.rupiah($jumlah), $gelap, 190],
@@ -134,7 +134,7 @@ class PesananSeeder extends Seeder
                 'waktu' => $sekarang->copy()->subDays(6)->setTime(12, 15),
                 'status' => StatusPesanan::Selesai,
                 'tipe' => TipeLayanan::DineIn,
-                'item' => [['paket-kriuk-hemat-1-nasi-ayam-es-teh', 2], ['es-teh-manis', 1]],
+                'item' => [['paket-kriyuk-hemat-1-nasi-ayam-es-teh', 2], ['es-teh-manis', 1]],
                 'pembayaran' => [['metode' => MetodePembayaran::Qris, 'status' => StatusPembayaran::Diterima, 'menit' => 5]],
             ],
             [
@@ -142,14 +142,14 @@ class PesananSeeder extends Seeder
                 'status' => StatusPesanan::Selesai,
                 'tipe' => TipeLayanan::TakeAway,
                 'catatan' => 'Dibungkus terpisah antara burger dan minuman.',
-                'item' => [['kriuk-burger-pedas', 2], ['es-kopi-susu-gula-aren', 2]],
+                'item' => [['kriyuk-burger-pedas', 2], ['es-kopi-susu-gula-aren', 2]],
                 'pembayaran' => [['metode' => MetodePembayaran::TransferBank, 'status' => StatusPembayaran::Diterima, 'menit' => 8]],
             ],
             [
                 'waktu' => $sekarang->copy()->subDays(3)->setTime(19, 5),
                 'status' => StatusPesanan::Dibatalkan,
                 'tipe' => TipeLayanan::DineIn,
-                'item' => [['ayam-kriuk-original-2-pcs', 1]],
+                'item' => [['ayam-kriyuk-original-2-pcs', 1]],
             ],
             [
                 'waktu' => $sekarang->copy()->subDays(2)->setTime(13, 20),
@@ -162,7 +162,7 @@ class PesananSeeder extends Seeder
                 'waktu' => $sekarang->copy()->subDay()->setTime(11, 30),
                 'status' => StatusPesanan::Diproses,
                 'tipe' => TipeLayanan::DineIn,
-                'item' => [['paket-kriuk-hemat-2-nasi-2-ayam-es-teh', 1], ['sundae-cokelat', 1]],
+                'item' => [['paket-kriyuk-hemat-2-nasi-2-ayam-es-teh', 1], ['sundae-cokelat', 1]],
                 'pembayaran' => [['metode' => MetodePembayaran::EWallet, 'status' => StatusPembayaran::Diterima, 'menit' => 6]],
             ],
             [
@@ -170,7 +170,7 @@ class PesananSeeder extends Seeder
                 'waktu' => $sekarang->copy()->subHours(3),
                 'status' => StatusPesanan::MenungguKonfirmasiPembayaran,
                 'tipe' => TipeLayanan::TakeAway,
-                'item' => [['paket-burger-kriuk-burger-kentang-es-teh', 1]],
+                'item' => [['paket-burger-kriyuk-burger-kentang-es-teh', 1]],
                 'pembayaran' => [
                     [
                         'metode' => MetodePembayaran::TransferBank,
@@ -186,14 +186,14 @@ class PesananSeeder extends Seeder
                 'waktu' => $sekarang->copy()->subHour(),
                 'status' => StatusPesanan::MenungguPembayaran,
                 'tipe' => TipeLayanan::TakeAway,
-                'item' => [['sayap-kriuk-6-pcs', 1], ['es-teh-manis', 2]],
+                'item' => [['sayap-kriyuk-6-pcs', 1], ['es-teh-manis', 2]],
             ],
             [
                 'waktu' => $sekarang->copy()->subMinutes(20),
                 'status' => StatusPesanan::MenungguVerifikasi,
                 'tipe' => TipeLayanan::DineIn,
                 'catatan' => 'Tanpa sambal, ayam bagian paha.',
-                'item' => [['paket-kriuk-hemat-1-nasi-ayam-es-teh', 1], ['es-kopi-susu-gula-aren', 1]],
+                'item' => [['paket-kriyuk-hemat-1-nasi-ayam-es-teh', 1], ['es-kopi-susu-gula-aren', 1]],
             ],
         ];
     }

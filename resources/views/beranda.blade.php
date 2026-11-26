@@ -12,7 +12,7 @@
 <x-layouts.app title="Beranda" penuh>
 
     {{-- 1. Hero carousel: CSS scroll-snap (geser jari di mobile) + Alpine untuk tombol, titik, dan autoplay (resources/js/gerak.js). --}}
-    <section aria-roledescription="carousel" aria-label="Sorotan Kriuk" class="bg-krem"
+    <section aria-roledescription="carousel" aria-label="Sorotan Kriyuk" class="bg-krem"
              x-data="carousel({ jumlah: {{ $jumlahSlide }} })"
              x-on:mouseenter="jeda('hover')" x-on:mouseleave="lanjut('hover')"
              x-on:focusin="jeda('fokus')" x-on:focusout="lanjut('fokus')">
@@ -24,7 +24,7 @@
                     <div class="grid items-center gap-6 md:grid-cols-2 md:gap-10">
                         <div>
                             <p class="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-sm font-semibold"><x-icon name="clock" class="text-brand-text" /> Buka setiap hari, 10.00 - 22.00 WIB</p>
-                            <h1 class="judul-besar mt-4">Ayam kriuk, panas dari dapur.</h1>
+                            <h1 class="judul-besar mt-4">Ayam kriyuk, panas dari dapur.</h1>
                             <p class="mt-4 max-w-md text-lg text-pretty text-muted-foreground">
                                 Pesan dari meja atau dari rumah. Setelah pesananmu dikonfirmasi dan dibayar, biasanya siap dalam 15 menit.
                             </p>
@@ -41,7 +41,7 @@
                                  x-init="if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { $refs.video.pause(); main = false }">
                                 <video x-ref="video" class="size-full object-cover" autoplay muted loop playsinline preload="metadata"
                                        @if ($posterAda) poster="{{ asset('images/hero-poster.jpg') }}" @endif
-                                       aria-label="Video suasana dapur Kriuk">
+                                       aria-label="Video suasana dapur Kriyuk">
                                     <source src="{{ asset('videos/hero.mp4') }}" type="video/mp4">
                                 </video>
 
@@ -55,10 +55,10 @@
                             </div>
                         @elseif ($posterAda)
                             {{-- Slide pertama tidak lazy: gambar ini yang pertama dilihat pengunjung. --}}
-                            <img src="{{ asset('images/hero-poster.jpg') }}" alt="Ayam goreng kriuk yang baru diangkat dari wajan"
+                            <img src="{{ asset('images/hero-poster.jpg') }}" alt="Ayam goreng kriyuk yang baru diangkat dari wajan"
                                  class="aspect-video w-full rounded-2xl object-cover shadow-lg" width="1280" height="720" fetchpriority="high">
                         @else
-                            <x-image-placeholder name="Kriuk" class="aspect-video rounded-2xl" />
+                            <x-image-placeholder name="Kriyuk" class="aspect-video rounded-2xl" />
                         @endif
                     </div>
                 </div>
@@ -184,7 +184,7 @@
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 id="judul-favorit" class="judul-section">Menu favorit<sup class="top-[-0.9em] ml-1 text-sm font-bold tracking-normal text-muted-foreground">{{ $populer->count() }}</sup></h2>
-                    <p class="mt-1 text-muted-foreground">Yang paling sering dipesan pelanggan Kriuk.</p>
+                    <p class="mt-1 text-muted-foreground">Yang paling sering dipesan pelanggan Kriyuk.</p>
                 </div>
                 <x-button href="{{ route('menu') }}" variant="outline" pill class="max-sm:hidden">Lihat semua menu <x-icon name="arrow-right" /></x-button>
             </div>
@@ -270,7 +270,7 @@
     <section aria-labelledby="judul-lokasi" class="py-12" data-muncul>
         <div class="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-[1fr_1.5fr] md:items-center">
             <div>
-                <h2 id="judul-lokasi" class="judul-section">Datang langsung ke Kriuk</h2>
+                <h2 id="judul-lokasi" class="judul-section">Datang langsung ke Kriyuk</h2>
                 <dl class="mt-6 grid gap-4">
                     <div class="flex gap-3">
                         <dt><x-icon name="map-pin" class="mt-0.5 size-6 text-brand-text" /><span class="sr-only">Alamat</span></dt>
@@ -286,7 +286,7 @@
                     </div>
                 </dl>
             </div>
-            <iframe src="https://www.google.com/maps?q=Bandung&amp;output=embed" title="Peta lokasi Kriuk (contoh: Bandung)" loading="lazy"
+            <iframe src="https://www.google.com/maps?q=Bandung&amp;output=embed" title="Peta lokasi Kriyuk (contoh: Bandung)" loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade" class="aspect-video w-full rounded-2xl border border-border bg-muted"></iframe>
         </div>
     </section>

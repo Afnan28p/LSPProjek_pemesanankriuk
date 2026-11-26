@@ -1,5 +1,5 @@
 <x-layouts.auth title="Masuk">
-    <h1 class="text-xl font-semibold tracking-tight">Masuk ke akun Kriuk</h1>
+    <h1 class="text-xl font-semibold tracking-tight">Masuk ke akun Kriyuk</h1>
     <p class="mt-1 text-sm text-muted-foreground">Contoh layout auth. Formulir masuk sungguhan dibuat di fase otentikasi.</p>
 
     <form class="mt-6 grid gap-4" onsubmit="return false">

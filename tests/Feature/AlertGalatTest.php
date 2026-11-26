@@ -246,7 +246,7 @@ class AlertGalatTest extends TestCase
         $this->assertStringContainsString('4.', $teks);
         $this->assertStringContainsString('satu kali setiap 10 menit', $teks);
         $this->assertStringNotContainsString('Stack trace', $teks);
-        $this->assertStringContainsString('[Kriuk] Terjadi error: Pembayaran gagal diproses', $surat->envelope()->subject);
+        $this->assertStringContainsString('[Kriyuk] Terjadi error: Pembayaran gagal diproses', $surat->envelope()->subject);
     }
 
     public function test_email_dibatasi_satu_per_10_menit(): void

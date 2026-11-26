@@ -108,7 +108,7 @@ class PengumumanPublikTest extends TestCase
 
     public function test_pengumuman_terbit_tampil_lengkap_dengan_penulis_dan_tanggal(): void
     {
-        $penulis = User::factory()->admin()->create(['name' => 'Admin Kriuk']);
+        $penulis = User::factory()->admin()->create(['name' => 'Admin Kriyuk']);
         $p = $this->terbit('Jam buka libur', now()->subDays(2), [
             'user_id' => $penulis->id,
             'ringkasan' => 'Jadwal buka selama libur.',
@@ -118,7 +118,7 @@ class PengumumanPublikTest extends TestCase
         $this->get(route('pengumuman.show', $p->slug))
             ->assertOk()
             ->assertSee('Jam buka libur')
-            ->assertSee('Admin Kriuk')
+            ->assertSee('Admin Kriyuk')
             ->assertSee($p->diterbitkan_pada->translatedFormat('l, d F Y'))
             ->assertSee('Jadwal buka selama libur.')
             ->assertSeeInOrder(['Paragraf pertama.', 'Paragraf kedua.'])

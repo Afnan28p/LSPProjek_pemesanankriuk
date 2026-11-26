@@ -23,7 +23,7 @@ class KeranjangTest extends TestCase
         $this->kategori = Kategori::factory()->create(['nama' => 'Ayam goreng']);
     }
 
-    private function menu(string $nama = 'Ayam Kriuk', int $harga = 28000, array $atribut = []): Menu
+    private function menu(string $nama = 'Ayam Kriyuk', int $harga = 28000, array $atribut = []): Menu
     {
         return Menu::factory()->for($this->kategori)->create($atribut + ['nama' => $nama, 'harga' => $harga]);
     }
@@ -32,7 +32,7 @@ class KeranjangTest extends TestCase
 
     public function test_tambah_membalas_json_berisi_keranjang_terbaru(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->postJson('/keranjang/tambah', ['menu_id' => $menu->id])
             ->assertOk()
@@ -41,14 +41,14 @@ class KeranjangTest extends TestCase
             ->assertJsonPath('keranjang.total', 28000)
             ->assertJsonPath('keranjang.totalFormat', 'Rp 28.000')
             ->assertJsonPath('keranjang.items.0.id', $menu->id)
-            ->assertJsonPath('keranjang.items.0.nama', 'Ayam Kriuk')
+            ->assertJsonPath('keranjang.items.0.nama', 'Ayam Kriyuk')
             ->assertJsonPath('keranjang.items.0.jumlah', 1)
             ->assertJsonPath('keranjang.items.0.subtotalFormat', 'Rp 28.000');
     }
 
     public function test_menambah_menu_yang_sama_menumpuk_jumlahnya(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->postJson('/keranjang/tambah', ['menu_id' => $menu->id]);
         $this->postJson('/keranjang/tambah', ['menu_id' => $menu->id, 'jumlah' => 2])
@@ -58,7 +58,7 @@ class KeranjangTest extends TestCase
 
     public function test_harga_atau_nama_dari_browser_diabaikan_total_selalu_dari_database(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->postJson('/keranjang/tambah', [
             'menu_id' => $menu->id, 'harga' => 1, 'total' => 1, 'nama' => 'Gratis', 'subtotal' => 1,
@@ -66,7 +66,7 @@ class KeranjangTest extends TestCase
             ->assertOk()
             ->assertJsonPath('keranjang.total', 28000)
             ->assertJsonPath('keranjang.items.0.harga', 28000)
-            ->assertJsonPath('keranjang.items.0.nama', 'Ayam Kriuk');
+            ->assertJsonPath('keranjang.items.0.nama', 'Ayam Kriyuk');
     }
 
     public function test_menu_habis_ditolak_dengan_422_dan_pesan(): void
@@ -135,7 +135,7 @@ class KeranjangTest extends TestCase
 
     public function test_ubah_mengatur_jumlah_dan_mengembalikan_keranjang_terbaru(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->postJson('/keranjang/tambah', ['menu_id' => $menu->id]);
 
         $this->patchJson("/keranjang/{$menu->id}", ['jumlah' => 5])
@@ -213,7 +213,7 @@ class KeranjangTest extends TestCase
 
     public function test_menu_yang_menjadi_habis_dikeluarkan_dan_pesannya_dikirim_ke_browser(): void
     {
-        $a = $this->menu('Ayam Kriuk', 28000);
+        $a = $this->menu('Ayam Kriyuk', 28000);
         $b = $this->menu('Es Teh', 10000);
         $this->postJson('/keranjang/tambah', ['menu_id' => $a->id]);
         $this->postJson('/keranjang/tambah', ['menu_id' => $b->id]);
@@ -229,7 +229,7 @@ class KeranjangTest extends TestCase
 
     public function test_harga_yang_berubah_di_database_langsung_dipakai(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->postJson('/keranjang/tambah', ['menu_id' => $menu->id, 'jumlah' => 2]);
 
         $menu->update(['harga' => 30000]);
@@ -241,7 +241,7 @@ class KeranjangTest extends TestCase
 
     public function test_form_biasa_tambah_kembali_ke_halaman_asal_dengan_toast(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->from('/menu')
             ->post('/keranjang/tambah', ['menu_id' => $menu->id])
@@ -268,7 +268,7 @@ class KeranjangTest extends TestCase
 
     public function test_form_biasa_ubah_dan_hapus(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->post('/keranjang/tambah', ['menu_id' => $menu->id]);
 
         $this->from('/keranjang')->patch("/keranjang/{$menu->id}", ['jumlah' => 4])
@@ -299,14 +299,14 @@ class KeranjangTest extends TestCase
 
     public function test_halaman_keranjang_menampilkan_versi_noscript_dengan_form_dan_total(): void
     {
-        $a = $this->menu('Ayam Kriuk', 28000);
+        $a = $this->menu('Ayam Kriyuk', 28000);
         $b = $this->menu('Es Teh', 10000);
         $this->postJson('/keranjang/tambah', ['menu_id' => $a->id, 'jumlah' => 2]);
         $this->postJson('/keranjang/tambah', ['menu_id' => $b->id]);
 
         $html = $this->get('/keranjang')
             ->assertOk()
-            ->assertSee('Ayam Kriuk')->assertSee('Es Teh')
+            ->assertSee('Ayam Kriyuk')->assertSee('Es Teh')
             ->assertSee('Rp 66.000')
             ->assertSee('Lanjut ke checkout')
             ->assertSee('action="'.route('keranjang.ubah', $a->id).'"', false)
@@ -320,7 +320,7 @@ class KeranjangTest extends TestCase
 
     public function test_keadaan_keranjang_dikirim_ke_store_alpine_dan_badge_dirender_server(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->postJson('/keranjang/tambah', ['menu_id' => $menu->id, 'jumlah' => 3]);
 
         $this->get('/menu')
@@ -348,13 +348,13 @@ class KeranjangTest extends TestCase
 
     public function test_kartu_menu_punya_form_tambah_dan_stepper(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->get('/menu')
             ->assertSee('action="'.route('keranjang.tambah').'"', false)
             ->assertSee('name="menu_id" value="'.$menu->id.'"', false)
-            ->assertSee('Kurangi jumlah Ayam Kriuk', false)
-            ->assertSee('Tambah jumlah Ayam Kriuk', false)
+            ->assertSee('Kurangi jumlah Ayam Kriyuk', false)
+            ->assertSee('Tambah jumlah Ayam Kriyuk', false)
             ->assertSee('$store.keranjang.qty('.$menu->id.')', false);
     }
 
@@ -362,7 +362,7 @@ class KeranjangTest extends TestCase
 
     public function test_keranjang_tetap_ada_setelah_pengunjung_login(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         User::factory()->create(['email' => 'budi@contoh.com']);
 
         $this->postJson('/keranjang/tambah', ['menu_id' => $menu->id, 'jumlah' => 2]);

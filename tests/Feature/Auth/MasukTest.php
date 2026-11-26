@@ -27,7 +27,7 @@ class MasukTest extends TestCase
     {
         $this->get('/masuk')
             ->assertOk()
-            ->assertSee('Masuk ke akun Kriuk')
+            ->assertSee('Masuk ke akun Kriyuk')
             ->assertSee('Ingat saya di perangkat ini')
             ->assertSee('Tampilkan kata sandi', false);
     }

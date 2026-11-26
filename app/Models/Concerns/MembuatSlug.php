@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
  *
  * - creating: slug dibuat bila belum diisi.
  * - updating: slug dibuat ulang hanya bila kolom sumber berubah dan slug tidak diubah manual.
- * - Bentrok diselesaikan dengan akhiran angka: "ayam-kriuk", "ayam-kriuk-2", "ayam-kriuk-3", ...
+ * - Bentrok diselesaikan dengan akhiran angka: "ayam-kriyuk", "ayam-kriyuk-2", "ayam-kriyuk-3", ...
  *
  * Batas: dua permintaan yang benar-benar bersamaan bisa memilih slug yang sama; kolom slug punya
  * unique index di database, jadi yang kedua gagal dengan error (bukan menimpa data).

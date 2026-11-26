@@ -6,20 +6,20 @@
 */
 return [
     'bank' => [
-        'nama' => 'Bank Kriuk Contoh',
+        'nama' => 'Bank Kriyuk Contoh',
         'nomor' => '1234567890',
-        'atas_nama' => 'PT Kriuk Rasa Nusantara',
+        'atas_nama' => 'PT Kriyuk Rasa Nusantara',
     ],
 
     'qris' => [
         'gambar' => 'images/qris-contoh.svg',
-        'nama_merchant' => 'Kriuk (contoh)',
+        'nama_merchant' => 'Kriyuk (contoh)',
     ],
 
     'ewallet' => [
         'nama' => 'DANA, OVO, atau GoPay',
         'nomor' => '081234567890',
-        'atas_nama' => 'Kriuk Rasa',
+        'atas_nama' => 'Kriyuk Rasa',
     ],
 
     // Batas ukuran bukti pembayaran (kilobyte, sesuai aturan validasi max) dan jenis file yang diterima.

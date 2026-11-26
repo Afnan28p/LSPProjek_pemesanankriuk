@@ -1,4 +1,4 @@
-Halo admin Kriuk,
+Halo admin Kriyuk,
 
 Aplikasi mencatat sebuah error serius.
 

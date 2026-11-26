@@ -49,7 +49,7 @@ class SeederTest extends TestCase
         $sari = User::where('email', 'sari@kriuk.test')->first();
         $andi = User::where('email', 'andi@kriuk.test')->first();
 
-        $this->assertSame('Admin Kriuk', $admin->name);
+        $this->assertSame('Admin Kriyuk', $admin->name);
         $this->assertSame(Role::Admin, $admin->role);
         $this->assertSame(StatusAkun::Diterima, $admin->status_akun);
         $this->assertTrue(Hash::check('password', $admin->password));
@@ -74,7 +74,7 @@ class SeederTest extends TestCase
         $this->assertSame(2, Menu::where('tersedia', false)->count());
         $this->assertGreaterThanOrEqual(3, Menu::where('populer', true)->count());
         $this->assertSame(6, Menu::distinct('kategori_id')->count('kategori_id'));
-        $this->assertSame('menu/kriuk-burger-pedas.jpg', Menu::where('nama', 'Kriuk Burger Pedas')->value('gambar'));
+        $this->assertSame('menu/kriyuk-burger-pedas.jpg', Menu::where('nama', 'Kriyuk Burger Pedas')->value('gambar'));
     }
 
     public function test_tidak_ada_teks_lorem_ipsum(): void
@@ -168,8 +168,8 @@ class SeederTest extends TestCase
         Storage::disk('public')->assertExists('menu/DAFTAR-FOTO.txt');
 
         $isi = Storage::disk('public')->get('menu/DAFTAR-FOTO.txt');
-        $this->assertStringContainsString('kriuk-burger-pedas.jpg', $isi);
-        $this->assertStringContainsString('paket-kriuk-hemat-1-nasi-ayam-es-teh.jpg', $isi);
+        $this->assertStringContainsString('kriyuk-burger-pedas.jpg', $isi);
+        $this->assertStringContainsString('paket-kriyuk-hemat-1-nasi-ayam-es-teh.jpg', $isi);
     }
 
     public function test_seeder_aman_dijalankan_berulang(): void

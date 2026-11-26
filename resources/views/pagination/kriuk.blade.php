@@ -1,4 +1,4 @@
-{{-- Tampilan pagination Kriuk: berbahasa Indonesia dan memakai token desain (kontras AA di mode terang dan gelap).
+{{-- Tampilan pagination Kriyuk: berbahasa Indonesia dan memakai token desain (kontras AA di mode terang dan gelap).
      Menggantikan tampilan bawaan Laravel yang berbahasa Inggris. Didaftarkan di AppServiceProvider (Paginator::defaultView). --}}
 @if ($paginator->hasPages())
     @php

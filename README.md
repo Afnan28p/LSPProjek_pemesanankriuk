@@ -1,4 +1,4 @@
-# Kriuk
+# Kriyuk
 
 Aplikasi web pemesanan menu restoran cepat saji. Pelanggan mendaftar, memesan, membayar dengan mengunggah bukti, dan memantau status pesanannya; admin memverifikasi akun, pesanan, dan pembayaran, serta mengelola menu dan pengumuman.
 
@@ -156,8 +156,8 @@ Tidak ada dependensi yang ditambahkan tanpa alasan; paket tambahan di luar bawaa
 2. Taruh proyek di folder `www` Laragon, misalnya:
    ```bash
    cd C:\laragon\www
-   git clone <url-repositori-github> kriuk
-   cd kriuk
+   git clone <url-repositori-github> kriyuk
+   cd kriyuk
    ```
 3. Buat database kosong bernama `lsp`: klik kanan ikon Laragon, **Database**, **HeidiSQL**, buat database baru `lsp` (collation `utf8mb4_unicode_ci`). Atau lewat terminal Laragon:
    ```bash
@@ -254,7 +254,7 @@ tests/              Feature dan Unit test
 
 ## Database
 
-Database `lsp` (MySQL 8) memiliki tujuh tabel aplikasi, semuanya dibuat lewat migration. Tabel `users` memakai tabel bawaan Laravel yang diperluas dengan kolom Kriuk.
+Database `lsp` (MySQL 8) memiliki tujuh tabel aplikasi, semuanya dibuat lewat migration. Tabel `users` memakai tabel bawaan Laravel yang diperluas dengan kolom Kriyuk.
 
 | Tabel | Isi | Relasi utama |
 |---|---|---|
@@ -383,11 +383,11 @@ Proyek dikerjakan bertahap, satu langkah per commit dengan format `<tipe>(L<nomo
 
 ## Lisensi dan kredit
 
-Kriuk dirilis dengan lisensi **MIT** (lihat berkas [LICENSE](LICENSE)). Kerangka Laravel juga berlisensi MIT.
+Kriyuk dirilis dengan lisensi **MIT** (lihat berkas [LICENSE](LICENSE)). Kerangka Laravel juga berlisensi MIT.
 
 Kredit:
 
-- Inspirasi desain visual (token warna, tipografi, gaya garis dan kolom): [chanhdai.com](https://chanhdai.com) karya Chánh Đại, lisensi MIT. Hanya dipakai sebagai acuan gaya; kode dan komponen Kriuk ditulis sendiri.
+- Inspirasi desain visual (token warna, tipografi, gaya garis dan kolom): [chanhdai.com](https://chanhdai.com) karya Chánh Đại, lisensi MIT. Hanya dipakai sebagai acuan gaya; kode dan komponen Kriyuk ditulis sendiri.
 - Aturan kerja AI "ponytail" (lisensi MIT) dipakai sebagai pedoman cara kerja asisten AI selama pengembangan.
 - Foto menu dan poster hero: [Wikimedia Commons](https://commons.wikimedia.org) (CC0, domain publik, CC BY, dan CC BY-SA); pembuat dan lisensi tiap foto ada di [docs/KREDIT-GAMBAR.md](docs/KREDIT-GAMBAR.md). Foto hanya ilustrasi demo.
 - Font [Geist](https://vercel.com/font) (SIL OFL) dan ikon [Lucide](https://lucide.dev) (ISC), dilayani lokal lewat npm.

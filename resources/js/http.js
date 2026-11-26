@@ -1,4 +1,4 @@
-// Pembungkus fetch kecil untuk permintaan JSON ke server Kriuk.
+// Pembungkus fetch kecil untuk permintaan JSON ke server Kriyuk.
 //
 // Selalu mengembalikan { ok, data } dan TIDAK melempar error. Bila permintaan gagal (jaringan putus, sesi habis,
 // validasi gagal, galat server), toast error sudah ditampilkan di sini, sehingga pemanggil cukup memeriksa `ok`.

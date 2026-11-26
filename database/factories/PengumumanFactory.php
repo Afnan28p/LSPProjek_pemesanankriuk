@@ -14,8 +14,8 @@ class PengumumanFactory extends Factory
     /** Judul => [ringkasan, isi]. Teks nyata, bukan lorem ipsum. */
     private const CONTOH = [
         'Jam buka akhir pekan diperpanjang' => [
-            'Mulai akhir pekan ini Kriuk buka satu jam lebih lama.',
-            "Mulai Sabtu dan Minggu, Kriuk buka sampai pukul 23.00 WIB.\nPesanan terakhir diterima pukul 22.30 WIB.",
+            'Mulai akhir pekan ini Kriyuk buka satu jam lebih lama.',
+            "Mulai Sabtu dan Minggu, Kriyuk buka sampai pukul 23.00 WIB.\nPesanan terakhir diterima pukul 22.30 WIB.",
         ],
         'Menu baru: Sundae Stroberi' => [
             'Sundae Stroberi kini tersedia di semua gerai.',

@@ -1,7 +1,7 @@
 @props(['name'])
 
 @php
-    // Inisial dari dua kata pertama nama, misalnya "Ayam Kriuk Original" menjadi "AK".
+    // Inisial dari dua kata pertama nama, misalnya "Ayam Kriyuk Original" menjadi "AK".
     $inisial = \Illuminate\Support\Str::of($name)
         ->explode(' ')
         ->filter()

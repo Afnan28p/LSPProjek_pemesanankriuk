@@ -29,7 +29,7 @@ class PendaftaranTest extends TestCase
     {
         $this->get('/daftar')
             ->assertOk()
-            ->assertSee('Daftar akun Kriuk')
+            ->assertSee('Daftar akun Kriyuk')
             ->assertSee('memverifikasi akunmu biasanya dalam hitungan jam')
             ->assertSee('Tampilkan kata sandi', false);
     }

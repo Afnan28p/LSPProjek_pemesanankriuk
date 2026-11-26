@@ -47,7 +47,7 @@ class DashboardQueryTest extends TestCase
         $minuman = Kategori::factory()->create(['nama' => 'Minuman']);
         $burger = Kategori::factory()->create(['nama' => 'Burger']);
 
-        $this->ayam = Menu::factory()->for($ayamGoreng)->create(['nama' => 'Ayam Kriuk', 'harga' => 28000]);
+        $this->ayam = Menu::factory()->for($ayamGoreng)->create(['nama' => 'Ayam Kriyuk', 'harga' => 28000]);
         $this->esTeh = Menu::factory()->for($minuman)->create(['nama' => 'Es Teh Manis', 'harga' => 10000]);
         $this->burger = Menu::factory()->for($burger)->create(['nama' => 'Burger Pedas', 'harga' => 30000]);
         $this->donat = Menu::factory()->for($burger)->create(['nama' => 'Donat Kentang', 'harga' => 8000]);
@@ -176,7 +176,7 @@ class DashboardQueryTest extends TestCase
 
         // Es teh: 1 + 3 + 4 = 8 porsi (80.000). Ayam: 2 + 1 = 3 porsi (84.000). Burger: 2 porsi (60.000; yang 5 ditolak).
         // Donat: 1 + 2 = 3 porsi (24.000). Ayam dan donat sama-sama 3 porsi: urut nama (Ayam sebelum Donat).
-        $this->assertSame(['Es Teh Manis', 'Ayam Kriuk', 'Donat Kentang', 'Burger Pedas'], array_column($t, 'nama'));
+        $this->assertSame(['Es Teh Manis', 'Ayam Kriyuk', 'Donat Kentang', 'Burger Pedas'], array_column($t, 'nama'));
         $this->assertSame([8, 3, 3, 2], array_column($t, 'terjual'));
         $this->assertSame([80000, 84000, 24000, 60000], array_column($t, 'omzet'));
         $this->assertSame(['Minuman', 'Ayam goreng', 'Burger', 'Burger'], array_column($t, 'kategori'));
@@ -188,7 +188,7 @@ class DashboardQueryTest extends TestCase
         $this->isiData();
 
         $this->assertCount(2, $this->query->menuTerlaris(2));
-        $this->assertSame(['Es Teh Manis', 'Ayam Kriuk'], array_column($this->query->menuTerlaris(2), 'nama'));
+        $this->assertSame(['Es Teh Manis', 'Ayam Kriyuk'], array_column($this->query->menuTerlaris(2), 'nama'));
         $this->assertCount(4, $this->query->menuTerlaris(5));
     }
 

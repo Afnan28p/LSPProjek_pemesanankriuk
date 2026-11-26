@@ -24,7 +24,7 @@ class PengumumanAdminTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
-        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriuk']);
+        $this->admin = User::factory()->admin()->create(['name' => 'Admin Kriyuk']);
     }
 
     protected function tearDown(): void

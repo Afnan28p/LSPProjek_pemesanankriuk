@@ -43,7 +43,7 @@ class MenuAdminTest extends TestCase
     {
         return $ganti + [
             'kategori_id' => $this->ayam->id,
-            'nama' => 'Ayam Kriuk Spesial',
+            'nama' => 'Ayam Kriyuk Spesial',
             'deskripsi' => 'Ayam goreng tepung renyah dengan bumbu rahasia.',
             'harga' => '28.000',
             'tersedia' => '1',
@@ -52,7 +52,7 @@ class MenuAdminTest extends TestCase
 
     private function menu(array $atribut = []): Menu
     {
-        return Menu::factory()->for($this->ayam)->create($atribut + ['nama' => 'Ayam Kriuk', 'harga' => 28000]);
+        return Menu::factory()->for($this->ayam)->create($atribut + ['nama' => 'Ayam Kriyuk', 'harga' => 28000]);
     }
 
     // ---- akses ---------------------------------------------------------------------------------
@@ -74,7 +74,7 @@ class MenuAdminTest extends TestCase
             $this->actingAs($pelanggan)->{$metode}($url, $this->data())->assertForbidden();
         }
 
-        $this->assertSame('Ayam Kriuk', $m->fresh()->nama);
+        $this->assertSame('Ayam Kriyuk', $m->fresh()->nama);
         $this->assertDatabaseCount('kategori', 2);
     }
 
@@ -82,22 +82,22 @@ class MenuAdminTest extends TestCase
 
     public function test_daftar_menampilkan_thumbnail_kategori_harga_dan_toggle(): void
     {
-        $this->menu(['nama' => 'Ayam Kriuk', 'harga' => 28000]);
+        $this->menu(['nama' => 'Ayam Kriyuk', 'harga' => 28000]);
 
         $this->sebagaiAdmin()->get('/admin/menu')
-            ->assertOk()->assertSee('Ayam Kriuk')->assertSee('Ayam goreng')->assertSee('Rp 28.000')
+            ->assertOk()->assertSee('Ayam Kriyuk')->assertSee('Ayam goreng')->assertSee('Rp 28.000')
             ->assertSee('toggleMenu', false)->assertSee('role="switch"', false)
             ->assertSee('Tambah menu')->assertSee('Kategori');
     }
 
     public function test_cari_filter_kategori_dan_pagination(): void
     {
-        $this->menu(['nama' => 'Ayam Kriuk']);
+        $this->menu(['nama' => 'Ayam Kriyuk']);
         Menu::factory()->for($this->minuman)->create(['nama' => 'Es Teh Manis']);
 
-        $this->sebagaiAdmin()->get('/admin/menu?q=Teh')->assertSee('Es Teh Manis')->assertDontSee('Ayam Kriuk');
-        $this->get('/admin/menu?kategori='.$this->ayam->id)->assertSee('Ayam Kriuk')->assertDontSee('Es Teh Manis');
-        $this->get('/admin/menu?kategori=9999')->assertSee('Ayam Kriuk')->assertSee('Es Teh Manis');
+        $this->sebagaiAdmin()->get('/admin/menu?q=Teh')->assertSee('Es Teh Manis')->assertDontSee('Ayam Kriyuk');
+        $this->get('/admin/menu?kategori='.$this->ayam->id)->assertSee('Ayam Kriyuk')->assertDontSee('Es Teh Manis');
+        $this->get('/admin/menu?kategori=9999')->assertSee('Ayam Kriyuk')->assertSee('Es Teh Manis');
         $this->get('/admin/menu?q=%25')->assertSee('Tidak ada menu yang cocok');
 
         Menu::factory()->for($this->ayam)->count(12)->create();
@@ -127,10 +127,10 @@ class MenuAdminTest extends TestCase
 
         $this->post(route('admin.menu.store'), $this->data(['populer' => '1', 'gambar' => UploadedFile::fake()->image('ayam.jpg', 400, 300)->size(100)]))
             ->assertRedirect(route('admin.menu.index'))
-            ->assertSessionHas('success', 'Menu "Ayam Kriuk Spesial" ditambahkan.');
+            ->assertSessionHas('success', 'Menu "Ayam Kriyuk Spesial" ditambahkan.');
 
         $m = Menu::query()->sole();
-        $this->assertSame('ayam-kriuk-spesial', $m->slug);
+        $this->assertSame('ayam-kriyuk-spesial', $m->slug);
         $this->assertSame(28000, $m->harga);
         $this->assertTrue($m->tersedia);
         $this->assertTrue($m->populer);
@@ -172,13 +172,13 @@ class MenuAdminTest extends TestCase
 
     public function test_nama_kembar_ditolak_tetapi_boleh_bila_menu_lama_sudah_dihapus(): void
     {
-        $lama = $this->menu(['nama' => 'Ayam Kriuk Spesial']);
+        $lama = $this->menu(['nama' => 'Ayam Kriyuk Spesial']);
 
         $this->sebagaiAdmin()->post(route('admin.menu.store'), $this->data())->assertSessionHasErrors(['nama' => 'Sudah ada menu dengan nama ini.']);
 
         $lama->delete();
         $this->post(route('admin.menu.store'), $this->data())->assertSessionHasNoErrors();
-        $this->assertSame(['ayam-kriuk-spesial', 'ayam-kriuk-spesial-2'], Menu::withTrashed()->orderBy('id')->pluck('slug')->all());
+        $this->assertSame(['ayam-kriyuk-spesial', 'ayam-kriyuk-spesial-2'], Menu::withTrashed()->orderBy('id')->pluck('slug')->all());
     }
 
     public function test_gambar_harus_jpg_png_webp_maksimal_2_mb(): void
@@ -199,12 +199,12 @@ class MenuAdminTest extends TestCase
         $m = Menu::query()->sole();
         $lama = $m->gambar;
 
-        $this->get(route('admin.menu.edit', $m))->assertOk()->assertSee('Ayam Kriuk Spesial')->assertSee('Gambar saat ini');
-        $this->put(route('admin.menu.update', $m), $this->data(['nama' => 'Ayam Kriuk Baru', 'harga' => '30000', 'kategori_id' => $this->minuman->id, 'gambar' => UploadedFile::fake()->image('baru.png')->size(50)]))
+        $this->get(route('admin.menu.edit', $m))->assertOk()->assertSee('Ayam Kriyuk Spesial')->assertSee('Gambar saat ini');
+        $this->put(route('admin.menu.update', $m), $this->data(['nama' => 'Ayam Kriyuk Baru', 'harga' => '30000', 'kategori_id' => $this->minuman->id, 'gambar' => UploadedFile::fake()->image('baru.png')->size(50)]))
             ->assertRedirect(route('admin.menu.index'))->assertSessionHas('success');
 
         $m->refresh();
-        $this->assertSame('Ayam Kriuk Baru', $m->nama);
+        $this->assertSame('Ayam Kriyuk Baru', $m->nama);
         $this->assertSame(30000, $m->harga);
         $this->assertSame($this->minuman->id, $m->kategori_id);
         $this->assertNotSame($lama, $m->gambar);
@@ -230,7 +230,7 @@ class MenuAdminTest extends TestCase
 
     public function test_nama_sendiri_tidak_dianggap_kembar_saat_ubah(): void
     {
-        $m = $this->menu(['nama' => 'Ayam Kriuk Spesial']);
+        $m = $this->menu(['nama' => 'Ayam Kriyuk Spesial']);
 
         $this->sebagaiAdmin()->put(route('admin.menu.update', $m), $this->data())->assertSessionHasNoErrors();
     }
@@ -259,14 +259,14 @@ class MenuAdminTest extends TestCase
         $m = $this->menu(['tersedia' => true, 'populer' => false]);
 
         $this->sebagaiAdmin()->patchJson(route('admin.menu.toggle', $m), ['tersedia' => false])
-            ->assertOk()->assertJson(['tersedia' => false, 'populer' => false, 'pesan' => 'Ayam Kriuk ditandai habis.']);
+            ->assertOk()->assertJson(['tersedia' => false, 'populer' => false, 'pesan' => 'Ayam Kriyuk ditandai habis.']);
         $this->assertFalse($m->fresh()->tersedia);
 
         $this->patchJson(route('admin.menu.toggle', $m), ['populer' => true])
-            ->assertOk()->assertJson(['tersedia' => false, 'populer' => true, 'pesan' => 'Ayam Kriuk ditandai populer.']);
+            ->assertOk()->assertJson(['tersedia' => false, 'populer' => true, 'pesan' => 'Ayam Kriyuk ditandai populer.']);
 
-        $this->patchJson(route('admin.menu.toggle', $m), ['tersedia' => true])->assertJsonPath('pesan', 'Ayam Kriuk ditandai tersedia.');
-        $this->patchJson(route('admin.menu.toggle', $m), ['populer' => false])->assertJsonPath('pesan', 'Ayam Kriuk tidak lagi populer.');
+        $this->patchJson(route('admin.menu.toggle', $m), ['tersedia' => true])->assertJsonPath('pesan', 'Ayam Kriyuk ditandai tersedia.');
+        $this->patchJson(route('admin.menu.toggle', $m), ['populer' => false])->assertJsonPath('pesan', 'Ayam Kriyuk tidak lagi populer.');
     }
 
     public function test_toggle_menolak_nilai_tidak_valid_dan_kolom_lain(): void
@@ -280,7 +280,7 @@ class MenuAdminTest extends TestCase
 
         $m->refresh();
         $this->assertSame(28000, $m->harga);
-        $this->assertSame('Ayam Kriuk', $m->nama);
+        $this->assertSame('Ayam Kriyuk', $m->nama);
     }
 
     public function test_menu_yang_ditandai_habis_ditolak_di_keranjang(): void
@@ -295,26 +295,26 @@ class MenuAdminTest extends TestCase
 
     public function test_hapus_adalah_soft_delete_dan_riwayat_pesanan_aman(): void
     {
-        $m = $this->menu(['nama' => 'Ayam Kriuk', 'harga' => 28000, 'gambar' => 'menu/ayam.jpg']);
+        $m = $this->menu(['nama' => 'Ayam Kriyuk', 'harga' => 28000, 'gambar' => 'menu/ayam.jpg']);
         Storage::disk('public')->put('menu/ayam.jpg', 'x');
         $pesanan = Pesanan::factory()->denganDetail([[$m, 2]])->create();
 
         $this->sebagaiAdmin()->delete(route('admin.menu.destroy', $m))
             ->assertRedirect(route('admin.menu.index'))
-            ->assertSessionHas('success', fn ($p) => str_contains($p, 'Menu "Ayam Kriuk" dihapus'));
+            ->assertSessionHas('success', fn ($p) => str_contains($p, 'Menu "Ayam Kriyuk" dihapus'));
 
         $this->assertSoftDeleted('menu', ['id' => $m->id]);
         // Gambar dipertahankan supaya menu bisa dipulihkan lengkap.
         Storage::disk('public')->assertExists('menu/ayam.jpg');
         // Snapshot di detail pesanan tidak berubah.
         $detail = DetailPesanan::query()->where('pesanan_id', $pesanan->id)->sole();
-        $this->assertSame('Ayam Kriuk', $detail->nama_menu);
+        $this->assertSame('Ayam Kriyuk', $detail->nama_menu);
         $this->assertSame(28000, $detail->harga);
         $this->assertSame(56000, $pesanan->fresh()->total);
 
         $this->get('/menu'); // habiskan toast (flash) yang memuat nama menu
-        $this->get('/menu')->assertDontSee('Ayam Kriuk');
-        $this->get('/admin/menu')->assertDontSee('Ayam Kriuk');
+        $this->get('/menu')->assertDontSee('Ayam Kriyuk');
+        $this->get('/admin/menu')->assertDontSee('Ayam Kriyuk');
     }
 
     public function test_filter_terhapus_menampilkan_dan_memulihkan_menu(): void
@@ -412,7 +412,7 @@ class MenuAdminTest extends TestCase
     public function test_kategori_bisa_dihapus_setelah_menunya_dipindah(): void
     {
         $m = $this->menu();
-        $this->sebagaiAdmin()->put(route('admin.menu.update', $m), $this->data(['nama' => 'Ayam Kriuk', 'kategori_id' => $this->minuman->id]));
+        $this->sebagaiAdmin()->put(route('admin.menu.update', $m), $this->data(['nama' => 'Ayam Kriyuk', 'kategori_id' => $this->minuman->id]));
 
         $this->delete(route('admin.kategori.destroy', $this->ayam))->assertSessionHas('success');
     }

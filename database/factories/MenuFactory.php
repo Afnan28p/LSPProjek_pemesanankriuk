@@ -13,12 +13,12 @@ class MenuFactory extends Factory
 {
     /** Pasangan nama => deskripsi singkat dan faktual (tanpa lorem ipsum). */
     private const CONTOH = [
-        'Ayam Kriuk Original 2 pcs' => 'Dua potong ayam goreng tepung dengan bumbu original.',
-        'Kriuk Burger Original' => 'Roti burger dengan fillet ayam goreng tepung, selada, dan saus mayones.',
+        'Ayam Kriyuk Original 2 pcs' => 'Dua potong ayam goreng tepung dengan bumbu original.',
+        'Kriyuk Burger Original' => 'Roti burger dengan fillet ayam goreng tepung, selada, dan saus mayones.',
         'Rice Bowl Ayam Teriyaki' => 'Nasi putih dengan potongan ayam goreng tepung dan saus teriyaki.',
         'Es Teh Manis' => 'Teh manis dingin dalam gelas 350 ml.',
         'Sundae Cokelat' => 'Es krim vanila dengan saus cokelat.',
-        'Sayap Kriuk 6 pcs' => 'Enam potong sayap ayam goreng tepung dengan bumbu original.',
+        'Sayap Kriyuk 6 pcs' => 'Enam potong sayap ayam goreng tepung dengan bumbu original.',
     ];
 
     public function definition(): array

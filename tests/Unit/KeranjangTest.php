@@ -44,7 +44,7 @@ class KeranjangTest extends TestCase
 
     public function test_tambah_menambah_satu_porsi_secara_bawaan_dan_menumpuk(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->keranjang->tambah($menu->id);
         $this->keranjang->tambah($menu->id);
@@ -112,7 +112,7 @@ class KeranjangTest extends TestCase
 
     public function test_ubah_mengatur_jumlah_dan_menolak_di_luar_1_sampai_20(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->keranjang->tambah($menu->id);
 
         $this->keranjang->ubah($menu->id, 7);
@@ -132,7 +132,7 @@ class KeranjangTest extends TestCase
 
     public function test_ubah_menu_yang_tidak_ada_di_keranjang_ditolak(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
 
         $this->expectException(KeranjangException::class);
         $this->expectExceptionMessage('Menu ini tidak ada di keranjangmu.');
@@ -142,7 +142,7 @@ class KeranjangTest extends TestCase
 
     public function test_ubah_menu_yang_baru_habis_mengeluarkannya_dari_keranjang(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->keranjang->tambah($menu->id);
         $menu->update(['tersedia' => false]);
 
@@ -150,7 +150,7 @@ class KeranjangTest extends TestCase
             $this->keranjang->ubah($menu->id, 3);
             $this->fail('Seharusnya melempar KeranjangException');
         } catch (KeranjangException $e) {
-            $this->assertSame('Ayam Kriuk sedang habis.', $e->getMessage());
+            $this->assertSame('Ayam Kriyuk sedang habis.', $e->getMessage());
         }
 
         $this->assertTrue($this->keranjang->kosong());
@@ -178,7 +178,7 @@ class KeranjangTest extends TestCase
 
     public function test_total_dihitung_dari_harga_di_database(): void
     {
-        $a = $this->menu('Ayam Kriuk', 28000);
+        $a = $this->menu('Ayam Kriyuk', 28000);
         $b = $this->menu('Es Teh', 10000);
 
         $this->keranjang->tambah($a->id, 2);
@@ -190,7 +190,7 @@ class KeranjangTest extends TestCase
 
     public function test_session_hanya_menyimpan_id_dan_jumlah_bukan_harga(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->keranjang->tambah($menu->id, 2);
 
         // Yang tersimpan di session persis [id => jumlah]. Tidak ada nama atau harga yang bisa dimanipulasi.
@@ -200,7 +200,7 @@ class KeranjangTest extends TestCase
 
     public function test_perubahan_harga_di_database_langsung_tercermin_di_total(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->keranjang->tambah($menu->id, 2);
         $this->assertSame(56000, $this->keranjang->total());
 
@@ -212,7 +212,7 @@ class KeranjangTest extends TestCase
 
     public function test_data_session_yang_diubah_tidak_menghasilkan_jumlah_di_luar_batas(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->session->put('keranjang', [$menu->id => 9999]);
 
         $this->assertSame(20, $this->keranjang->jumlahItem());
@@ -231,7 +231,7 @@ class KeranjangTest extends TestCase
 
     public function test_menu_yang_menjadi_habis_dikeluarkan_dengan_pesan(): void
     {
-        $a = $this->menu('Ayam Kriuk', 28000);
+        $a = $this->menu('Ayam Kriyuk', 28000);
         $b = $this->menu('Es Teh', 10000);
         $this->keranjang->tambah($a->id);
         $this->keranjang->tambah($b->id, 2);
@@ -293,7 +293,7 @@ class KeranjangTest extends TestCase
 
     public function test_ringkasan_berisi_angka_dan_format_rupiah_dari_server(): void
     {
-        $menu = $this->menu('Ayam Kriuk', 28000);
+        $menu = $this->menu('Ayam Kriyuk', 28000);
         $this->keranjang->tambah($menu->id, 2);
 
         $ringkasan = $this->keranjang->ringkasan();
@@ -304,7 +304,7 @@ class KeranjangTest extends TestCase
         $this->assertSame([], $ringkasan['pesan']);
         $this->assertSame([
             'id' => $menu->id,
-            'nama' => 'Ayam Kriuk',
+            'nama' => 'Ayam Kriyuk',
             'harga' => 28000,
             'hargaFormat' => 'Rp 28.000',
             'jumlah' => 2,

@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Kriuk – aplikasi pemesanan menu restoran cepat saji
+# Kriyuk – aplikasi pemesanan menu restoran cepat saji
 
 Proyek uji kompetensi LSP skema Pengembang Web (Case 17: Pemesanan Menu Restoran), dikerjakan bertahap satu langkah per prompt. Akan didemokan dan ditanya-jawab oleh asesor, jadi setiap kode harus bisa dijelaskan oleh pemilik proyek. Kode yang jelas lebih penting daripada kode yang pintar.
 

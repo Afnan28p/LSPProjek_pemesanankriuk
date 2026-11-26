@@ -77,7 +77,7 @@ document.addEventListener('kriuk:daftar', ({ detail: { Alpine } }) => {
             const opsi = {
                 getar: true,
                 aksi: { label: 'Lihat pesanan', onClick: () => this.$refs.isi.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
-                sistem: { judul: 'Kriuk: pesananmu diperbarui', url: window.location.href },
+                sistem: { judul: 'Kriyuk: pesananmu diperbarui', url: window.location.href },
             };
 
             if (statusBerubah) {
