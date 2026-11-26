@@ -68,11 +68,12 @@
         </header>
 
         <aside id="sidebar-admin" aria-label="Menu admin"
-               class="flex-col border-b border-line bg-background max-md:hidden md:sticky md:top-0 md:col-start-1 md:row-span-2 md:row-start-1 md:flex md:h-dvh md:self-start md:overflow-y-auto md:border-r md:border-b-0"
+               class="flex-col bg-coklat text-coklat-foreground max-md:hidden md:sticky md:top-0 md:col-start-1 md:row-span-2 md:row-start-1 md:flex md:h-dvh md:self-start md:overflow-y-auto"
                x-bind:class="menu && 'max-md:flex!'">
-            <div class="hidden h-14 items-center gap-2 border-b border-line px-4 md:flex">
-                <x-wordmark href="{{ url('/admin') }}" />
-                <span class="rounded-md border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">admin</span>
+            {{-- Sidebar coklat: wordmark putih (logo berwarna tidak boleh di atas coklat). --}}
+            <div class="hidden h-14 items-center gap-2 border-b border-coklat-foreground/15 px-4 md:flex">
+                <x-wordmark href="{{ url('/admin') }}" latar="gelap" class="[&_img]:md:h-7" />
+                <span class="rounded-full bg-coklat-foreground/15 px-2 py-0.5 text-[11px] font-semibold">admin</span>
             </div>
 
             <nav aria-label="Navigasi admin" class="p-2">
@@ -81,7 +82,7 @@
                         @php $jumlah = (int) ($badgeSemua[$item['key']] ?? 0); @endphp
                         <li>
                             <a href="{{ $item['href'] }}" @if ($item['aktif']) aria-current="page" @endif
-                               class="flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring {{ $item['aktif'] ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground' }}">
+                               class="flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm outline-none hover:bg-coklat-foreground/10 focus-visible:ring-2 focus-visible:ring-kuning {{ $item['aktif'] ? 'bg-coklat-foreground/15 font-bold text-coklat-foreground before:mr-0.5 before:h-5 before:w-1 before:rounded-full before:bg-kuning' : 'text-coklat-foreground/85 hover:text-coklat-foreground' }}">
                                 <x-icon :name="$item['ikon']" />
                                 <span class="flex-1">{{ $item['label'] }}</span>
                                 @if ($pantau && in_array($item['key'], $berhubungan, true))
