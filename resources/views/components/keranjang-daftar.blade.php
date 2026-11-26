@@ -17,7 +17,7 @@
                     </template>
                     <template x-if="! item.gambar">
                         <div aria-hidden="true" class="flex aspect-[4/3] items-center justify-center rounded-xl bg-krem">
-                            <x-logo jenis="maskot" alt="" class="w-1/2 opacity-30" />
+                            <x-logo jenis="maskot" alt="" class="h-auto w-1/2 opacity-30" />
                         </div>
                     </template>
                 </div>

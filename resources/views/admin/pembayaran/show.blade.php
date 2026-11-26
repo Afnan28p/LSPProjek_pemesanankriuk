@@ -15,7 +15,7 @@
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight">Pembayaran <span class="font-mono">{{ $pesanan->kode }}</span></h1>
+                <h1 class="font-display text-3xl tracking-normal">Pembayaran <span class="font-mono">{{ $pesanan->kode }}</span></h1>
                 <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <x-badge :tone="$pembayaran->status->tone()">{{ $pembayaran->status->label() }}</x-badge>
                     <span>Diunggah {{ $pembayaran->created_at->translatedFormat('l, d F Y, H.i') }} WIB</span>

@@ -3,7 +3,7 @@
 <div x-cloak x-show="$store.keranjang.items.length > 0" {{ $attributes->merge(['class' => 'grid gap-3']) }}>
     <div class="flex items-baseline justify-between gap-3">
         <span class="text-sm text-muted-foreground">Total (<span class="tabular-nums" x-text="$store.keranjang.jumlah"></span> porsi)</span>
-        <output class="font-mono text-lg font-semibold tabular-nums" x-text="$store.keranjang.totalFormat"></output>
+        <output class="harga-besar text-2xl" x-text="$store.keranjang.totalFormat"></output>
     </div>
 
     {{-- Tamu otomatis diminta masuk dulu, lalu dikembalikan ke checkout. --}}

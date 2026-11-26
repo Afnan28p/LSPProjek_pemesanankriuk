@@ -3,6 +3,8 @@
 /* Font lokal lewat npm (bukan CDN) supaya demo tetap jalan saat offline. */
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
+/* Font display untuk heading besar (Langkah R2): tebal dan membulat, serumpun dengan wordmark Kriyuk. Hanya subset latin. */
+@import '@fontsource/lilita-one/latin-400.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -13,6 +15,7 @@
 @theme {
     --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: 'Lilita One', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono--font-feature-settings: 'ss01', 'zero';
 }
 
@@ -385,19 +388,29 @@
 
 /* Judul besar yang ukurannya mengikuti lebar layar (clamp: minimum, ideal, maksimum). */
 @utility judul-besar {
-    font-size: clamp(2rem, 1.2rem + 3.6vw, 3.75rem);
-    line-height: 1.05;
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.3rem + 4vw, 4rem);
+    line-height: 1.02;
+    font-weight: 400;
+    letter-spacing: 0;
     text-wrap: balance;
 }
 
 @utility judul-section {
-    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
-    line-height: 1.15;
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+    line-height: 1.1;
+    font-weight: 400;
+    letter-spacing: 0.005em;
     text-wrap: balance;
+}
+
+/* Angka harga besar (total, harga promo) dengan font display. Harga di tabel tetap Geist tabular-nums. */
+@utility harga-besar {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Scroll horizontal tanpa scrollbar (chip kategori, kartu promo di mobile); tetap bisa digeser dan dipakai keyboard. */

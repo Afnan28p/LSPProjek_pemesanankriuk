@@ -6,7 +6,7 @@
 
 <x-layouts.admin :title="$judulHalaman">
     <p class="text-sm"><a href="{{ route('admin.menu.index') }}" class="link-underline text-muted-foreground hover:text-foreground">Semua menu</a></p>
-    <h1 class="mt-3 text-2xl font-semibold tracking-tight">{{ $judulHalaman }}</h1>
+    <h1 class="mt-3 font-display text-3xl">{{ $judulHalaman }}</h1>
 
     <form method="POST" action="{{ $url }}" enctype="multipart/form-data" novalidate class="mt-6 grid max-w-3xl gap-6"
           x-data="{ mengirim: false }"

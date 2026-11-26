@@ -14,7 +14,7 @@
 @endphp
 
 <x-layouts.admin title="Dashboard">
-    <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
+    <h1 class="font-display text-3xl tracking-normal">Dashboard</h1>
     <p class="mt-1 text-sm text-muted-foreground">
         <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l, d F Y') }}</time>.
         Angka kartu dan badge sidebar yang menunggu diperbarui otomatis tiap 15 detik.

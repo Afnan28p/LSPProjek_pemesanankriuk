@@ -41,7 +41,7 @@
         @endif
 
         <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-            <x-price :value="$item->harga" class="text-base font-bold" />
+            <span class="harga-besar text-xl">{{ rupiah($item->harga) }}</span>
 
             {{-- Belum ada di keranjang: tombol Tambah. Tanpa JavaScript ini form POST biasa yang kembali ke halaman ini;
                  dengan JavaScript, pengiriman dicegah dan dilakukan lewat fetch (tanpa memuat ulang halaman). --}}

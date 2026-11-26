@@ -32,7 +32,7 @@
     <div x-data="{ akun: {{ Js::from($awal) }} }"
          @if ($akunGagal) x-init="$nextTick(() => $dispatch('modal-buka', 'tolak-akun'))" @endif>
 
-        <h1 class="text-2xl font-semibold tracking-tight">Verifikasi akun</h1>
+        <h1 class="font-display text-3xl tracking-normal">Verifikasi akun</h1>
         <p class="mt-1 text-sm text-muted-foreground">Terima atau tolak pendaftaran pelanggan. Pelanggan baru belum bisa masuk sebelum akunnya diterima.</p>
 
         {{-- Tab status dengan jumlah --}}

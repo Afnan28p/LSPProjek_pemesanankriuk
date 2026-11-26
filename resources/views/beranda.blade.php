@@ -38,7 +38,7 @@
                         {{-- Ilustrasi utama: maskot Kriyuk di atas lingkaran kuning lembut (bukan foto stok). Tidak lazy: terlihat pertama. --}}
                         <div class="relative mx-auto flex w-full max-w-md items-center justify-center" aria-hidden="true">
                             <span class="absolute aspect-square w-[88%] rounded-full bg-kuning/45"></span>
-                            <x-logo jenis="maskot" alt="" muat="eager" fetchpriority="high" class="relative w-[92%]" />
+                            <x-logo jenis="maskot" alt="" muat="eager" fetchpriority="high" class="relative h-auto w-[92%]" />
                         </div>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
         <div class="mx-auto max-w-6xl px-4">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h2 id="judul-promo" class="judul-section">Promo menarik</h2>
+                    <h2 id="judul-promo" class="judul-section flex items-center gap-2"><x-garis-kejut class="size-7 text-brand-text" />Promo menarik<x-garis-kejut sisi="kanan" class="size-7 text-brand-text" /></h2>
                     <p class="mt-1 text-muted-foreground">Kabar menu baru, jam buka, dan cara pembayaran terbaru.</p>
                 </div>
                 <x-button href="{{ route('pengumuman.index') }}" variant="outline" pill class="max-sm:hidden">Lihat semua promo <x-icon name="arrow-right" /></x-button>
@@ -201,7 +201,7 @@
         <div class="mx-auto max-w-6xl px-4">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h2 id="judul-favorit" class="judul-section">Menu favorit<sup class="top-[-0.9em] ml-1 text-sm font-bold tracking-normal text-muted-foreground">{{ $populer->count() }}</sup></h2>
+                    <h2 id="judul-favorit" class="judul-section flex items-center gap-2"><x-garis-kejut class="size-7 text-brand-text" /><span>Menu favorit<sup class="top-[-0.9em] ml-1 font-sans text-sm font-bold tracking-normal text-muted-foreground">{{ $populer->count() }}</sup></span></h2>
                     <p class="mt-1 text-muted-foreground">Yang paling sering dipesan pelanggan Kriyuk.</p>
                 </div>
                 <x-button href="{{ route('menu') }}" variant="outline" pill class="max-sm:hidden">Lihat semua menu <x-icon name="arrow-right" /></x-button>
@@ -227,7 +227,7 @@
     {{-- 4. Ubin kategori bergambar. --}}
     <section aria-labelledby="judul-kategori" class="py-12" data-muncul>
         <div class="mx-auto max-w-6xl px-4">
-            <h2 id="judul-kategori" class="judul-section">Mau makan apa hari ini?</h2>
+            <h2 id="judul-kategori" class="judul-section flex items-center gap-2"><x-garis-kejut class="size-7 text-brand-text" />Mau makan apa hari ini?</h2>
             <ul class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
                 <li>
                     <a href="{{ route('menu') }}" class="kartu-angkat flex h-full flex-col items-center justify-center gap-2 rounded-2xl bg-brand p-3 text-center text-brand-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
@@ -245,7 +245,7 @@
     {{-- 5. Cara pesan: empat langkah sesuai alur status pesanan (docs/ALUR-STATUS.md). --}}
     <section id="cara-pesan" aria-labelledby="judul-cara" class="scroll-mt-24 bg-krem py-12" data-muncul>
         <div class="mx-auto max-w-6xl px-4">
-            <h2 id="judul-cara" class="judul-section">Cara pesan</h2>
+            <h2 id="judul-cara" class="judul-section flex items-center gap-2"><x-garis-kejut class="size-7 text-brand-text" />Cara pesan<x-garis-kejut sisi="kanan" class="size-7 text-brand-text" /></h2>
             <p class="mt-1 text-muted-foreground">Empat langkah dari memilih menu sampai pesananmu diproses.</p>
 
             <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

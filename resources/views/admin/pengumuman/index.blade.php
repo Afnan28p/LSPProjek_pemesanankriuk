@@ -9,7 +9,7 @@
     <div x-data="{ hapus: { judul: '', url: '' } }">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight">Pengumuman</h1>
+                <h1 class="font-display text-3xl tracking-normal">Pengumuman</h1>
                 <p class="mt-1 text-sm text-muted-foreground">Tambah, ubah, atau hapus pengumuman. Hanya yang berstatus Terbit tampil untuk pengunjung.</p>
             </div>
             <x-button href="{{ route('admin.pengumuman.create') }}" variant="brand"><x-icon name="plus" />Tambah pengumuman</x-button>

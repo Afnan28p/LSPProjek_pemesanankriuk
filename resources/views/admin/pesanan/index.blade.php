@@ -42,7 +42,7 @@
     <div x-data="{ pesanan: {{ Js::from($awal) }} }"
          @if ($pesananGagal) x-init="$nextTick(() => $dispatch('modal-buka', 'tolak-pesanan'))" @endif>
 
-        <h1 class="text-2xl font-semibold tracking-tight">Verifikasi pesanan</h1>
+        <h1 class="font-display text-3xl tracking-normal">Verifikasi pesanan</h1>
         <p class="mt-1 text-sm text-muted-foreground">Terima atau tolak pesanan baru, lalu tandai selesai setelah pesanan diserahkan. Pelanggan melihat perubahan statusnya otomatis.</p>
 
         {{-- Tab status dengan jumlah --}}

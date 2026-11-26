@@ -26,7 +26,7 @@
     <div x-data="{ bayar: {{ Js::from($awal) }} }"
          @if ($gagal) x-init="$nextTick(() => $dispatch('modal-buka', 'tolak-pembayaran'))" @endif>
 
-        <h1 class="text-2xl font-semibold tracking-tight">Verifikasi pembayaran</h1>
+        <h1 class="font-display text-3xl tracking-normal">Verifikasi pembayaran</h1>
         <p class="mt-1 text-sm text-muted-foreground">Periksa bukti pembayaran. Bila diterima pesanan diproses; bila ditolak pelanggan diminta mengunggah ulang bukti.</p>
 
         <nav aria-label="Filter status pembayaran" class="mt-6 flex flex-wrap gap-x-1 border-b border-line">

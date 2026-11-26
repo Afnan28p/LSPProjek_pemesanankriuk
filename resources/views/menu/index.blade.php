@@ -136,7 +136,7 @@
                     </template>
                     <template x-if="! m.gambar">
                         <div role="img" x-bind:aria-label="'Foto ' + m.nama + ' belum tersedia'" class="flex aspect-[4/3] items-center justify-center">
-                            <x-logo jenis="maskot" alt="" class="w-2/5 opacity-30" />
+                            <x-logo jenis="maskot" alt="" class="h-auto w-2/5 opacity-30" />
                         </div>
                     </template>
                 </div>
@@ -147,7 +147,7 @@
                         <x-badge tone="brand" x-show="m.populer" x-cloak>Populer</x-badge>
                         <x-badge tone="neutral" x-show="! m.tersedia" x-cloak>Habis</x-badge>
                     </div>
-                    <h3 class="mt-1 text-2xl font-extrabold tracking-tight" x-text="m.nama"></h3>
+                    <h3 class="mt-1 font-display text-3xl leading-tight" x-text="m.nama"></h3>
                     <p class="mt-2 text-sm whitespace-pre-line text-muted-foreground" x-text="m.deskripsi"></p>
                     <p class="mt-2 font-bold tabular-nums"><span x-text="m.harga"></span> <span class="text-sm font-normal text-muted-foreground">per porsi</span></p>
                 </div>
@@ -156,7 +156,7 @@
                     <x-stepper jumlah="jumlah" kurang="jumlah = Math.max(1, jumlah - 1)" tambah="jumlah = Math.min(20, jumlah + 1)" nama-expr="m.nama" />
                     <p class="text-right">
                         <span class="block text-xs text-muted-foreground">Total</span>
-                        <output class="text-xl font-extrabold tabular-nums" x-text="totalFormat"></output>
+                        <output class="harga-besar text-2xl" x-text="totalFormat"></output>
                     </p>
                 </div>
 

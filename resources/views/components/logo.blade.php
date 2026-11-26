@@ -26,11 +26,11 @@
 @endphp
 
 {{-- <picture>: WebP untuk browser modern, PNG sebagai cadangan. width/height asli mencegah pergeseran tata letak;
-     ukuran tampil diatur lewat kelas (misalnya h-8 w-auto). --}}
+     ukuran tampil diatur pemanggil lewat kelas: tinggi tetap + w-auto (h-8 w-auto), atau lebar + h-auto (w-1/2 h-auto). --}}
 @foreach ($versi as [$nama, $kelasTema])
     <picture class="{{ $kelasTema }}">
         <source srcset="{{ asset("images/brand/{$nama}.webp") }}" type="image/webp">
         <img src="{{ asset("images/brand/{$nama}.png") }}" alt="{{ $alt }}" width="{{ $lebar }}" height="{{ $tinggi }}" loading="{{ $muat }}" decoding="async"
-             {{ $attributes->merge(['class' => 'h-auto max-w-full select-none']) }} draggable="false">
+             {{ $attributes->merge(['class' => 'max-w-full select-none']) }} draggable="false">
     </picture>
 @endforeach

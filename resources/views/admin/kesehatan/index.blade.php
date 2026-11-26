@@ -2,7 +2,7 @@
     <div x-data="pantauKesehatan(@js(['url' => route('admin.kesehatan')]))" x-on:visibilitychange.document="kembaliTerlihat()">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight">Kesehatan sistem</h1>
+                <h1 class="font-display text-3xl tracking-normal">Kesehatan sistem</h1>
                 <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
                     Pantau database, disk, memori, lingkungan, dan kecepatan aplikasi. Halaman ini diperiksa ulang otomatis tiap 30 detik.
                     Untuk pengecekan sederhana dari luar (misalnya monitor uptime), Laravel menyediakan rute <a href="{{ url('/up') }}" class="font-mono link-underline text-foreground">/up</a>:

@@ -22,7 +22,7 @@
 
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight">Menu</h1>
+                <h1 class="font-display text-3xl tracking-normal">Menu</h1>
                 <p class="mt-1 text-sm text-muted-foreground">Kelola menu dan kategori. Tersedia dan populer bisa diubah langsung dari daftar.</p>
             </div>
             <x-button href="{{ route('admin.menu.create') }}" variant="brand"><x-icon name="plus" />Tambah menu</x-button>
