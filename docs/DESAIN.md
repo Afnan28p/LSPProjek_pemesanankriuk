@@ -1,8 +1,89 @@
 # Desain Kriyuk
 
-Dokumen ini menjadi acuan visual seluruh halaman Kriyuk. **Bagian 0 (Langkah R1) berlaku di atas bagian lain**: bila ada aturan lama yang bertentangan (monokrom, tanpa shadow, tanpa rounded besar, kolom ber-`border-x`), yang dipakai adalah Bagian 0.
+Dokumen ini menjadi acuan visual seluruh halaman Kriyuk. Urutan berlaku: **Identitas brand Kriyuk (Langkah R2)**, lalu **Bagian 0 (Langkah R1)**, lalu bagian lain. Bila ada aturan lama yang bertentangan, yang dipakai adalah bagian yang lebih atas.
+
+## Identitas brand Kriyuk (Langkah R2)
+
+Nama brand resmi: **Kriyuk** (wordmark: "KRIYUK."). Tagline: **"Kukuruyukkk!"**. Yang tidak ikut berganti nama: email akun demo (`@kriuk.test`), format kode pesanan (`KRK-...`), nama tabel, route, nama folder proyek, `APP_URL`, nama event JavaScript internal (`kriuk:daftar`), dan nama view `pagination.kriuk`.
+
+### Palet dari logo
+
+Hex adalah sumber kebenaran (`resources/css/app.css`, variabel `--merah`, `--coklat-brand`, `--kuning-brand`, `--krem-brand`, `--putih`); token lain diturunkan dari kelima warna ini.
+
+| Warna | Hex | Token / utility | Pakai untuk |
+|---|---|---|---|
+| Merah | `#D4132A` (hover `#B30F23`) | `brand`, `bg-brand`, `hover:bg-brand-hover`, `text-brand-text` | Tombol aksi utama, harga promo, indikator keranjang, tautan aktif |
+| Coklat | `#52331B` | `foreground`, `bg-coklat` (latar gelap) | Teks utama (menggantikan zinc-950), footer, sidebar admin |
+| Kuning | `#FFC645` | `bg-kuning`, `text-kuning-foreground` (coklat) | Band promo, badge "Populer", sorotan, latar ilustrasi |
+| Krem | `#FFF8EC` | `bg-krem`, `muted`, `secondary` | Latar section hangat (menggantikan abu-abu muda) |
+| Putih | `#FFFFFF` | `background`, `card`, `popover` | Halaman, kartu, permukaan |
+
+Turunan: teks sekunder coklat 75% (`text-muted-foreground`; 70% hanya 4,53:1 sehingga dinaikkan ke 75%, sekitar 5,2:1 di atas krem), garis coklat 10 sampai 14% (`border`, `line`), garis kontrol formulir coklat 60% (3,5:1), latar badge lembut kuning 25%, latar error lembut merah 10%. Status: sukses hijau hangat `#3F8F3A`, peringatan kuning brand dengan teks coklat, galat merah brand, info biru tenang `#2F6FB8`.
+
+**Mode gelap:** latar `#1C120A`, kartu `#2A1B10`, teks krem, kuning tetap. Isian tombol merah tetap `#D4132A` (teks putih 5,35:1). Teks merah di latar gelap memakai `#EE4A5D`: `#E8394D` (nilai acuan) hanya 4,06:1 di atas kartu gelap, `#EE4A5D` lolos 4,5:1 di atas latar maupun kartu. Logo memakai versi `-gelap` atau `wordmark-putih`. Footer dan sidebar memakai coklat lebih gelap (`#120B06`).
+
+### Kontras (wajib dipatuhi)
+
+| Pasangan | Rasio | Aturan |
+|---|---|---|
+| Putih di atas merah | 5,35:1 | Boleh semua ukuran teks |
+| Coklat di atas kuning | 7,26:1 | Aman |
+| Coklat di atas krem/putih | lebih dari 10:1 | Aman |
+| Merah di atas krem | 5,07:1 | Boleh untuk teks |
+| Merah di atas kuning | 3,42:1 | **Hanya teks besar** (24 px ke atas, tebal), misalnya judul popup promo |
+| Putih di atas kuning, kuning di atas putih/krem | 1,57:1 | **Dilarang** |
+
+### Logo (`x-logo`, `x-wordmark`)
+
+Aset di `public/images/brand/` (lihat `README.txt` di sana), selalu lewat `<x-logo jenis="..." latar="...">` yang menghasilkan `<picture>` WebP + PNG dengan lebar/tinggi asli.
+
+| Berkas | Pakai di |
+|---|---|
+| `kriyuk-wordmark-coklat` / `-putih` | Header (tinggi 24 px mobile, 32 px desktop; putih di mode gelap), sidebar admin (putih), halaman galat |
+| `kriyuk-logo-lengkap` | Halaman masuk, daftar, cek status pendaftaran (di atas form) |
+| `kriyuk-logo-lengkap-gelap` | Footer (latar coklat) |
+| `kriyuk-maskot` / `-gelap` | Hero beranda (di atas lingkaran kuning lembut), placeholder foto menu (samar di atas krem), empty state, popup, toast, loading, halaman galat |
+| `kriyuk-logo-stack` | Cadangan (halaman uji desain) |
+| `og-image.jpg` | Pratinjau berbagi (Open Graph, Twitter) |
+| `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | Ikon tab, layar utama ponsel; `theme_color #D4132A`, `background_color #FFF8EC` |
+
+Benar: wordmark coklat di putih/krem/kuning; wordmark putih di merah; versi `-gelap` atau wordmark putih di coklat/gelap. **Salah:** logo berwarna di atas merah atau coklat (mangkuk dan tulisan hilang), meregangkan, memutar, memberi bayangan, atau mengubah warna logo. Contoh benar dan salah tampil di `/_desain`.
+
+### Tipografi
+
+- Heading besar (h1, h2, judul promo, angka harga besar): **Lilita One** (`font-display`, `judul-besar`, `judul-section`, `harga-besar`), di-host lokal lewat `@fontsource/lilita-one` (subset latin). Dipilih karena hurufnya tebal dan membulat seperti wordmark tulisan tangan; alternatif "Luckiest Guy" tidak dipakai karena semua hurufnya kapital (bertentangan dengan aturan sentence case) dan terlalu ramai untuk judul panjang.
+- Teks isi, form, tabel, dan admin tetap Geist. Harga di tabel tetap `tabular-nums`. Admin hanya memakai font display untuk judul halaman.
+- Sentence case, huruf normal (bukan kapital semua) kecuali label kecil.
+
+### Bentuk dan motif
+
+- Kartu `rounded-2xl`, tombol utama pill, badge pill; hindari sudut tajam.
+- Motif **garis kejut** (`<x-garis-kejut>`, SVG tiga garis meruncing, `aria-hidden`, warna `currentColor`; `sisi="kanan"` dicerminkan) di samping judul section dan di sekitar badge.
+- Urutan latar section: putih, krem, band kuning (promo/ajakan), coklat (footer). Merah hanya untuk aksi, bukan latar section besar.
+- Bayangan hangat bernuansa coklat (`--bayangan`), hanya untuk kartu yang bisa diklik (`kartu-angkat`).
+
+### Maskot dan suara brand
+
+| Interaksi | Wujud |
+|---|---|
+| Tambah ke keranjang | Foto terbang ke keranjang, badge memantul, maskot kecil muncul dan bergoyang di atas ikon keranjang (`maskot-goyang`); toast "Kukuruyuk! {nama menu} masuk keranjang." dengan maskot mini dan tombol "Lihat keranjang" |
+| Pesanan terkirim | Popup dengan maskot melompat (`maskot-lompat`): "Pesanan {kode} terkirim. Tunggu konfirmasi admin ya." |
+| Status pesanan berubah | Toast dengan maskot mini dan tombol "Lihat pesanan" |
+| Memuat (tombol proses) | `<x-memuat>`: maskot kecil memantul + "Sebentar ya…" (tombol kecil tetap spinner) |
+| Empty state pelanggan | `<x-empty-state maskot>` + kalimat spesifik ("Keranjangmu masih kosong. Ayamnya sudah siap, tinggal dipilih.") |
+| 404 | Maskot + "Kukuruyuk? Halaman ini kabur dari kandang." |
+| 500, 503 | Maskot tenang, pesan informatif, tanpa candaan |
+| Popup promo pertama | Latar kuning, maskot di pojok, judul display merah besar, teks coklat |
+
+Batas: paling banyak satu "Kukuruyuk" per interaksi; tidak di halaman admin; tidak di pesan error. Semua animasi maskot mati bila `prefers-reduced-motion`.
+
+### Admin
+
+Latar putih, teks coklat, sidebar coklat dengan wordmark putih, aksen merah untuk aksi utama dan badge jumlah, garis kuning penanda menu aktif. Tanpa maskot animasi; font display hanya untuk judul halaman.
 
 ## Bagian 0 – Arah desain R1: hangat, berani, ramah keluarga
+
+> Sejak Langkah R2, nilai warna dan font di bagian ini digantikan oleh "Identitas brand Kriyuk" di atas. Struktur, pola interaksi, dan komponennya tetap berlaku.
 
 Struktur dan ritme halaman mengikuti situs restoran cepat saji besar (header putih dengan "Pesan sekarang", mega-menu kategori, hero carousel, promo, menu favorit, ubin kategori, band kuning, footer multi-kolom). **Yang ditiru hanya struktur, ritme, dan interaksi.** Tidak ada logo, huruf M, nama produk, foto, teks, font, atau kode warna milik merek lain. Merek tetap "Kriyuk".
 
