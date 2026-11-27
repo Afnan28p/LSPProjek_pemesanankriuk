@@ -41,9 +41,20 @@ class Pengumuman extends Model
         $query->whereNotNull('diterbitkan_pada')->where('diterbitkan_pada', '<=', now());
     }
 
+    /**
+     * Dua sumber gambar: gambar bawaan seeder di public/images/... (path diawali "images/") dan unggahan admin di disk
+     * "public" (storage/app/public). null bila berkasnya tidak ada, sehingga view menampilkan pengganti.
+     * Gambar bawaan tidak pernah terhapus oleh SimpanPengumuman, karena penghapusan hanya bekerja di disk "public".
+     */
     protected function gambarUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->urlDariStorage($this->gambar));
+        return Attribute::get(function () {
+            if ($this->gambar && str_starts_with($this->gambar, 'images/')) {
+                return is_file(public_path($this->gambar)) ? asset($this->gambar) : null;
+            }
+
+            return $this->urlDariStorage($this->gambar);
+        });
     }
 
     /**

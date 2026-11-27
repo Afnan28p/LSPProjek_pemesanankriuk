@@ -184,27 +184,7 @@
                 <ul class="tanpa-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
                     @foreach ($promo as $p)
                         <li class="w-[82%] shrink-0 snap-start md:w-auto">
-                            <article class="kartu-angkat group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card has-focus-visible:ring-2 has-focus-visible:ring-ring">
-                                <div class="overflow-hidden">
-                                    @if ($p->gambar_url)
-                                        <img src="{{ $p->gambar_url }}" alt="" loading="lazy" width="640" height="360" data-zoom class="aspect-video w-full object-cover">
-                                    @else
-                                        <div class="flex aspect-video items-center justify-center bg-kuning text-kuning-foreground" data-zoom aria-hidden="true">
-                                            <x-icon name="megaphone" class="size-14" />
-                                        </div>
-                                    @endif
-                                </div>
-                                <div class="flex flex-1 flex-col p-4">
-                                    <h3 class="text-lg leading-snug font-bold break-words">
-                                        <a href="{{ route('pengumuman.show', $p->slug) }}" class="outline-none after:absolute after:inset-0 hover:underline">{{ $p->judul }}</a>
-                                    </h3>
-                                    <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{{ $p->ringkasan }}</p>
-                                    <p class="mt-auto flex items-center gap-1.5 pt-3 text-xs text-muted-foreground">
-                                        <x-icon name="calendar" class="size-3.5" />
-                                        Diterbitkan <time datetime="{{ $p->diterbitkan_pada->toDateString() }}" class="tabular-nums">{{ $p->diterbitkan_pada->translatedFormat('d F Y') }}</time>
-                                    </p>
-                                </div>
-                            </article>
+                            <x-kartu-promo :pengumuman="$p" />
                         </li>
                     @endforeach
                 </ul>
@@ -330,21 +310,15 @@
     @if ($pengumumanBaru && ! auth()->user()?->isAdmin())
         {{-- Latar kuning, judul display merah besar (merah di atas kuning hanya untuk teks besar: 3,42:1), teks coklat. --}}
         <x-modal name="promo-pertama" latar="kuning" kelas-judul="font-display text-3xl leading-tight text-brand pr-2" title="{{ $pengumumanBaru->judul }}" description="{{ $pengumumanBaru->ringkasan }}">
-            @php $kunciPromo = 'promo-dilihat-'.$pengumumanBaru->id; @endphp
-            <div class="relative" x-data x-init="if (! bacaLokal(@js($kunciPromo))) setTimeout(() => { simpanLokal(@js($kunciPromo), '1'); $dispatch('modal-buka', 'promo-pertama') }, 3000)">
-                @if ($pengumumanBaru->gambar_url)
-                    <img src="{{ $pengumumanBaru->gambar_url }}" alt="" loading="lazy" width="640" height="360" class="aspect-video w-full rounded-2xl object-cover">
-                @else
-                    <div class="flex aspect-video items-center justify-center gap-3 rounded-2xl bg-background text-brand-text" aria-hidden="true">
-                        <x-garis-kejut class="size-10 text-kuning-foreground" />
-                        <x-icon name="ticket-percent" class="size-16" />
-                        <x-garis-kejut sisi="kanan" class="size-10 text-kuning-foreground" />
-                    </div>
-                @endif
-                {{-- Maskot di pojok (dekoratif). --}}
-                <x-logo jenis="maskot" latar="terang" alt="" class="absolute -right-3 -bottom-6 h-auto w-24" />
-            </div>
+            {{-- Kepala popup: gambar promo yang sama dengan kartunya (16:9), dengan pengganti yang sama bila tidak ada. --}}
+            <x-slot:sampul>
+                <x-gambar-promo :pengumuman="$pengumumanBaru" />
+                @php $kunciPromo = 'promo-dilihat-'.$pengumumanBaru->id; @endphp
+                <div x-data x-init="if (! bacaLokal(@js($kunciPromo))) setTimeout(() => { simpanLokal(@js($kunciPromo), '1'); $dispatch('modal-buka', 'promo-pertama') }, 3000)" hidden></div>
+            </x-slot:sampul>
             <x-slot:footer>
+                {{-- Maskot di latar kuning (dekoratif), bukan di atas gambar: logo berwarna tidak boleh di atas bagian merah gambar. --}}
+                <x-logo jenis="maskot" latar="terang" alt="" class="mr-auto h-12 w-auto" />
                 <x-button variant="outline" pill x-on:click="$el.closest('dialog').close()">Nanti saja</x-button>
                 <x-button href="{{ route('pengumuman.show', $pengumumanBaru->slug) }}" variant="brand" pill>Lihat promo</x-button>
             </x-slot:footer>

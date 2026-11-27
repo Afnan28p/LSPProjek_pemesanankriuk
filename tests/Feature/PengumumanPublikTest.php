@@ -78,6 +78,26 @@ class PengumumanPublikTest extends TestCase
             ->assertSee('Foto Tanpa Gambar belum tersedia');
     }
 
+    public function test_gambar_bawaan_di_public_images_dan_unggahan_di_storage_sama_sama_terbaca(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('pengumuman/unggahan.jpg', 'x');
+
+        $bawaan = $this->terbit('Promo Bawaan', now()->subHour(), ['gambar' => 'images/promo/promo-qris.png']);
+        $unggahan = $this->terbit('Promo Unggahan', now()->subHours(2), ['gambar' => 'pengumuman/unggahan.jpg']);
+        $hilang = $this->terbit('Promo Berkas Hilang', now()->subHours(3), ['gambar' => 'images/promo/tidak-ada.png']);
+
+        $this->assertSame(asset('images/promo/promo-qris.png'), $bawaan->gambar_url);
+        $this->assertStringEndsWith('pengumuman/unggahan.jpg', $unggahan->gambar_url);
+        $this->assertNull($hilang->gambar_url);
+
+        // Kartu: gambar dengan alt judul, lazy; berkas hilang memakai pengganti kuning.
+        $this->get('/pengumuman')
+            ->assertSee('src="'.asset('images/promo/promo-qris.png').'" alt="Promo Bawaan" loading="lazy"', false)
+            ->assertSee('Foto Promo Berkas Hilang belum tersedia')
+            ->assertDontSee('images/promo/tidak-ada.png', false);
+    }
+
     public function test_empty_state_bila_belum_ada_pengumuman_terbit(): void
     {
         Pengumuman::factory()->draf()->create();

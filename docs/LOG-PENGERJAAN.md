@@ -786,3 +786,22 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(R2-fix4): badge keranjang disembunyikan saat kosong
 - Catatan & risiko: Tanpa JavaScript, badge tetap tersembunyi saat 0 (x-cloak) dan tampil saat berisi.
 - Screenshot: R2-fix4-S1-prompt, R2-fix4-S2-laporan, R2-fix4-S3-log; khusus: ikon keranjang di header (kosong dan berisi) dan navigasi bawah 390 px.
+
+
+## Langkah R2-fix5 – Gambar banner untuk setiap promo/pengumuman
+- Tanggal: 27 November 2026, WIB
+- Tujuan: Mengganti area kuning berikon megaphone di kartu "Promo menarik" dengan gambar banner tiap pengumuman.
+- Yang dikerjakan:
+  - Pemeriksaan awal: kolom `pengumuman.gambar` (nullable) sudah ada sejak Langkah 29, jadi tidak ada migration baru. Form admin sudah punya unggah gambar dengan pratinjau, validasi (jpg, jpeg, png, webp, maks 2 MB), dan penghapusan berkas lama saat diganti atau dihapus; unggahan tetap di `storage/app/public/pengumuman` (folder yang sudah dipakai data dan test).
+  - Tiga berkas yang disebut belum ada di `public/images/promo/`; gambar yang ditempel di chat disimpan dengan nama `promo-qris.png`, `promo-libur-akhir-tahun.png`, `promo-rice-bowl-sambal-matah.png`.
+  - Accessor `Pengumuman::gambarUrl()` kini membaca dua sumber: path diawali `images/` dari folder `public/`, selain itu dari disk `public` (storage). Gambar bawaan tidak pernah ikut terhapus oleh admin.
+  - Komponen `x-gambar-promo` (16:9, object-cover, alt judul, lazy, zoom saat hover, pengganti kuning megaphone bila tidak ada gambar atau berkas gagal dimuat lewat `x-on:error`) dan `x-kartu-promo` (dipakai beranda dan halaman semua pengumuman).
+  - `x-modal` mendapat slot opsional `sampul`: gambar di kepala popup dengan tombol tutup berlatar bulat putih di atas gambar. Popup promo kunjungan pertama memakainya; maskot dipindah ke latar kuning (bukan di atas gambar).
+  - Halaman `/pengumuman` memakai kartu yang sama dalam grid dua kolom.
+  - Seeder pengumuman diberi path gambar untuk seeding berikutnya. Tiga record yang ada di database diperbarui per slug lewat tinker (seeder memakai `create()`, sehingga menjalankannya ulang akan menggandakan pengumuman); jumlah pengumuman tetap 4.
+- Perintah penting yang dijalankan: `php artisan tinker` (update kolom gambar per slug), `npm run build`, `php artisan test`, skrip puppeteer-core (rasio, object-fit, alt, zoom hover, tombol X, 404 gambar, overflow)
+- File dibuat/diubah: `app/Models/Pengumuman.php`, `resources/views/components/{gambar-promo,kartu-promo,modal}.blade.php`, `resources/views/beranda.blade.php`, `resources/views/pengumuman/index.blade.php`, `database/seeders/PengumumanSeeder.php`, `public/images/promo/promo-{qris,libur-akhir-tahun,rice-bowl-sambal-matah}.png`, `tests/Feature/PengumumanPublikTest.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: `php artisan test` 732 test, 729 lulus, 3 dilewati, 0 gagal (1 test baru: dua sumber gambar dan pengganti berkas hilang). Chrome 1280 px dan 390 px terang/gelap: rasio 1,78 (16:9), object-fit cover, alt judul, skala 1,05 saat hover, popup bergambar dengan tombol X putih, halaman pengumuman memuat ketiga gambar, tanpa overflow, tanpa 404 gambar atau galat console.
+- Commit: feat(R2-fix5): gambar banner untuk setiap promo dan pengumuman
+- Catatan & risiko: Karena ketiga pengumuman kini bergambar, carousel hero beranda menampilkan tiga slide pengumuman tersebut (menggantikan slide "menu hemat" dan "cara bayar"), sesuai aturan carousel sejak R1. Berkas PNG 500-710 KB per gambar (dimuat lazy); bisa dikonversi ke WebP bila ingin lebih ringan. Isi teks pengumuman di database masih memakai nama lama "Kriuk" (data dari seeding sebelumnya).
+- Screenshot: R2-fix5-S1-prompt, R2-fix5-S2-laporan, R2-fix5-S3-log; khusus: section "Promo menarik" 1280 px dan 390 px, popup promo bergambar, halaman `/pengumuman`, form ubah pengumuman di admin (gambar saat ini).

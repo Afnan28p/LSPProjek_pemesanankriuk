@@ -48,6 +48,21 @@
         <span class="h-1.5 w-12 rounded-full bg-muted-foreground/40"></span>
     </div>
 
+    {{-- Slot "sampul" (opsional): gambar di kepala popup. Tombol tutup diletakkan di atas gambar dengan latar bulat putih
+         supaya tetap terlihat di gambar apa pun. --}}
+    @php $adaSampul = isset($sampul) && $sampul->isNotEmpty(); @endphp
+    @if ($adaSampul)
+        <div class="relative overflow-hidden md:rounded-t-3xl">
+            {{ $sampul }}
+            @unless ($confirm)
+                <button type="button" aria-label="Tutup" x-on:click="$el.closest('dialog').close()"
+                        class="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full bg-white/90 text-[#52331B] shadow-md outline-none hover:bg-white focus-visible:ring-2 focus-visible:ring-ring">
+                    <x-icon name="x" />
+                </button>
+            @endunless
+        </div>
+    @endif
+
     <div class="p-5 max-md:pt-2 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
@@ -57,7 +72,7 @@
                 @endif
             </div>
 
-            @unless ($confirm)
+            @unless ($confirm || $adaSampul)
                 <x-button size="icon" variant="ghost" class="-mt-1 -mr-2 shrink-0" aria-label="Tutup" x-on:click="$el.closest('dialog').close()">
                     <x-icon name="x" />
                 </x-button>

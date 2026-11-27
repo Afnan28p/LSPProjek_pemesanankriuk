@@ -21,6 +21,8 @@ class PengumumanSeeder extends Seeder
         $daftar = [
             [
                 'judul' => 'Menu baru: Rice Bowl Ayam Sambal Matah',
+                // Gambar bawaan di public/images/promo (bukan storage), lihat Pengumuman::gambarUrl().
+                'gambar' => 'images/promo/promo-rice-bowl-sambal-matah.png',
                 'ringkasan' => 'Nasi, ayam goreng tepung, dan sambal matah kini hadir dalam satu mangkuk.',
                 'isi' => "Rice Bowl Ayam Sambal Matah berisi nasi putih, potongan ayam goreng tepung, dan sambal matah segar.\n\nHarganya Rp 27.000 per porsi dan tersedia setiap hari selama jam buka. Pesan lewat halaman menu, lalu tunggu konfirmasi dari admin.",
                 'diterbitkan_pada' => now()->subDays(5),
@@ -28,6 +30,8 @@ class PengumumanSeeder extends Seeder
             [
                 // Contoh pengumuman dengan video YouTube (tautan contoh).
                 'judul' => 'Jam buka selama libur akhir tahun',
+                // Gambar bawaan di public/images/promo (bukan storage), lihat Pengumuman::gambarUrl().
+                'gambar' => 'images/promo/promo-libur-akhir-tahun.png',
                 'ringkasan' => 'Jadwal buka Kriyuk pada 24 Desember 2026 sampai 2 Januari 2027.',
                 'isi' => "Selama libur akhir tahun, Kriyuk buka setiap hari pukul 10.00 sampai 22.00 WIB.\n\nPada 25 Desember 2026 dan 1 Januari 2027 kami buka mulai pukul 12.00 WIB. Pesanan terakhir diterima 30 menit sebelum tutup.",
                 'video_url' => 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
@@ -35,6 +39,8 @@ class PengumumanSeeder extends Seeder
             ],
             [
                 'judul' => 'Pembayaran QRIS sudah bisa dipakai',
+                // Gambar bawaan di public/images/promo (bukan storage), lihat Pengumuman::gambarUrl().
+                'gambar' => 'images/promo/promo-qris.png',
                 'ringkasan' => 'Selain transfer bank dan e-wallet, kini tersedia pembayaran lewat QRIS.',
                 'isi' => "Pada halaman pembayaran, pilih metode QRIS, pindai kode yang tampil, lalu unggah bukti pembayarannya.\n\nPesanan akan diproses setelah admin memverifikasi pembayaran Anda.",
                 'diterbitkan_pada' => now()->subDay(),
