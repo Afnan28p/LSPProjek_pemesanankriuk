@@ -837,3 +837,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L40-fix1): screenshot README diperbarui ke tampilan terbaru
 - Catatan & risiko: Nama menu di screenshot masih "Kriuk" karena data di database berasal dari seeding sebelum penggantian nama (seeder sudah "Kriyuk"); screenshot bisa diambil ulang setelah `migrate:fresh --seed` bila diizinkan. Halaman admin menampilkan banner merah "1 error dalam 24 jam terakhir" (fitur alert yang bekerja). Total gambar sekitar 4,2 MB.
 - Screenshot: L40-fix1-S1-prompt, L40-fix1-S2-laporan, L40-fix1-S3-log; khusus: bagian Screenshot README di GitHub (setelah di-push).
+
+
+## Langkah L40-fix2 – Logo di judul README
+- Tanggal: 27 November 2026, WIB
+- Tujuan: Mengganti judul teks "Kriyuk" di README dengan logo resmi.
+- Yang dikerjakan: Judul `# Kriyuk` diganti `<h1 align="center">` berisi `<picture>`: `kriyuk-logo-lengkap.png` untuk tema terang GitHub dan `kriyuk-logo-lengkap-gelap.png` untuk tema gelap (`prefers-color-scheme: dark`), lebar 220 px, alt "Kriyuk" sehingga judul tetap terbaca pembaca layar.
+- Perintah penting yang dijalankan: `git push`
+- File dibuat/diubah: `README.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: kedua berkas logo ada di repo; tidak ada perubahan kode, jadi test dan build tidak dijalankan ulang.
+- Commit: docs(L40-fix2): logo Kriyuk di judul README
+- Catatan & risiko: tidak ada.
+- Screenshot: L40-fix2-S1-prompt, L40-fix2-S2-laporan, L40-fix2-S3-log; khusus: bagian atas README di GitHub (tema terang dan gelap).

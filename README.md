@@ -1,4 +1,9 @@
-# Kriyuk
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/images/brand/kriyuk-logo-lengkap-gelap.png">
+    <img src="public/images/brand/kriyuk-logo-lengkap.png" alt="Kriyuk" width="220">
+  </picture>
+</h1>
 
 Aplikasi web pemesanan menu restoran cepat saji. Pelanggan mendaftar, memesan, membayar dengan mengunggah bukti, dan memantau status pesanannya; admin memverifikasi akun, pesanan, dan pembayaran, serta mengelola menu dan pengumuman.
 
