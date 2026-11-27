@@ -12,6 +12,21 @@
 
 <x-layouts.app title="Beranda" penuh>
 
+    {{-- 0. Banner promo utama (gambar dari pemilik brand). Teks di dalam gambar juga ditulis di alt agar terbaca pembaca layar.
+         Tidak lazy dan fetchpriority tinggi: ini yang pertama dilihat. 800 px untuk ponsel, 1600 px untuk layar lebar. --}}
+    <section aria-label="Promo Desember" class="bg-krem pt-4 md:pt-6">
+        <div class="mx-auto max-w-6xl px-4">
+            <a href="{{ route('menu') }}" class="kartu-angkat block overflow-hidden rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                <picture>
+                    <source type="image/webp" srcset="{{ asset('images/promo/promo-desember-800.webp') }} 800w, {{ asset('images/promo/promo-desember-1600.webp') }} 1600w" sizes="(min-width: 72rem) 70rem, calc(100vw - 2rem)">
+                    <img src="{{ asset('images/promo/promo-desember-1600.jpg') }}" width="1600" height="791" fetchpriority="high" decoding="async"
+                         alt="Promo Kriyuk: diskon 25% sampai Rp30.000, khusus pemesanan online, 1 sampai 31 Desember 2026, bayar pakai QRIS. Syarat dan ketentuan berlaku. Lihat menu."
+                         class="h-auto w-full">
+                </picture>
+            </a>
+        </div>
+    </section>
+
     {{-- 1. Hero carousel: CSS scroll-snap (geser jari di mobile) + Alpine untuk tombol, titik, dan autoplay (resources/js/gerak.js). --}}
     <section aria-roledescription="carousel" aria-label="Sorotan Kriyuk" class="bg-krem"
              x-data="carousel({ jumlah: {{ $jumlahSlide }} })"
@@ -40,7 +55,7 @@
                              meluber ke atas atau bawah. --}}
                         <div class="relative mx-auto flex aspect-square w-full max-w-[18rem] items-center justify-center sm:max-w-sm md:max-w-md" aria-hidden="true">
                             <span class="absolute inset-[4%] rounded-full bg-kuning/45"></span>
-                            <x-logo jenis="maskot" alt="" muat="eager" fetchpriority="high" class="relative h-auto w-[86%]" />
+                            <x-logo jenis="maskot" alt="" muat="eager" class="relative h-auto w-[86%]" />
                         </div>
                     </div>
                 </div>

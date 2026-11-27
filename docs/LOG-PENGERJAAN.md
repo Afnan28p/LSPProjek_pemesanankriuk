@@ -758,3 +758,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(R2-fix2): maskot hero berpusat di lingkaran
 - Catatan & risiko: tidak ada.
 - Screenshot: R2-fix2-S1-prompt, R2-fix2-S2-laporan, R2-fix2-S3-log; khusus: hero `/` di 1280 px dan 390 px.
+
+
+## Langkah R2-fix3 – Banner promo Desember di awal beranda
+- Tanggal: 27 November 2026, WIB
+- Tujuan: Menampilkan banner promo dari pemilik brand di bagian paling atas beranda.
+- Yang dikerjakan:
+  - Gambar asli (PNG 2912x1440, 5 MB) dikecilkan dengan PHP GD menjadi `promo-desember-1600.webp` (88 KB), `promo-desember-800.webp` (39 KB), dan cadangan `promo-desember-1600.jpg` (157 KB) di `public/images/promo/`.
+  - Section baru sebelum carousel hero: `<picture>` dengan `srcset`/`sizes` (800 px untuk ponsel, 1600 px untuk layar lebar), lebar dan tinggi asli (tanpa pergeseran tata letak), `fetchpriority="high"`, tautan ke `/menu`, sudut `rounded-2xl`. Seluruh teks di dalam gambar ditulis di `alt` agar terbaca pembaca layar.
+  - Prioritas muat tinggi dipindahkan dari maskot hero ke banner (yang kini pertama terlihat).
+  - Test: banner ada di awal beranda dengan alt berisi teks gambar; urutan section beranda diperbarui.
+- Perintah penting yang dijalankan: skrip PHP GD (`imagewebp`, `imagejpeg`), `npm run build`, `php artisan test --filter=BerandaTest`, skrip puppeteer-core (berkas yang dimuat, ukuran tampil, overflow)
+- File dibuat/diubah: `public/images/promo/promo-desember-{800,1600}.webp`, `public/images/promo/promo-desember-1600.jpg`, `resources/views/beranda.blade.php`, `tests/Feature/BerandaTest.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: 18 test beranda lulus; build berhasil. Chrome: 1280 px memuat versi 1600 px, 390 px memuat versi 800 px, tanpa scroll horizontal, terang dan gelap.
+- Commit: feat(R2-fix3): banner promo Desember di awal beranda
+- Catatan & risiko: Banner hanya tampilan. Aplikasi belum punya fitur diskon atau voucher, jadi checkout tetap menghitung harga normal; diskon 25% di banner tidak diterapkan otomatis. Bila akan dipakai sungguhan, perlu langkah tersendiri (aturan diskon di server, batas Rp30.000, periode 1-31 Desember, khusus QRIS). Teks dalam gambar tidak bisa diterjemahkan atau diubah ukurannya oleh pengguna, karena itu seluruhnya disalin ke alt.
+- Screenshot: R2-fix3-S1-prompt, R2-fix3-S2-laporan, R2-fix3-S3-log; khusus: beranda 1280 px dan 390 px (banner di atas hero).

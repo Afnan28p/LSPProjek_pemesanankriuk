@@ -160,9 +160,19 @@ class BerandaTest extends TestCase
     public function test_urutan_section_mengikuti_rancangan_beranda(): void
     {
         $this->get('/')->assertSeeInOrder([
-            'aria-roledescription="carousel"', 'Promo menarik', 'Menu favorit', 'Mau makan apa hari ini?', 'Cara pesan',
+            'aria-label="Promo Desember"', 'aria-roledescription="carousel"', 'Promo menarik', 'Menu favorit', 'Mau makan apa hari ini?', 'Cara pesan',
             'Pesan dari meja atau bawa pulang, tanpa antre.', 'Datang langsung ke Kriyuk',
         ], false);
+    }
+
+    public function test_banner_promo_di_awal_beranda_dengan_alt_berisi_teks_gambar(): void
+    {
+        $this->get('/')
+            ->assertSee('images/promo/promo-desember-800.webp', false)
+            ->assertSee('images/promo/promo-desember-1600.jpg', false)
+            ->assertSee('alt="Promo Kriyuk: diskon 25% sampai Rp30.000', false);
+
+        $this->assertFileExists(public_path('images/promo/promo-desember-1600.jpg'));
     }
 
     public function test_carousel_punya_label_slide_tombol_dan_titik(): void
