@@ -821,3 +821,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L40): catatan rilis ke GitHub
 - Catatan & risiko: Deskripsi dan topik repo (laravel, mysql, tailwindcss, lsp, web-developer) belum diisi karena `gh` CLI tidak tersedia; diisi manual lewat tombol roda gigi "About" di halaman repo. Langkah 39 belum selesai: `PEMETAAN-UNIT-KOMPETENSI.md` menunggu daftar 18 unit kompetensi. Bila repo Public, siapa pun dapat melihat kode dan data contoh (akun demo dengan kata sandi `password`, alamat dan rekening contoh).
 - Screenshot: L40-S1-prompt, L40-S2-laporan, L40-S3-log; khusus: halaman repo GitHub (daftar berkas dan README), halaman Commits (riwayat L2 sampai L40), dan keluaran `git log --oneline` di terminal.
+
+
+## Langkah L40-fix1 – Bagian screenshot README diperbarui
+- Tanggal: 27 November 2026, WIB
+- Tujuan: Mengganti screenshot README yang masih tampilan lama dan menata ulang bagian screenshot agar terbaca di GitHub.
+- Yang dikerjakan:
+  - 19 screenshot lama (25 November, sebelum R1/R2: tampilan monokrom, nama "Kriuk") diambil ulang dengan tampilan sekarang, ditambah 4 baru: `promo.png`, `mobile-beranda.png`, `mobile-menu.png`, `mobile-detail-menu.png`.
+  - Hanya area layar (desktop 1280 x 800, ponsel 390 x 844), bukan satu halaman penuh yang sangat tinggi.
+  - Privasi: daftar admin difilter ke data demo (`/admin/akun?status=semua&q=kriuk.test`, `/admin/pesanan?status=semua&q=Budi`) agar akun dan pesanan pribadi di database tidak terpotret; keranjang Budi dikosongkan lagi setelah dipotret.
+  - README bagian Screenshot disusun ulang menjadi galeri HTML: Pelanggan (2 kolom), Tampilan ponsel (3 kolom), Admin (2 kolom), masing-masing dengan keterangan; tabel lama yang menaruh gambar di kolom sempit dihapus.
+- Perintah penting yang dijalankan: skrip puppeteer-core (23 halaman, semua status 200), skrip PHP GD (lembar kontak untuk pemeriksaan)
+- File dibuat/diubah: `README.md`, `docs/screenshots/*.png` (19 diganti, 4 baru), `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: 23 halaman terbuka dengan status 200; semua gambar yang dirujuk README ada di `docs/screenshots/`; isi gambar diperiksa lewat lembar kontak (tanpa data pribadi). Tidak ada perubahan kode, jadi test dan build tidak dijalankan ulang.
+- Commit: docs(L40-fix1): screenshot README diperbarui ke tampilan terbaru
+- Catatan & risiko: Nama menu di screenshot masih "Kriuk" karena data di database berasal dari seeding sebelum penggantian nama (seeder sudah "Kriyuk"); screenshot bisa diambil ulang setelah `migrate:fresh --seed` bila diizinkan. Halaman admin menampilkan banner merah "1 error dalam 24 jam terakhir" (fitur alert yang bekerja). Total gambar sekitar 4,2 MB.
+- Screenshot: L40-fix1-S1-prompt, L40-fix1-S2-laporan, L40-fix1-S3-log; khusus: bagian Screenshot README di GitHub (setelah di-push).

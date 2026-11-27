@@ -31,21 +31,69 @@ Proyek ini dibuat untuk **uji kompetensi LSP skema Pengembang Web (Web Developer
 
 ## Screenshot
 
-Gambar disimpan di `docs/screenshots/` (PNG, lebar 1280 px, diambil dari data seeder). Tabel di bawah juga menjadi daftar nama file bila gambar perlu diambil ulang.
+Diambil dari aplikasi yang berjalan dengan data demo seeder: desktop 1280 x 800 px dan ponsel 390 x 844 px, tema terang kecuali disebut lain. Semua berkas ada di [`docs/screenshots/`](docs/screenshots/).
 
-| Nama file | Halaman yang di-screenshot | Cara membuka | Tampil di README |
-|---|---|---|---|
-| `beranda-light.png` | Beranda, tema terang | `/` dengan tema Terang | ![Beranda terang](docs/screenshots/beranda-light.png) |
-| `beranda-dark.png` | Beranda, tema gelap | `/` dengan tema Gelap (ikon tema di header) | ![Beranda gelap](docs/screenshots/beranda-dark.png) |
-| `menu.png` | Daftar menu | `/menu` | ![Daftar menu](docs/screenshots/menu.png) |
-| `keranjang.png` | Keranjang berisi beberapa item | `/keranjang` setelah menambah menu | ![Keranjang](docs/screenshots/keranjang.png) |
-| `detail-pesanan.png` | Detail pesanan dengan tahapan status | `/pesanan/KRK-261124-0001` (login Budi) | ![Detail pesanan](docs/screenshots/detail-pesanan.png) |
-| `pembayaran.png` | Form konfirmasi pembayaran dengan pratinjau bukti | `/pesanan/KRK-261125-0002/bayar` (login Budi) | ![Pembayaran](docs/screenshots/pembayaran.png) |
-| `dashboard-admin.png` | Dashboard ringkasan admin | `/admin` (login admin) | ![Dashboard admin](docs/screenshots/dashboard-admin.png) |
-| `verifikasi-pembayaran.png` | Detail verifikasi pembayaran dengan bukti | `/admin/pembayaran` lalu buka satu pembayaran | ![Verifikasi pembayaran](docs/screenshots/verifikasi-pembayaran.png) |
-| `kesehatan-sistem.png` | Halaman kesehatan sistem | `/admin/kesehatan` | ![Kesehatan sistem](docs/screenshots/kesehatan-sistem.png) |
+### Pelanggan
 
-Gambar tambahan untuk [panduan pengguna](docs/PANDUAN-PENGGUNA.md): `daftar.png`, `masuk.png`, `status-pendaftaran.png`, `checkout.png`, `pesanan-saya.png`, `pengumuman.png`, `admin-verifikasi-akun.png`, `admin-verifikasi-pesanan.png`, `admin-menu.png`, dan `admin-pengumuman.png`. Tangkapan layar bukti pengerjaan tiap langkah (S1 sampai S3) disimpan terpisah di `docs/screenshots/proses/`.
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/beranda-light.png" alt="Beranda Kriyuk tema terang"><br><sub><b>Beranda</b>: banner promo, header dengan tombol "Pesan sekarang"</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/beranda-dark.png" alt="Beranda Kriyuk tema gelap"><br><sub><b>Beranda, tema gelap</b>: wordmark putih, latar coklat</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/promo.png" alt="Section promo menarik"><br><sub><b>Promo menarik</b>: kartu bergambar dari pengumuman</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/menu.png" alt="Halaman daftar menu"><br><sub><b>Menu</b>: chip kategori lengket, kartu dengan tombol Tambah</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/keranjang.png" alt="Halaman keranjang"><br><sub><b>Keranjang</b>: stepper jumlah dan total dari server</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/checkout.png" alt="Halaman checkout"><br><sub><b>Checkout</b>: tipe layanan, catatan, ringkasan pesanan</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/detail-pesanan.png" alt="Detail pesanan dengan linimasa status"><br><sub><b>Detail pesanan</b>: tahapan status yang diperbarui otomatis</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/pembayaran.png" alt="Form konfirmasi pembayaran"><br><sub><b>Konfirmasi pembayaran</b>: metode, tujuan bayar, unggah bukti</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/pesanan-saya.png" alt="Daftar pesanan pelanggan"><br><sub><b>Pesanan saya</b>: tab aktif, selesai, ditolak/dibatalkan</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/pengumuman.png" alt="Halaman pengumuman"><br><sub><b>Pengumuman</b>: kartu yang sama dengan section promo</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/masuk.png" alt="Halaman masuk"><br><sub><b>Masuk</b>: logo lengkap di atas form</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/status-pendaftaran.png" alt="Hasil cek status pendaftaran"><br><sub><b>Cek status pendaftaran</b>: akun ditolak beserta alasannya</sub></td>
+  </tr>
+</table>
+
+### Tampilan ponsel
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/mobile-beranda.png" alt="Beranda di ponsel"><br><sub><b>Beranda</b> dengan navigasi bawah</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/mobile-menu.png" alt="Halaman menu di ponsel"><br><sub><b>Menu</b> dua kolom</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/mobile-detail-menu.png" alt="Popup detail menu di ponsel"><br><sub><b>Detail menu</b> sebagai bottom sheet</sub></td>
+  </tr>
+</table>
+
+### Admin
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/dashboard-admin.png" alt="Dashboard admin"><br><sub><b>Dashboard</b>: ringkasan hari ini, menu terlaris, grafik 7 hari</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/admin-verifikasi-pesanan.png" alt="Daftar verifikasi pesanan"><br><sub><b>Verifikasi pesanan</b>: tab status, pencarian, filter tanggal</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/verifikasi-pembayaran.png" alt="Detail verifikasi pembayaran"><br><sub><b>Verifikasi pembayaran</b>: bukti, nominal, dan status pesanan</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/admin-verifikasi-akun.png" alt="Daftar verifikasi akun"><br><sub><b>Verifikasi akun</b>: terima atau tolak pendaftar</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/admin-menu.png" alt="Kelola menu"><br><sub><b>Kelola menu</b>: sakelar tersedia dan populer</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/admin-pengumuman.png" alt="Kelola pengumuman"><br><sub><b>Kelola pengumuman</b>: terbit, draf, gambar dan video</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/kesehatan-sistem.png" alt="Halaman kesehatan sistem"><br><sub><b>Kesehatan sistem</b>: database, disk, waktu respons</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/daftar.png" alt="Form daftar akun"><br><sub><b>Daftar akun</b> (sisi pelanggan)</sub></td>
+  </tr>
+</table>
+
+Tangkapan layar bukti pengerjaan tiap langkah (S1 sampai S3) disimpan terpisah di `docs/screenshots/proses/`.
 
 ## Fitur per aktor
 
