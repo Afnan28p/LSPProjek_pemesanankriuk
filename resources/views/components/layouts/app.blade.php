@@ -89,13 +89,14 @@
                     <x-button href="{{ route('menu') }}" variant="brand" pill class="max-lg:hidden">Pesan sekarang</x-button>
 
                     {{-- Keranjang: tautan ke /keranjang (berfungsi tanpa JavaScript) yang dengan JavaScript membuka sheet.
+                         Badge jumlah hanya tampil bila keranjang berisi (x-cloak saat 0 agar tidak berkedip sebelum Alpine siap).
                          data-target-keranjang: tujuan animasi "terbang ke keranjang" di desktop. --}}
                     <x-button href="{{ route('keranjang') }}" variant="ghost" size="icon" class="relative max-md:hidden" data-target-keranjang
                               aria-label="Keranjang belanja, {{ $cartCount }} item"
                               x-bind:aria-label="'Keranjang belanja, ' + $store.keranjang.jumlah + ' item'"
                               :x-on:click.prevent="$bukaSheet">
                         <x-icon name="shopping-bag" class="size-5" />
-                        <span class="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] leading-none font-bold text-brand-foreground tabular-nums" aria-hidden="true" data-badge-keranjang x-text="$store.keranjang.jumlah">{{ $cartCount }}</span>
+                        <span class="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] leading-none font-bold text-brand-foreground tabular-nums" aria-hidden="true" data-badge-keranjang x-show="$store.keranjang.jumlah > 0" @if ($cartCount < 1) x-cloak @endif x-text="$store.keranjang.jumlah">{{ $cartCount }}</span>
                         <span data-maskot-keranjang class="pointer-events-none absolute -top-9 left-1/2 w-9 opacity-0" aria-hidden="true"><x-logo jenis="maskot" alt="" class="h-auto w-9" /></span>
                     </x-button>
 
@@ -222,7 +223,7 @@
                            class="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                             <span class="relative flex size-10 items-center justify-center rounded-full bg-brand text-brand-foreground" data-target-keranjang-mobile>
                                 <x-icon name="shopping-bag" class="size-5" />
-                                <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-kuning px-1 text-[11px] leading-none font-bold text-kuning-foreground tabular-nums" aria-hidden="true" data-badge-keranjang x-text="$store.keranjang.jumlah">{{ $cartCount }}</span>
+                                <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-kuning px-1 text-[11px] leading-none font-bold text-kuning-foreground tabular-nums" aria-hidden="true" data-badge-keranjang x-show="$store.keranjang.jumlah > 0" @if ($cartCount < 1) x-cloak @endif x-text="$store.keranjang.jumlah">{{ $cartCount }}</span>
                                 <span data-maskot-keranjang class="pointer-events-none absolute -top-9 left-1/2 w-9 opacity-0" aria-hidden="true"><x-logo jenis="maskot" alt="" class="h-auto w-9" /></span>
                             </span>
                             <span aria-hidden="true">Keranjang</span>

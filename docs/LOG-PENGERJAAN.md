@@ -774,3 +774,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(R2-fix3): banner promo Desember di awal beranda
 - Catatan & risiko: Banner hanya tampilan. Aplikasi belum punya fitur diskon atau voucher, jadi checkout tetap menghitung harga normal; diskon 25% di banner tidak diterapkan otomatis. Bila akan dipakai sungguhan, perlu langkah tersendiri (aturan diskon di server, batas Rp30.000, periode 1-31 Desember, khusus QRIS). Teks dalam gambar tidak bisa diterjemahkan atau diubah ukurannya oleh pengguna, karena itu seluruhnya disalin ke alt.
 - Screenshot: R2-fix3-S1-prompt, R2-fix3-S2-laporan, R2-fix3-S3-log; khusus: beranda 1280 px dan 390 px (banner di atas hero).
+
+
+## Langkah R2-fix4 – Badge keranjang disembunyikan saat kosong
+- Tanggal: 27 November 2026, WIB
+- Tujuan: Tidak menampilkan lingkaran merah berangka 0 di ikon keranjang saat keranjang kosong.
+- Yang dikerjakan: Badge jumlah di header dan navigasi bawah memakai `x-show="$store.keranjang.jumlah > 0"`, ditambah `x-cloak` saat jumlah awal dari server 0 agar tidak berkedip sebelum Alpine siap. Label aksesibilitas tombol keranjang tetap menyebut jumlah item.
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test --filter="Layout|Keranjang|Beranda"`, skrip puppeteer-core (badge sebelum tambah, sesudah tambah, sesudah hapus)
+- File dibuat/diubah: `resources/views/components/layouts/app.blade.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: 98 test lulus; build berhasil. Chrome 1280 px (header) dan 390 px (navigasi bawah): tersembunyi saat 0, tampil "1" setelah menambah menu, tersembunyi lagi setelah menu dihapus.
+- Commit: fix(R2-fix4): badge keranjang disembunyikan saat kosong
+- Catatan & risiko: Tanpa JavaScript, badge tetap tersembunyi saat 0 (x-cloak) dan tampil saat berisi.
+- Screenshot: R2-fix4-S1-prompt, R2-fix4-S2-laporan, R2-fix4-S3-log; khusus: ikon keranjang di header (kosong dan berisi) dan navigasi bawah 390 px.
