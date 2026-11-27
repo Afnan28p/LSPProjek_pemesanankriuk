@@ -805,3 +805,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(R2-fix5): gambar banner untuk setiap promo dan pengumuman
 - Catatan & risiko: Karena ketiga pengumuman kini bergambar, carousel hero beranda menampilkan tiga slide pengumuman tersebut (menggantikan slide "menu hemat" dan "cara bayar"), sesuai aturan carousel sejak R1. Berkas PNG 500-710 KB per gambar (dimuat lazy); bisa dikonversi ke WebP bila ingin lebih ringan. Isi teks pengumuman di database masih memakai nama lama "Kriuk" (data dari seeding sebelumnya).
 - Screenshot: R2-fix5-S1-prompt, R2-fix5-S2-laporan, R2-fix5-S3-log; khusus: section "Promo menarik" 1280 px dan 390 px, popup promo bergambar, halaman `/pengumuman`, form ubah pengumuman di admin (gambar saat ini).
+
+
+## Langkah 40 – Version control ke GitHub
+- Tanggal: 27 November 2026, WIB
+- Tujuan: Mengunggah seluruh riwayat proyek ke repositori GitHub.
+- Yang dikerjakan:
+  - Pengecekan keamanan: `git log --all -- .env` kosong (`.env` tidak pernah ter-commit); satu-satunya berkas mirip rahasia di riwayat adalah `.env.example` dengan semua nilai rahasia kosong (`APP_KEY`, `DB_PASSWORD`, `MAIL_PASSWORD`, `AWS_SECRET_ACCESS_KEY`).
+  - `git status` dibersihkan: `storage/framework/alert-email-terakhir` (berkas runtime pembatas email alert) ditambahkan ke `storage/framework/.gitignore`; lima dokumen Langkah 39 di-commit sebagai draf atas persetujuan pemilik proyek (`docs(L39): dokumen pendukung (draf, tanpa pemetaan unit)`).
+  - `gh` CLI tidak terpasang, jadi jalur manual: repo kosong dibuat pemilik di github.com (`Afnan28p/LSPProjek_pemesanankriuk`), lalu `git remote add origin`.
+  - Push dilakukan setelah pemilik menjawab "ya": `git push -u origin main`.
+- Perintah penting yang dijalankan: `git status --short`, `git log --all --oneline -- .env`, `git remote add origin https://github.com/Afnan28p/LSPProjek_pemesanankriuk.git`, `git push -u origin main`
+- File dibuat/diubah: `storage/framework/.gitignore`, `docs/LOG-PENGERJAAN.md` (dan lima dokumen L39 di commit terpisah)
+- Hasil verifikasi: push berhasil (`main -> main`, branch `main` melacak `origin/main`). Tidak ada perubahan kode, jadi test dan build tidak dijalankan ulang (terakhir 732 test, 729 lulus, 3 dilewati).
+- Commit: docs(L40): catatan rilis ke GitHub
+- Catatan & risiko: Deskripsi dan topik repo (laravel, mysql, tailwindcss, lsp, web-developer) belum diisi karena `gh` CLI tidak tersedia; diisi manual lewat tombol roda gigi "About" di halaman repo. Langkah 39 belum selesai: `PEMETAAN-UNIT-KOMPETENSI.md` menunggu daftar 18 unit kompetensi. Bila repo Public, siapa pun dapat melihat kode dan data contoh (akun demo dengan kata sandi `password`, alamat dan rekening contoh).
+- Screenshot: L40-S1-prompt, L40-S2-laporan, L40-S3-log; khusus: halaman repo GitHub (daftar berkas dan README), halaman Commits (riwayat L2 sampai L40), dan keluaran `git log --oneline` di terminal.
