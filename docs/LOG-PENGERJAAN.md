@@ -930,3 +930,18 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(R2-fix11): waktu respons lebih cepat dengan opcache.revalidate_freq=2
 - Catatan & risiko: Server yang sedang berjalan harus dijalankan ulang agar membaca `php.ini` baru. Dua hal yang tidak bisa diselesaikan dari kode: (1) kunjungan pertama setelah komputer restart tetap lebih lambat karena berkas dibaca dari disk dan dipindai antivirus (pengecualian folder di Windows Defender dianjurkan); (2) `php artisan serve` di Windows hanya satu proses sehingga permintaan bersamaan mengantre (Apache Laragon dengan virtual host melayani beberapa permintaan sekaligus).
 - Screenshot: R2-fix11-S1-prompt, R2-fix11-S2-laporan, R2-fix11-S3-log; khusus: kartu "Waktu respons" di `/admin/kesehatan` setelah server dijalankan ulang dan dipakai beberapa menit.
+
+
+## Langkah L40-fix3 – Bukti prompt per langkah (S1-prompt)
+- Tanggal: 1 Desember 2026, WIB
+- Tujuan: Menyediakan gambar bukti prompt `<langkah>-S1-prompt` untuk setiap langkah dan perbaikan.
+- Yang dikerjakan:
+  - Seluruh pesan pengguna (76 pesan, tanpa perintah `/model`) diambil apa adanya dari transkrip sesi Claude Code (berkas JSONL di `~/.claude/projects/`): teks, gambar lampiran, dan waktu kirim.
+  - Pesan dipetakan ke langkah sesuai penamaan di log: L1 sampai L40, R1, R2, serta sub-langkah perbaikan (L38-fix1/2, R1-fix1, R2-fix1 sampai fix11, L40-fix1/2). Pesan singkat ("ya", "Lanjutkan") digabung ke langkah yang sedang berjalan.
+  - Setiap langkah dirender menjadi satu PNG (lebar 900 px): judul langkah dari log, kode gambar, waktu kirim WIB, isi prompt, gambar lampiran, dan keterangan bahwa gambar adalah render ulang isi transkrip, bukan tangkapan layar jendela chat.
+- Perintah penting yang dijalankan: skrip Node (membaca transkrip JSONL), skrip puppeteer-core (render 58 gambar)
+- File dibuat/diubah: `docs/screenshots/proses/*-S1-prompt.png` (58 berkas), `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: 58 berkas dibuat tanpa menimpa berkas lain; isi beberapa gambar diperiksa (L6, R2-fix7: teks dan lampiran sesuai transkrip).
+- Commit: docs(L40-fix3): bukti prompt per langkah dari transkrip sesi
+- Catatan & risiko: Gambar S2 (laporan) dan S3 (log) tidak dibuat; tetap diambil sendiri. Bila asesor mensyaratkan tangkapan layar jendela chat yang asli, gambar ini dapat dipakai sebagai pelengkap, bukan pengganti.
+- Screenshot: L40-fix3-S1-prompt (tidak dibuat untuk langkah ini sendiri), L40-fix3-S2-laporan, L40-fix3-S3-log; khusus: isi folder `docs/screenshots/proses/`.
