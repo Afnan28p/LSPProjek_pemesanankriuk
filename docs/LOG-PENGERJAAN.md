@@ -889,3 +889,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(R2-fix8): menu admin di ponsel tetap terlihat setelah halaman di-scroll
 - Catatan & risiko: tidak ada.
 - Screenshot: R2-fix8-S1-prompt, R2-fix8-S2-laporan, R2-fix8-S3-log; khusus: `/admin` di ponsel setelah di-scroll lalu menu dibuka.
+
+
+## Langkah R2-fix9 – Menu admin ponsel kembali ke bentuk panel di bawah header
+- Tanggal: 1 Desember 2026, WIB
+- Tujuan: Mengembalikan bentuk menu admin ponsel seperti semula (panel turun di bawah header, tombol menu berubah menjadi X) dengan panel yang tetap menempel di bawah header saat halaman di-scroll.
+- Yang dikerjakan: Panel layar penuh dari R2-fix8 diganti atas permintaan pemilik. Di bawah 768 px sidebar menjadi panel `fixed` selebar layar yang posisi atasnya mengikuti sisi bawah header (`getBoundingClientRect().bottom`, diperbarui saat dibuka, saat scroll, dan saat ukuran layar berubah), sehingga tetap tepat di bawah header baik saat banner alert tampil (header terdorong ke bawah) maupun setelah halaman di-scroll; tinggi maksimal sisa layar dan bisa di-scroll sendiri. Tombol menu kembali berganti ikon menu/X. Menu tertutup dengan tombol X, Esc (fokus kembali ke tombol menu), atau klik di luar panel. Halaman tetap bisa di-scroll. Desktop tidak berubah.
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test --filter="Admin|Layout|KeluarDanHeader"`, skrip puppeteer-core (390 px: buka di atas dengan dan tanpa banner, scroll 300 dan 900 px saat terbuka, Esc, klik di luar, tombol X; 1280 px)
+- File dibuat/diubah: `resources/views/components/layouts/admin.blade.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: posisi atas panel sama dengan sisi bawah header di semua kasus (56 px; 100 px saat ada banner 44 px di posisi paling atas); Esc, klik di luar, dan tombol X menutup panel; desktop tetap sidebar kiri; tanpa galat JavaScript. Test admin dan layout lulus; build berhasil.
+- Commit: fix(R2-fix9): menu admin ponsel kembali ke panel di bawah header dan ikut menempel saat scroll
+- Catatan & risiko: tidak ada.
+- Screenshot: R2-fix9-S1-prompt, R2-fix9-S2-laporan, R2-fix9-S3-log; khusus: `/admin` di ponsel setelah di-scroll dengan menu terbuka.

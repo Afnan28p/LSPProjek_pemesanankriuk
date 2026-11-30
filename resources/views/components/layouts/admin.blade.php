@@ -22,9 +22,14 @@
 <head>
     @include('partials.head', ['title' => $title ? $title.' (Admin)' : 'Admin'])
 </head>
-{{-- menu: panel menu admin di ponsel. Selama terbuka, halaman di belakangnya dikunci agar tidak ikut ter-scroll. --}}
-<body class="bg-background font-sans" x-data="{ menu: false, tutupMenu() { this.menu = false; this.$nextTick(() => this.$refs.tombolMenu?.focus()) } }"
-      x-effect="document.documentElement.classList.toggle('overflow-hidden', menu)"
+{{-- menu: panel menu admin di ponsel, turun tepat di bawah header dan ikut menempel saat halaman di-scroll.
+     atas = posisi bawah header saat ini (header bisa berada di bawah banner alert), diperbarui saat dibuka dan saat scroll. --}}
+<body class="bg-background font-sans"
+      x-data="{ menu: false, atas: 56,
+                aturAtas() { this.atas = Math.max(0, this.$refs.kepala.getBoundingClientRect().bottom) },
+                bukaTutup() { this.aturAtas(); this.menu = ! this.menu },
+                tutupMenu() { this.menu = false; this.$nextTick(() => this.$refs.tombolMenu?.focus()) } }"
+      x-on:scroll.window.passive="menu && aturAtas()" x-on:resize.window="menu && aturAtas()"
       x-on:keydown.escape="if (menu) tutupMenu()"
       x-init="$store.menunggu.isi(@js($badgeSemua))">
     {{-- Banner alert: tampil di semua halaman admin bila ada error serius dalam 24 jam terakhir (dari berkas alert.log). --}}
@@ -40,10 +45,11 @@
     {{-- Mobile: header, lalu sidebar (bisa dilipat), lalu konten. Desktop (md+): sidebar di kolom kiri, header dan konten di kolom kanan. --}}
     <div class="min-h-dvh md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
 
-        <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-background px-3 md:col-start-2 md:row-start-1 md:px-6">
+        <header x-ref="kepala" class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-background px-3 md:col-start-2 md:row-start-1 md:px-6">
             <x-button size="icon" variant="ghost" class="md:hidden" aria-label="Buka menu admin" aria-controls="sidebar-admin"
-                      x-ref="tombolMenu" x-on:click="menu = true; $nextTick(() => $refs.tutupSidebar.focus())" x-bind:aria-expanded="menu.toString()">
-                <x-icon name="menu" />
+                      x-ref="tombolMenu" x-on:click="bukaTutup()" x-bind:aria-expanded="menu.toString()">
+                <x-icon name="menu" x-show="! menu" />
+                <x-icon name="x" x-show="menu" x-cloak />
             </x-button>
 
             <x-wordmark href="{{ url('/admin') }}" class="md:hidden" />
@@ -70,17 +76,15 @@
         </header>
 
         <aside id="sidebar-admin" aria-label="Menu admin"
-               class="flex-col bg-coklat text-coklat-foreground max-md:fixed max-md:inset-0 max-md:z-50 max-md:hidden max-md:overflow-y-auto md:sticky md:top-0 md:col-start-1 md:row-span-2 md:row-start-1 md:flex md:h-dvh md:self-start md:overflow-y-auto"
-               x-bind:class="menu && 'max-md:flex!'">
-            {{-- Sidebar coklat: wordmark putih (logo berwarna tidak boleh di atas coklat). Di ponsel sidebar menjadi panel layar
-                 penuh yang menempel di layar (fixed), jadi tetap terlihat walau halaman sudah di-scroll; tombol tutup ada di sini. --}}
-            <div class="flex h-14 shrink-0 items-center gap-2 border-b border-coklat-foreground/15 px-4">
+               class="flex-col bg-coklat text-coklat-foreground shadow-lg max-md:fixed max-md:inset-x-0 max-md:z-30 max-md:hidden max-md:overflow-y-auto md:sticky md:shadow-none md:top-0 md:col-start-1 md:row-span-2 md:row-start-1 md:flex md:h-dvh md:self-start md:overflow-y-auto"
+               x-bind:class="menu && 'max-md:flex!'"
+               x-bind:style="menu ? `top: ${atas}px; max-height: calc(100dvh - ${atas}px)` : ''"
+               x-on:click.outside="if (menu && ! $refs.tombolMenu.contains($event.target)) menu = false">
+            {{-- Sidebar coklat: wordmark putih (logo berwarna tidak boleh di atas coklat). Di ponsel sidebar menjadi panel yang
+                 turun di bawah header (fixed), jadi tetap terlihat dan ikut menempel walau halaman di-scroll. --}}
+            <div class="hidden h-14 items-center gap-2 border-b border-coklat-foreground/15 px-4 md:flex">
                 <x-wordmark href="{{ url('/admin') }}" latar="gelap" class="[&_img]:md:h-7" />
                 <span class="rounded-full bg-coklat-foreground/15 px-2 py-0.5 text-[11px] font-semibold">admin</span>
-                <button type="button" x-ref="tutupSidebar" x-on:click="tutupMenu()" aria-label="Tutup menu admin"
-                        class="ml-auto flex size-11 items-center justify-center rounded-full outline-none hover:bg-coklat-foreground/10 focus-visible:ring-2 focus-visible:ring-kuning md:hidden">
-                    <x-icon name="x" />
-                </button>
             </div>
 
             <nav aria-label="Navigasi admin" class="p-2">
