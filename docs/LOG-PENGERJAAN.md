@@ -849,3 +849,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L40-fix2): logo Kriyuk di judul README
 - Catatan & risiko: tidak ada.
 - Screenshot: L40-fix2-S1-prompt, L40-fix2-S2-laporan, L40-fix2-S3-log; khusus: bagian atas README di GitHub (tema terang dan gelap).
+
+
+## Langkah R2-fix6 – Waktu respons admin di atas 500 ms
+- Tanggal: 30 November 2026, WIB
+- Tujuan: Mencari penyebab kartu "Waktu respons" berstatus Peringatan (rata-rata 969 ms, tertinggi 7,3 detik) dan mengembalikan statistiknya ke kondisi nyata.
+- Yang dikerjakan:
+  - Sampel lambat terbagi dua: 27 November dari skrip screenshot (ratusan halaman beruntun ke server uji satu proses) dan 30 November dari kunjungan pertama setelah komputer dinyalakan (`/admin/menunggu`, endpoint kecil, sempat 5,5 detik).
+  - Pengukuran dengan login admin: kunjungan pertama tiap halaman 3-5 detik, kunjungan berikutnya 0,14-0,37 detik. Halaman publik 0,1-0,5 detik; koneksi MySQL 15 ms.
+  - Uji OPcache berbasis berkas (`opcache.file_cache`) di server terpisah: proses PHP baru dengan cache OPcache kosong tetap cepat (0,13-0,37 detik), jadi OPcache bukan penyebab dan `php.ini` tidak diubah. Yang lambat hanya pembacaan pertama berkas proyek setelah komputer dinyalakan (hingga 1,9 detik), paling mungkin karena pemindaian real-time Windows Defender (terdeteksi aktif) atas ribuan berkas `vendor/`, ditambah antrean server `php artisan serve` yang satu proses.
+  - Sampel waktu respons dikosongkan (`PencatatWaktu::kosongkan()`).
+- Perintah penting yang dijalankan: `curl` (dengan login admin) ke 8 halaman admin dan 4 halaman publik, `php -S` dengan dan tanpa `-d opcache.file_cache`, `Get-MpPreference`, `php artisan tinker`
+- File dibuat/diubah: `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: setelah kunjungan pertama, semua halaman admin 0,14-0,37 detik dan halaman publik 0,1-0,5 detik. Tidak ada perubahan kode.
+- Commit: docs(R2-fix6): diagnosis waktu respons admin setelah restart
+- Catatan & risiko: Pengecualian folder di Windows Defender (folder proyek dan `C:\laragon`) dan pemakaian Apache Laragon untuk demo dianjurkan, tetapi tidak dilakukan otomatis karena itu pengaturan keamanan dan server komputer pemilik. Kunjungan pertama setelah restart komputer tetap bisa lambat sampai berkas masuk cache Windows.
+- Screenshot: R2-fix6-S1-prompt, R2-fix6-S2-laporan, R2-fix6-S3-log; khusus: kartu "Waktu respons" di `/admin/kesehatan` setelah beberapa menit dipakai.
