@@ -53,6 +53,8 @@
             </x-button>
 
             <x-wordmark href="{{ url('/admin') }}" class="md:hidden" />
+            {{-- Penanda area admin di ponsel (di desktop penanda yang sama ada di sidebar). --}}
+            <span class="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground md:hidden">admin</span>
             <p class="text-sm font-medium max-md:hidden">{{ $title ?? 'Admin' }}</p>
 
             <div class="flex-1"></div>

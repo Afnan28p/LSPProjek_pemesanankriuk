@@ -901,3 +901,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(R2-fix9): menu admin ponsel kembali ke panel di bawah header dan ikut menempel saat scroll
 - Catatan & risiko: tidak ada.
 - Screenshot: R2-fix9-S1-prompt, R2-fix9-S2-laporan, R2-fix9-S3-log; khusus: `/admin` di ponsel setelah di-scroll dengan menu terbuka.
+
+
+## Langkah R2-fix10 – Label "admin" di header ponsel
+- Tanggal: 1 Desember 2026, WIB
+- Tujuan: Menampilkan penanda area admin di header ponsel, sama seperti di sidebar desktop.
+- Yang dikerjakan: Label pill "admin" ditambahkan di samping wordmark pada header admin, hanya di bawah 768 px (`md:hidden`); memakai token `bg-muted`, `border-border`, `text-foreground` sehingga terbaca di tema terang dan gelap. Di desktop label tetap di sidebar.
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test --filter="Layout|KeluarDanHeader|DashboardAdmin"`, skrip puppeteer-core (390 px terang/gelap, 1280 px)
+- File dibuat/diubah: `resources/views/components/layouts/admin.blade.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: 390 px terang dan gelap: label terlihat di header; 1280 px: label hanya di sidebar. Test terkait lulus; build berhasil.
+- Commit: style(R2-fix10): label admin di header ponsel
+- Catatan & risiko: tidak ada.
+- Screenshot: R2-fix10-S1-prompt, R2-fix10-S2-laporan, R2-fix10-S3-log; khusus: header `/admin` di ponsel (terang dan gelap).
