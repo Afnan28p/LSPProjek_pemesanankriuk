@@ -877,3 +877,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(R2-fix7): sakelar tersedia dan populer di admin menu bergeser sesuai status
 - Catatan & risiko: tidak ada.
 - Screenshot: R2-fix7-S1-prompt, R2-fix7-S2-laporan, R2-fix7-S3-log; khusus: tabel `/admin/menu` dengan sakelar on dan off.
+
+
+## Langkah R2-fix8 – Menu admin di ponsel tidak terlihat setelah scroll
+- Tanggal: 1 Desember 2026, WIB
+- Tujuan: Menampilkan menu admin di ponsel walaupun halaman sudah di-scroll ke bawah.
+- Yang dikerjakan: Akar masalah: di bawah 768 px sidebar admin dibuka di posisi normalnya di dokumen (paling atas, di bawah header), sehingga setelah halaman di-scroll menu sebenarnya terbuka tetapi di luar layar; yang terlihat hanya ikon tombol berubah menjadi X. Kini di ponsel sidebar menjadi panel layar penuh yang menempel di layar (`max-md:fixed inset-0 z-50`, bisa di-scroll sendiri) dengan wordmark dan tombol "Tutup menu admin" sendiri; halaman di belakangnya dikunci (`overflow-hidden` di `<html>` lewat `x-effect`); fokus pindah ke tombol tutup saat dibuka dan kembali ke tombol menu saat ditutup (tombol X atau Esc). Desktop tidak berubah.
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test --filter="Admin|Layout|KeluarDanHeader"`, skrip puppeteer-core (390 px: scroll ke bawah, buka, tutup lewat X dan Esc; 1280 px)
+- File dibuat/diubah: `resources/views/components/layouts/admin.blade.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: 390 px setelah scroll 944 px: panel tampil di atas layar (top 0, tinggi 844 px), scroll halaman terkunci, fokus di tombol tutup; tombol X dan Esc menutup, membuka kunci scroll, dan mengembalikan fokus ke tombol menu. 1280 px: sidebar tetap di kiri, tombol tutup tersembunyi. Tanpa galat JavaScript. Test admin dan layout lulus; build berhasil.
+- Commit: fix(R2-fix8): menu admin di ponsel tetap terlihat setelah halaman di-scroll
+- Catatan & risiko: tidak ada.
+- Screenshot: R2-fix8-S1-prompt, R2-fix8-S2-laporan, R2-fix8-S3-log; khusus: `/admin` di ponsel setelah di-scroll lalu menu dibuka.
