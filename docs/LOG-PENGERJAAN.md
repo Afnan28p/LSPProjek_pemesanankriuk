@@ -913,3 +913,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: style(R2-fix10): label admin di header ponsel
 - Catatan & risiko: tidak ada.
 - Screenshot: R2-fix10-S1-prompt, R2-fix10-S2-laporan, R2-fix10-S3-log; khusus: header `/admin` di ponsel (terang dan gelap).
+
+
+## Langkah R2-fix11 – Waktu respons permanen lebih cepat dan stabil
+- Tanggal: 1 Desember 2026, WIB
+- Tujuan: Menurunkan waktu respons setiap halaman secara permanen, bukan hanya membersihkan statistik.
+- Yang dikerjakan:
+  - Pengukuran (median 5 permintaan, setelah hangat, 7 halaman publik dan admin) dengan beberapa pengaturan pada server uji terpisah.
+  - Penyebab utama: `opcache.revalidate_freq=0` (dipasang di R1-fix1) membuat PHP memeriksa tanggal setiap berkas yang dimuat di setiap permintaan; di Windows pemeriksaan ribuan berkas itu mahal. Dengan `opcache.revalidate_freq=2` waktu turun sekitar separuh: `/admin/menunggu` 145 menjadi 61 ms, `/admin` 175 menjadi 98 ms, `/` 413 menjadi 133 ms. Perubahan kode tetap terlihat paling lama 2 detik. `opcache.validate_timestamps=0` sama cepat tetapi perubahan kode tidak terbaca sampai server di-restart, jadi tidak dipakai.
+  - `php.ini` Laragon diubah ke `opcache.revalidate_freq=2` (cadangan `php.ini.bak-sebelum-revalidate`).
+  - Diuji dan sengaja tidak dipakai: `php artisan optimize`. Cache konfigurasi berisiko: saat aktif, `php artisan test` dapat memakai koneksi MySQL `lsp` sehingga test dengan `RefreshDatabase` menghapus data. Cache rute, view, dan event hanya memberi selisih dalam rentang naik-turun, tetapi membuat rute/event baru tidak terbaca sampai cache dibersihkan. Semua cache dibersihkan kembali (`php artisan optimize:clear`).
+  - Sampel waktu respons dikosongkan.
+- Perintah penting yang dijalankan: `php -S` dengan `-d opcache.revalidate_freq=0|2` dan `-d opcache.validate_timestamps=0`, `php artisan optimize`, `php artisan route:cache`, `php artisan view:cache`, `php artisan event:cache`, `php artisan optimize:clear`, `php artisan test`
+- File dibuat/diubah: `docs/LOG-PENGERJAAN.md` (di luar repositori: `C:\laragon\bin\php\php-8.3.37-Win32-vs16-x64\php.ini`)
+- Hasil verifikasi: `php -i` menampilkan `opcache.revalidate_freq => 2`; `php artisan test` 732 test, 729 lulus, 3 dilewati, 0 gagal.
+- Commit: docs(R2-fix11): waktu respons lebih cepat dengan opcache.revalidate_freq=2
+- Catatan & risiko: Server yang sedang berjalan harus dijalankan ulang agar membaca `php.ini` baru. Dua hal yang tidak bisa diselesaikan dari kode: (1) kunjungan pertama setelah komputer restart tetap lebih lambat karena berkas dibaca dari disk dan dipindai antivirus (pengecualian folder di Windows Defender dianjurkan); (2) `php artisan serve` di Windows hanya satu proses sehingga permintaan bersamaan mengantre (Apache Laragon dengan virtual host melayani beberapa permintaan sekaligus).
+- Screenshot: R2-fix11-S1-prompt, R2-fix11-S2-laporan, R2-fix11-S3-log; khusus: kartu "Waktu respons" di `/admin/kesehatan` setelah server dijalankan ulang dan dipakai beberapa menit.
