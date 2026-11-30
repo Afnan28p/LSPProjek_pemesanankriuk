@@ -116,10 +116,11 @@
                                             <button type="button" role="switch" x-on:click="ubah('{{ $kolom }}')" x-bind:aria-checked="{{ $kolom }}.toString()" aria-checked="{{ $m->{$kolom} ? 'true' : 'false' }}"
                                                     x-bind:disabled="sibuk" aria-label="{{ $kolom === 'tersedia' ? 'Tersedia' : 'Populer' }}: {{ $m->nama }}"
                                                     class="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
-                                                <span class="relative inline-block h-5 w-9 shrink-0 rounded-full border border-control transition-colors {{ $m->{$kolom} ? 'bg-foreground' : 'bg-muted' }}"
-                                                      x-bind:class="{{ $kolom }} ? 'bg-foreground' : 'bg-muted'">
-                                                    <span class="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-background transition-transform {{ $m->{$kolom} ? 'translate-x-4' : 'bg-muted-foreground' }}"
-                                                          x-bind:class="{{ $kolom }} ? 'translate-x-4' : 'bg-muted-foreground'"></span>
+                                                {{-- Tampilan on/off hanya mengikuti aria-checked di tombol (diisi server, lalu diperbarui Alpine) lewat
+                                                     varian group-aria-checked. Tidak memakai kelas kondisional dari server + x-bind:class sekaligus:
+                                                     Alpine tidak bisa melepas kelas dari server, sehingga bulatan sempat tertahan di posisi "on". --}}
+                                                <span class="relative inline-block h-5 w-9 shrink-0 rounded-full border border-control bg-muted transition-colors group-aria-checked:border-foreground group-aria-checked:bg-foreground">
+                                                    <span class="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-muted-foreground transition-transform group-aria-checked:translate-x-4 group-aria-checked:bg-background"></span>
                                                 </span>
                                                 <span class="text-xs text-muted-foreground max-lg:sr-only" x-text="{{ $kolom }} ? '{{ $ya }}' : '{{ $tidak }}'">{{ $m->{$kolom} ? $ya : $tidak }}</span>
                                             </button>

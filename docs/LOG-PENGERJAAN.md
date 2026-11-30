@@ -865,3 +865,15 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(R2-fix6): diagnosis waktu respons admin setelah restart
 - Catatan & risiko: Pengecualian folder di Windows Defender (folder proyek dan `C:\laragon`) dan pemakaian Apache Laragon untuk demo dianjurkan, tetapi tidak dilakukan otomatis karena itu pengaturan keamanan dan server komputer pemilik. Kunjungan pertama setelah restart komputer tetap bisa lambat sampai berkas masuk cache Windows.
 - Screenshot: R2-fix6-S1-prompt, R2-fix6-S2-laporan, R2-fix6-S3-log; khusus: kartu "Waktu respons" di `/admin/kesehatan` setelah beberapa menit dipakai.
+
+
+## Langkah R2-fix7 – Sakelar Tersedia/Populer di admin menu tidak bergeser
+- Tanggal: 30 November 2026, WIB
+- Tujuan: Membuat sakelar Tersedia dan Populer di `/admin/menu` benar-benar berpindah ke posisi off/on saat diklik.
+- Yang dikerjakan: Akar masalah: kelas posisi dan warna ditulis dua kali, sebagai kelas kondisional dari server (`translate-x-4`, `bg-foreground`) dan lewat `x-bind:class` Alpine. Alpine hanya melepas kelas yang ia pasang sendiri, sehingga `translate-x-4` dari server tetap menempel saat sakelar dimatikan (bulatan tertahan di kanan, hanya warna berubah), dan dua kelas warna yang bertentangan membuat warna "on" tidak konsisten. Kini tampilan hanya mengikuti `aria-checked` di tombol (diisi server, diperbarui Alpine) lewat varian `group-aria-checked:`; `x-bind:class` dan kelas kondisional dihapus.
+- Perintah penting yang dijalankan: `npm run build`, `php artisan test --filter=MenuAdmin`, skrip puppeteer-core (klik sakelar Tersedia dan Populer dua kali, baca posisi dan warna)
+- File dibuat/diubah: `resources/views/admin/menu/index.blade.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: klik 1: `aria-checked` false, bulatan tanpa geseran, jalur krem, label "Habis"/"Biasa"; klik 2: kembali on (geser 16 px, jalur coklat, bulatan putih); 0 sakelar yang posisinya tidak sesuai `aria-checked`; data yang diuji dikembalikan ke status semula. Test menu admin lulus; build berhasil.
+- Commit: fix(R2-fix7): sakelar tersedia dan populer di admin menu bergeser sesuai status
+- Catatan & risiko: tidak ada.
+- Screenshot: R2-fix7-S1-prompt, R2-fix7-S2-laporan, R2-fix7-S3-log; khusus: tabel `/admin/menu` dengan sakelar on dan off.
