@@ -945,3 +945,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L40-fix3): bukti prompt per langkah dari transkrip sesi
 - Catatan & risiko: Gambar S2 (laporan) dan S3 (log) tidak dibuat; tetap diambil sendiri. Bila asesor mensyaratkan tangkapan layar jendela chat yang asli, gambar ini dapat dipakai sebagai pelengkap, bukan pengganti.
 - Screenshot: L40-fix3-S1-prompt (tidak dibuat untuk langkah ini sendiri), L40-fix3-S2-laporan, L40-fix3-S3-log; khusus: isi folder `docs/screenshots/proses/`.
+
+
+## Langkah R2-fix12 – Kunjungan pertama tiap halaman lambat setelah komputer menyala
+- Tanggal: 3 Desember 2026, WIB
+- Tujuan: Menghilangkan jeda 3-5 detik pada kunjungan pertama tiap halaman setelah komputer dinyalakan.
+- Yang dikerjakan:
+  - Sampel 3 Desember: kunjungan pertama `/admin/menu` 4.753 ms, `/admin/pesanan` 4.054 ms, `/admin/akun` 3.470 ms; kunjungan berikutnya 59-130 ms (perbaikan R2-fix11 bekerja untuk pemakaian normal).
+  - Bukti penyebab: membaca 8.625 berkas PHP (41,1 MB) butuh 259,5 detik pada percobaan pertama (sekitar 30 ms per berkas) dan 2,5 detik pada percobaan kedua. Selisih 100 kali ini berasal dari pemindaian real-time Windows Defender saat berkas pertama kali dibuka setelah komputer menyala.
+  - Perintah baru `php artisan kriyuk:panaskan` (closure di `routes/console.php`): membaca sekali semua berkas PHP di `app`, `bootstrap`, `config`, `routes`, `resources/views`, `storage/framework/views`, dan `vendor`, tanpa mengubah apa pun.
+  - README bagian "Kinerja di Windows": perintah PowerShell (sebagai Administrator) untuk mengecualikan folder proyek dan `C:\laragon` dari Windows Defender, cara lewat Windows Security, dan perintah pemanasan.
+  - Sampel waktu respons dikosongkan.
+- Perintah penting yang dijalankan: `php artisan kriyuk:panaskan` (dua kali), `php -S` baru dengan cache OPcache kosong (kunjungan pertama 9 halaman), `php artisan test`
+- File dibuat/diubah: `routes/console.php`, `tests/Feature/PanaskanTest.php`, `README.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: setelah pemanasan, kunjungan pertama pada server PHP baru: `/admin` 119 ms, `/admin/akun` 108 ms, `/admin/pesanan` 152 ms, `/admin/pembayaran` 100 ms, `/admin/menu` 182 ms, `/admin/pengumuman` 148 ms, `/admin/kesehatan` 212 ms, `/menu` 187 ms, `/pengumuman` 131 ms (sebelumnya 3.470-4.753 ms). `php artisan test` 733 test, 730 lulus, 3 dilewati, 0 gagal (1 test baru).
+- Commit: fix(R2-fix12): perintah pemanasan untuk kunjungan pertama setelah komputer menyala
+- Catatan & risiko: Pengecualian Windows Defender tidak dijalankan otomatis karena butuh hak Administrator dan mengubah pengaturan keamanan komputer; pemilik menjalankannya sendiri. Tanpa pengecualian, `kriyuk:panaskan` perlu dijalankan lagi setiap kali komputer dinyalakan (pertama kali sekitar 4 menit).
+- Screenshot: R2-fix12-S1-prompt, R2-fix12-S2-laporan, R2-fix12-S3-log; khusus: keluaran `php artisan kriyuk:panaskan` (dua kali), README bagian "Kinerja di Windows", kartu "Waktu respons" di `/admin/kesehatan`.

@@ -259,6 +259,20 @@ Buka `http://127.0.0.1:8000`. Port lain: `php artisan serve --port=8001`.
 | `php artisan test` | Menjalankan seluruh test |
 | `php artisan optimize:clear` | Membersihkan cache konfigurasi, rute, dan tampilan |
 | `php artisan pail` | Memantau log aplikasi |
+| `php artisan kriyuk:panaskan` | Membaca semua berkas PHP sekali setelah komputer menyala, agar kunjungan pertama tiap halaman tidak lambat (lihat di bawah) |
+
+### Kinerja di Windows
+
+Di Windows, kunjungan pertama ke tiap halaman setelah komputer dinyalakan bisa 3 sampai 5 detik: Windows Defender memindai setiap berkas PHP (sekitar 8.600 berkas) saat pertama dibuka. Setelah itu halaman terbuka dalam 0,1 sampai 0,3 detik. Dua cara mengatasinya:
+
+1. **Kecualikan folder proyek dan Laragon dari Windows Defender** (paling ampuh, sekali saja). Buka PowerShell **sebagai Administrator**, lalu jalankan (sesuaikan path proyek bila berbeda):
+   ```powershell
+   Add-MpPreference -ExclusionPath "C:\Perkuliahan Afnan\Semester 7\LSP\Pelatihan", "C:\laragon"
+   ```
+   Atau lewat Windows Security: Virus & threat protection, Manage settings, Exclusions, Add an exclusion, Folder.
+2. **Panaskan setelah menyalakan komputer** (tanpa mengubah pengaturan keamanan): `php artisan kriyuk:panaskan`. Saat berkas belum dipindai, perintah ini butuh beberapa menit; setelahnya sekitar 3 detik.
+
+Pengaturan PHP yang dipakai: OPcache aktif dengan `opcache.revalidate_freq=2` di `php.ini` Laragon (perubahan kode terlihat paling lama 2 detik).
 
 ### Catatan produksi
 
