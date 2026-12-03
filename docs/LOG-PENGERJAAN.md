@@ -978,3 +978,20 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L38-fix3): pengumuman contoh tambahan agar paginasi terlihat
 - Catatan & risiko: Data lama tidak diubah atau dihapus. Gambar sengaja sama. Bila ingin kembali ke 4 pengumuman, hapus 10 pengumuman baru lewat halaman admin.
 - Screenshot: L38-fix3-S1-prompt, L38-fix3-S2-laporan, L38-fix3-S3-log; khusus: `/pengumuman` (paginasi di bawah daftar) dan `/pengumuman?page=2`, `/admin/pengumuman` halaman 1 dan 2.
+
+
+## Langkah L40-fix4 – Paket bukti untuk Form Pengumpulan Bukti dan prompt pengisiannya
+- Tanggal: 3 Desember 2026, WIB
+- Tujuan: Menyiapkan semua gambar bukti Bagian A sampai D pada Form Pengumpulan Bukti dan prompt untuk mengisinya di Claude Desktop.
+- Yang dikerjakan:
+  - 97 gambar di `docs/screenshots/bukti/`, dinamai menurut kode butir form (A1 sampai D3) dan `KODE-*` untuk potongan kode.
+  - Bagian A dari phpMyAdmin (daftar tabel, struktur pengumuman/pesanan/pembayaran plus tabel lain, Designer relasi yang ditata ulang, Relation view). Bagian B dari pemasangan bersih hasil clone di `C:\kriyuk-instal` dengan database `lsp_instal_uji2` (composer install, key:generate, migrate --seed, storage:link, npm install, npm run build, serve di port 8001).
+  - Bagian C dijalankan pada aplikasi asli: login/daftar/gagal, otorisasi (403), CRUD pengumuman lengkap (daftar dengan paginasi, tambah, ubah, hapus, plus tampilan tabel di phpMyAdmin), alur pesanan sampai pembayaran diterima dan ditolak, validasi form, halaman 404/500, banner alert, multimedia. Bagian D dari GitHub dan `git log`.
+  - Pesanan uji `KRK-261203-0002` (diterima) dan `KRK-261203-0003` (pembayaran ditolak) atas akun Budi; pengumuman uji ditambah, diubah, dihapus (jumlah kembali 14).
+  - `docs/PROMPT-LAPORAN-BUKTI.md`: prompt lengkap (identitas, pemetaan butir ke gambar, fakta proyek, format jawaban).
+- Perintah penting yang dijalankan: skrip puppeteer-core di folder sementara (bukan dependensi proyek), `composer install`, `npm install`, `npm run build`, `php artisan migrate --seed` (pada database `lsp_instal_uji2`), `git log`
+- File dibuat/diubah: `docs/screenshots/bukti/*.png`, `docs/PROMPT-LAPORAN-BUKTI.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: gambar utama dilihat satu per satu (A1, A3, A5, B2, C1, C3, C4, C5, C6, C8, C9, C10, C11, D1, D3). Tidak ada perubahan kode aplikasi sejak `php artisan test` terakhir (733 test), jadi test tidak dijalankan ulang.
+- Commit: docs(L40-fix4): paket gambar bukti form pengumpulan dan prompt pengisiannya
+- Catatan & risiko: Bilah alamat pada gambar web adalah bingkai buatan berisi URL asli; gambar terminal dan kode adalah render dari keluaran dan berkas asli. Gambar GitHub diambil sebelum 2 commit terbaru di-push. Folder `C:\kriyuk-instal` dan database `lsp_instal_uji` serta `lsp_instal_uji2` masih ada (penghapusan menunggu izin). Baris log uji `/_uji-error` hari ini sudah dihapus.
+- Screenshot: L40-fix4-S1-prompt, L40-fix4-S2-laporan, L40-fix4-S3-log; khusus: isi folder `docs/screenshots/bukti/`.
