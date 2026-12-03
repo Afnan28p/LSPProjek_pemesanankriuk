@@ -39,7 +39,7 @@ class SeederTest extends TestCase
         $this->assertSame(19, Menu::count());
         $this->assertSame(8, Pesanan::count());
         $this->assertSame(5, Pembayaran::count());
-        $this->assertSame(4, Pengumuman::count());
+        $this->assertSame(14, Pengumuman::count());
     }
 
     public function test_akun_contoh_sesuai_spesifikasi(): void
@@ -153,10 +153,11 @@ class SeederTest extends TestCase
         $this->assertNotEmpty($pesanan->pembayaran->first()->catatan_admin);
     }
 
-    public function test_pengumuman_tiga_terbit_satu_draf_dan_satu_memakai_youtube(): void
+    public function test_pengumuman_dua_belas_terbit_dua_draf_dan_satu_memakai_youtube(): void
     {
-        $this->assertSame(3, Pengumuman::terbit()->count());
-        $this->assertSame(1, Pengumuman::whereNull('diterbitkan_pada')->count());
+        // 12 terbit (lebih dari 6 per halaman publik) dan 14 total (lebih dari 10 per halaman admin), agar paginasi terlihat.
+        $this->assertSame(12, Pengumuman::terbit()->count());
+        $this->assertSame(2, Pengumuman::whereNull('diterbitkan_pada')->count());
 
         $youtube = Pengumuman::whereNotNull('video_url')->get();
         $this->assertCount(1, $youtube);
@@ -179,6 +180,6 @@ class SeederTest extends TestCase
         $this->assertSame(4, User::count());
         $this->assertSame(19, Menu::count());
         $this->assertSame(8, Pesanan::count());
-        $this->assertSame(4, Pengumuman::count());
+        $this->assertSame(14, Pengumuman::count());
     }
 }

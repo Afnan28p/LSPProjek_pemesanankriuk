@@ -962,3 +962,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: fix(R2-fix12): perintah pemanasan untuk kunjungan pertama setelah komputer menyala
 - Catatan & risiko: Pengecualian Windows Defender tidak dijalankan otomatis karena butuh hak Administrator dan mengubah pengaturan keamanan komputer; pemilik menjalankannya sendiri. Tanpa pengecualian, `kriyuk:panaskan` perlu dijalankan lagi setiap kali komputer dinyalakan (pertama kali sekitar 4 menit).
 - Screenshot: R2-fix12-S1-prompt, R2-fix12-S2-laporan, R2-fix12-S3-log; khusus: keluaran `php artisan kriyuk:panaskan` (dua kali), README bagian "Kinerja di Windows", kartu "Waktu respons" di `/admin/kesehatan`.
+
+
+## Langkah L38-fix3 – Data pengumuman tambahan untuk memperlihatkan paginasi
+- Tanggal: 3 Desember 2026, WIB
+- Tujuan: Menambah pengumuman contoh (gambar sama, isi berbeda) agar paginasi halaman publik dan admin terlihat.
+- Yang dikerjakan:
+  - `PengumumanSeeder` ditambah 9 pengumuman terbit dan 1 draf dengan judul, ringkasan, dan isi berbeda; gambar memakai tiga gambar promo yang sudah ada.
+  - Seeder kini melewati data per judul (bukan per tabel), sehingga data baru bisa disemai ke database yang sudah berisi tanpa `migrate:fresh`.
+  - Hasil: 14 pengumuman (12 terbit, 2 draf). Halaman publik 6 per halaman menjadi 2 halaman; admin 10 per halaman menjadi 2 halaman.
+  - `SeederTest` disesuaikan (total 14, terbit 12, draf 2).
+- Perintah penting yang dijalankan: `php artisan db:seed --class=PengumumanSeeder`, `php artisan test`
+- File dibuat/diubah: `database/seeders/PengumumanSeeder.php`, `tests/Feature/SeederTest.php`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: `php artisan test` 733 test, hanya 1 test (jumlah pengumuman di SeederTest) yang perlu disesuaikan; setelah disesuaikan `SeederTest` 13 lulus. Tidak ada perubahan front-end, jadi `npm run build` tidak dijalankan.
+- Commit: feat(L38-fix3): pengumuman contoh tambahan agar paginasi terlihat
+- Catatan & risiko: Data lama tidak diubah atau dihapus. Gambar sengaja sama. Bila ingin kembali ke 4 pengumuman, hapus 10 pengumuman baru lewat halaman admin.
+- Screenshot: L38-fix3-S1-prompt, L38-fix3-S2-laporan, L38-fix3-S3-log; khusus: `/pengumuman` (paginasi di bawah daftar) dan `/pengumuman?page=2`, `/admin/pengumuman` halaman 1 dan 2.
