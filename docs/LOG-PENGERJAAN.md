@@ -1011,3 +1011,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L41): API publik JSON dan cermin Cloud Firestore
 - Catatan & risiko: Cermin belum aktif sampai kunci diletakkan dan `FIREBASE_CERMIN=true`. Data lama baru tersalin setelah `php artisan kriyuk:firebase-sinkron`. Penyalinan sinkron di dalam permintaan (batas 5 detik). Satu arah saja. Belum ada CORS khusus (bawaan Laravel untuk `api/*`).
 - Screenshot: L41-S1-prompt, L41-S2-laporan, L41-S3-log; khusus: `/api/menu?per_halaman=3` dan `/api/pengumuman` di browser, halaman koleksi Firestore di konsol Firebase setelah sinkron (bila sudah diaktifkan).
+
+
+## Langkah L42 – Persiapan produksi dan panduan deploy hosting gratis
+- Tanggal: 5 Desember 2026, WIB
+- Tujuan: Menyiapkan aplikasi agar aman dipasang di server yang bisa diakses pengguna lain, dengan MySQL milik hosting.
+- Yang dikerjakan:
+  - Keputusan: database tetap MySQL yang ikut di hosting; Firestore tidak dijadikan database utama karena soal mewajibkan MySQL minimal 3 tabel dan Firebase tidak menjalankan PHP.
+  - `DatabaseSeeder` di produksi hanya mengisi kategori dan menu (tanpa akun contoh berkata sandi `password` dan pesanan palsu).
+  - Perintah `kriyuk:buat-admin` untuk membuat admin dengan kata sandi yang diketik langsung (minimal 10 karakter, konfirmasi dua kali, email unik).
+  - `docs/DEPLOY.md`: isi `.env` produksi, urutan perintah, catatan build front-end dan penyimpanan berkas, cek setelah deploy.
+- Perintah penting yang dijalankan: `php artisan test`
+- File dibuat/diubah: `database/seeders/DatabaseSeeder.php`, `routes/console.php`, `tests/Feature/PersiapanProduksiTest.php`, `docs/DEPLOY.md`, `README.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: `php artisan test` 754 test (751 lulus, 3 dilewati), 3 test baru. Tidak ada perubahan front-end, jadi `npm run build` tidak dijalankan.
+- Commit: feat(L42): persiapan produksi dan panduan deploy hosting gratis
+- Catatan & risiko: Deploy sebenarnya belum dilakukan (butuh akun penyedia). Halaman Wasmer dan ApexWeave tidak menjelaskan artisan, versi PHP, maupun penyimpanan persisten, jadi bagian itu belum terverifikasi. Berkas upload bisa hilang pada penyedia berdisk sementara. `public/build` ada di `.gitignore`.
+- Screenshot: L42-S1-prompt, L42-S2-laporan, L42-S3-log; khusus: `docs/DEPLOY.md` dan keluaran `php artisan kriyuk:buat-admin` (tanpa kata sandi).

@@ -1,7 +1,11 @@
 <?php
 
+use App\Enums\Role;
+use App\Enums\StatusAkun;
+use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Validator;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -51,3 +55,47 @@ Artisan::command('kriyuk:firebase-sinkron', function (\App\Support\CerminFirebas
 
     $this->info(sprintf('Tersalin ke Firestore proyek %s: %d kategori, %d menu, %d pengumuman terbit.', config('firebase.project_id'), $hitung['kategori'], $hitung['menu'], $hitung['pengumuman']));
 })->purpose('Menyalin kategori, menu, dan pengumuman terbit dari MySQL ke Cloud Firestore');
+
+// Membuat akun admin dengan kata sandi yang diketik sendiri (tidak tampil di layar dan tidak disimpan di riwayat perintah),
+// dipakai di server produksi sebagai pengganti akun contoh dari seeder.
+Artisan::command('kriyuk:buat-admin {email : Email admin} {--nama=Admin Kriyuk : Nama tampilan} {--no-hp=081200000000 : Nomor HP}', function () {
+    $email = (string) $this->argument('email');
+
+    $cek = Validator::make(['email' => $email], ['email' => ['required', 'email', 'max:255', 'unique:users,email']], [
+        'email.email' => 'Format email tidak valid.',
+        'email.unique' => 'Email itu sudah terdaftar.',
+    ]);
+
+    if ($cek->fails()) {
+        $this->error($cek->errors()->first('email'));
+
+        return 1;
+    }
+
+    $sandi = (string) $this->secret('Kata sandi (minimal 10 karakter)');
+
+    if (mb_strlen($sandi) < 10) {
+        $this->error('Kata sandi minimal 10 karakter.');
+
+        return 1;
+    }
+
+    if ($sandi !== (string) $this->secret('Ulangi kata sandi')) {
+        $this->error('Kedua kata sandi tidak sama.');
+
+        return 1;
+    }
+
+    // role dan status_akun tidak ada di $fillable (mencegah mass assignment), jadi diisi lewat unguarded().
+    User::unguarded(fn () => User::create([
+        'name' => $this->option('nama'),
+        'email' => $email,
+        'no_hp' => $this->option('no-hp'),
+        'password' => $sandi,
+        'role' => Role::Admin,
+        'status_akun' => StatusAkun::Diterima,
+        'email_verified_at' => now(),
+    ]));
+
+    $this->info("Admin {$email} dibuat. Masuk lewat /masuk.");
+})->purpose('Membuat akun admin dengan kata sandi yang diketik langsung (untuk server produksi)');

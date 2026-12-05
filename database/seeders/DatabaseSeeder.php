@@ -15,6 +15,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Di produksi hanya data katalog. Akun contoh berkata sandi "password" dan pesanan palsu tidak boleh ada di situs
+        // yang bisa diakses orang lain; admin dibuat dengan `php artisan kriyuk:buat-admin`.
+        if (app()->isProduction()) {
+            $this->call([KategoriSeeder::class, MenuSeeder::class]);
+
+            return;
+        }
+
         $this->call([
             UserSeeder::class,
             KategoriSeeder::class,

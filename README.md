@@ -429,8 +429,8 @@ php artisan test --filter=AlurLengkapTest # satu kelas
 
 | Besaran | Nilai |
 |---|---|
-| Jumlah test | 751 (3 dilewati) |
-| Assertion | 3.342 |
+| Jumlah test | 754 (3 dilewati) |
+| Assertion | 3.364 |
 | Hasil | semua lulus |
 | Lingkungan | PHPUnit 12, SQLite di memori (`RefreshDatabase`), `Storage::fake()` dan `Mail::fake()` |
 
@@ -454,6 +454,7 @@ Test mencakup tiap use case pelanggan dan admin, alur dua aktor dari pendaftaran
 | [docs/DEBUGGING.md](docs/DEBUGGING.md) | Penanganan error dan perangkat debugging |
 | [docs/AUDIT.md](docs/AUDIT.md) | Audit keamanan, performa, dan tampilan |
 | [docs/UAT.md](docs/UAT.md) | Skenario pengujian oleh pengguna |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Persiapan produksi dan deploy ke hosting gratis |
 | [docs/FIREBASE.md](docs/FIREBASE.md) | API JSON publik dan cermin Cloud Firestore (cara mengaktifkan, aturan, keterbatasan) |
 | [docs/LOG-PENGERJAAN.md](docs/LOG-PENGERJAAN.md) | Riwayat pengerjaan per langkah: tujuan, perintah, file, hasil verifikasi, commit |
 
