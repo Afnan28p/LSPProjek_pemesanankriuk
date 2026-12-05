@@ -8,6 +8,7 @@ use App\Models\Kategori;
 use App\Models\Menu;
 use App\Models\Pesanan;
 use App\Models\User;
+use App\Support\IsiAwalProduksi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -63,5 +64,52 @@ class PersiapanProduksiTest extends TestCase
         $this->artisan('kriyuk:buat-admin', ['email' => 'ada@contoh.test'])->assertFailed();
 
         $this->assertDatabaseMissing('users', ['email' => 'a@contoh.test']);
+    }
+
+    public function test_migrate_di_produksi_tetap_bertanya_bila_flag_mati(): void
+    {
+        $this->app['env'] = 'production';
+
+        $this->artisan('migrate')
+            ->expectsConfirmation('Are you sure you want to run this command?', 'no')
+            ->assertFailed();
+    }
+
+    public function test_migrate_di_produksi_tanpa_pertanyaan_bila_flag_menyala(): void
+    {
+        $this->app['env'] = 'production';
+        config(['produksi.otomatis' => true]);
+
+        $this->artisan('migrate')->assertSuccessful();
+    }
+
+    public function test_isi_awal_mengisi_katalog_dan_admin_sekali_saja(): void
+    {
+        Storage::fake('public');
+        config([
+            'produksi.admin_email' => 'pemilik@contoh.test',
+            'produksi.admin_password' => 'sandi-kuat-123',
+        ]);
+
+        app(IsiAwalProduksi::class)->jalankan();
+        app(IsiAwalProduksi::class)->jalankan();
+
+        $this->assertGreaterThan(0, Kategori::count());
+        $this->assertGreaterThan(0, Menu::count());
+        $this->assertSame(1, User::where('role', Role::Admin)->count());
+        $this->assertTrue(Hash::check('sandi-kuat-123', User::firstWhere('email', 'pemilik@contoh.test')->password));
+    }
+
+    public function test_isi_awal_tidak_membuat_admin_bila_sandi_pendek_atau_sudah_ada_admin(): void
+    {
+        Storage::fake('public');
+        config(['produksi.admin_email' => 'a@contoh.test', 'produksi.admin_password' => 'pendek']);
+        app(IsiAwalProduksi::class)->jalankan();
+        $this->assertSame(0, User::count());
+
+        User::factory()->admin()->create();
+        config(['produksi.admin_password' => 'sandi-kuat-123']);
+        app(IsiAwalProduksi::class)->jalankan();
+        $this->assertSame(1, User::count());
     }
 }

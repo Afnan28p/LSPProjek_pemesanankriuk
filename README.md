@@ -429,8 +429,8 @@ php artisan test --filter=AlurLengkapTest # satu kelas
 
 | Besaran | Nilai |
 |---|---|
-| Jumlah test | 754 (3 dilewati) |
-| Assertion | 3.364 |
+| Jumlah test | 758 (3 dilewati) |
+| Assertion | 3.373 |
 | Hasil | semua lulus |
 | Lingkungan | PHPUnit 12, SQLite di memori (`RefreshDatabase`), `Storage::fake()` dan `Mail::fake()` |
 

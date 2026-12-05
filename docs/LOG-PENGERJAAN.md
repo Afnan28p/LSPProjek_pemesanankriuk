@@ -1027,3 +1027,18 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L42): persiapan produksi dan panduan deploy hosting gratis
 - Catatan & risiko: Deploy sebenarnya belum dilakukan (butuh akun penyedia). Halaman Wasmer dan ApexWeave tidak menjelaskan artisan, versi PHP, maupun penyimpanan persisten, jadi bagian itu belum terverifikasi. Berkas upload bisa hilang pada penyedia berdisk sementara. `public/build` ada di `.gitignore`.
 - Screenshot: L42-S1-prompt, L42-S2-laporan, L42-S3-log; khusus: `docs/DEPLOY.md` dan keluaran `php artisan kriyuk:buat-admin` (tanpa kata sandi).
+
+
+## Langkah L42-fix1 – Migrasi otomatis di hosting tanpa terminal (Wasmer)
+- Tanggal: 5 Desember 2026, WIB
+- Tujuan: Membuat deploy ke Wasmer menghasilkan tabel, katalog menu, dan admin tanpa terminal.
+- Yang dikerjakan:
+  - Penyebab error 500 di situs Wasmer: log runtime menunjukkan `php artisan migrate` otomatis berhenti di "APPLICATION IN PRODUCTION. Are you sure you want to run this command?", jadi tabel tidak pernah dibuat.
+  - Mode opt-in `PRODUKSI_OTOMATIS=true` (`config/produksi.php`): `MigrasiOtomatis` melewati pertanyaan konfirmasi; setelah migrate sukses `IsiAwalProduksi` mengisi kategori dan menu (bila kosong) serta membuat satu admin dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` (bila belum ada admin). Tanpa flag, perilaku bawaan Laravel tidak berubah.
+  - `docs/DEPLOY.md` dan README diperbarui.
+- Perintah penting yang dijalankan: `php artisan test`, `php artisan migrate` pada SQLite sementara dengan `APP_ENV=production PRODUKSI_OTOMATIS=true` (tanpa pertanyaan; hasil 6 kategori, 19 menu, 1 admin; berkas SQLite dihapus)
+- File dibuat/diubah: `config/produksi.php`, `app/Console/Commands/MigrasiOtomatis.php`, `app/Support/IsiAwalProduksi.php`, `app/Providers/AppServiceProvider.php`, `tests/Feature/PersiapanProduksiTest.php`, `docs/DEPLOY.md`, `README.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: `php artisan test` 758 test (755 lulus, 3 dilewati), 4 test baru. Tidak ada perubahan front-end. Belum diuji di Wasmer sungguhan.
+- Commit: fix(L42-fix1): migrasi otomatis di hosting tanpa terminal
+- Catatan & risiko: Flag harus diisi di dashboard Wasmer (`PRODUKSI_OTOMATIS`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`). Foto menu hasil seeder disimpan di disk aplikasi yang bisa sementara. Ekstensi fileinfo pada PHP Wasmer belum terverifikasi (dibutuhkan validasi upload).
+- Screenshot: L42-fix1-S1-prompt, L42-fix1-S2-laporan, L42-fix1-S3-log; khusus: log runtime Wasmer sebelum dan sesudah perbaikan, halaman beranda situs.

@@ -14,6 +14,23 @@ Panduan ini sudah ditulis dari sisi aplikasi (yang bisa diuji di komputer ini). 
 - `php artisan db:seed` di lingkungan produksi **hanya mengisi kategori dan menu**. Akun contoh (kata sandi `password`) dan pesanan palsu tidak dibuat. Di produksi perintah ini meminta `--force`.
 - `php artisan kriyuk:buat-admin <email>` membuat akun admin dengan kata sandi yang diketik langsung (minimal 10 karakter, tidak tampil di layar).
 
+## Hosting tanpa terminal (Wasmer)
+
+Wasmer menjalankan `php artisan migrate` sendiri setelah tiap deploy, tanpa `--force` dan tanpa terminal. Di `APP_ENV=production` Laravel lalu menunggu jawaban "yes" yang tidak pernah datang (log: "APPLICATION IN PRODUCTION. Are you sure...") dan tabel tidak terbentuk. Karena itu ada mode opt-in `PRODUKSI_OTOMATIS=true` (`config/produksi.php`):
+
+- `migrate` tidak menanyakan konfirmasi (`app/Console/Commands/MigrasiOtomatis.php`).
+- Setelah `migrate` sukses, `app/Support/IsiAwalProduksi.php` mengisi kategori dan menu bila tabel kategori masih kosong, dan membuat satu admin dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` bila belum ada admin. Aman diulang; tidak menimpa data.
+
+Tambahkan tiga variabel ini di dashboard hosting (simpan `ADMIN_PASSWORD` sebagai secret, minimal 10 karakter; setelah admin terbentuk boleh dihapus):
+
+```
+PRODUKSI_OTOMATIS=true
+ADMIN_EMAIL=emailanda@contoh.com
+ADMIN_PASSWORD=<kata sandi kuat>
+```
+
+Tanpa flag itu, perilaku `migrate` sama dengan bawaan Laravel (tetap meminta konfirmasi di produksi).
+
 ## Isi `.env` produksi
 
 ```

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\StatusAkun;
+use App\Console\Commands\MigrasiOtomatis;
 use App\Models\Kategori;
 use App\Models\Menu;
 use App\Models\Pengumuman;
@@ -10,10 +11,15 @@ use App\Models\User;
 use App\Observers\CerminFirebaseObserver;
 use App\Queries\DashboardQuery;
 use App\Support\AlertGalat;
+use App\Support\IsiAwalProduksi;
 use App\Support\Keranjang;
+use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\Console\Migrations\MigrateCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
@@ -32,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Keranjang::class, fn ($app) => new Keranjang($app->make('session.store')));
         // Satu objek per permintaan: hasil hitungan banner disimpan sementara (memo) dan dibuang saat ada error baru.
         $this->app->scoped(AlertGalat::class);
+
+        // migrate tanpa pertanyaan konfirmasi di produksi bila PRODUKSI_OTOMATIS=true (lihat config/produksi.php).
+        $this->app->extend(MigrateCommand::class, fn ($perintah, $app) => new MigrasiOtomatis($app['migrator'], $app[Dispatcher::class]));
     }
 
     /**
@@ -42,6 +51,15 @@ class AppServiceProvider extends ServiceProvider
         // Cermin Firestore: setiap simpan atau hapus kategori, menu, dan pengumuman disalin bila FIREBASE_CERMIN=true.
         foreach ([Kategori::class, Menu::class, Pengumuman::class] as $model) {
             $model::observe(CerminFirebaseObserver::class);
+        }
+
+        // Setelah migrate sukses di hosting tanpa terminal: isi katalog dan admin awal (lihat config/produksi.php).
+        if (config('produksi.otomatis') === true) {
+            Event::listen(function (CommandFinished $e) {
+                if ($e->command === 'migrate' && $e->exitCode === 0) {
+                    app(IsiAwalProduksi::class)->jalankan();
+                }
+            });
         }
 
         // Carbon memakai locale Indonesia agar nama hari/bulan tampil dalam Bahasa Indonesia.
