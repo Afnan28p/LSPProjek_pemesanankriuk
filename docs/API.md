@@ -2,9 +2,10 @@
 
 REST API JSON untuk semua use case Kriyuk: data publik (menu, kategori, pengumuman), akun (daftar, cek status, masuk dengan token), pelanggan (pesan, status, batal, konfirmasi pembayaran), dan admin (verifikasi akun, pesanan, pembayaran, serta CRUD pengumuman, menu, dan kategori).
 
+- Base URL online (Wasmer): `https://lspprojek-pemesanankriuk.wasmer.app/api`
 - Base URL lokal: `http://localhost:8000/api`
 - Semua respons JSON, pesan dalam Bahasa Indonesia.
-- Koleksi Postman: [`docs/postman/Kriyuk-API.postman_collection.json`](postman/Kriyuk-API.postman_collection.json) + environment [`Kriyuk-Lokal`](postman/Kriyuk-Lokal.postman_environment.json).
+- Koleksi Postman: [`docs/postman/Kriyuk-API.postman_collection.json`](postman/Kriyuk-API.postman_collection.json) + environment [`Kriyuk-Lokal`](postman/Kriyuk-Lokal.postman_environment.json) atau [`Kriyuk-Wasmer`](postman/Kriyuk-Wasmer.postman_environment.json). Di server online tidak ada akun contoh: isi `email_admin` dan `password_admin` dengan admin yang dibuat lewat `ADMIN_EMAIL` dan `ADMIN_PASSWORD`.
 - Kode: `routes/api.php`, `app/Http/Controllers/Api/**`, `app/Http/Resources/**`. Test: `tests/Feature/Api/**`.
 
 ## Prinsip

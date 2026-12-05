@@ -209,7 +209,7 @@ Tidak ada dependensi yang ditambahkan tanpa alasan; paket tambahan di luar bawaa
 2. Taruh proyek di folder `www` Laragon, misalnya:
    ```bash
    cd C:\laragon\www
-   git clone <url-repositori-github> kriyuk
+   git clone https://github.com/Afnan28p/LSPProjek_pemesanankriuk.git kriyuk
    cd kriyuk
    ```
 3. Buat database kosong bernama `lsp`: klik kanan ikon Laragon, **Database**, **HeidiSQL**, buat database baru `lsp` (collation `utf8mb4_unicode_ci`). Atau lewat terminal Laragon:
@@ -411,6 +411,8 @@ Semua route di bawah ini berada di grup `web` (session dan perlindungan CSRF); A
 Hanya pada `APP_ENV=local` tersedia halaman uji `/_desain*` dan `/_uji-error`; di lingkungan lain keduanya 404.
 
 ### API JSON (REST, token Sanctum)
+
+Situs dan API online (Wasmer): <https://lspprojek-pemesanankriuk.wasmer.app> dan <https://lspprojek-pemesanankriuk.wasmer.app/api> (contoh: `/api/menu`, `/api/kategori`, `/api/pengumuman`). Database online memakai MySQL milik Wasmer; tidak ada akun contoh di sana.
 
 Didaftarkan di `routes/api.php` (prefiks `/api`). Semua use case punya endpoint: data publik tanpa login, akun (daftar, cek status, masuk), pelanggan, dan admin dengan token Bearer dari Laravel Sanctum. Aturan bisnisnya dipakai bersama dengan versi web (class di `app/Support` dan Form Request yang sama). Referensi lengkap, contoh request/response, dan kode status ada di [docs/API.md](docs/API.md); koleksi Postman siap impor ada di `docs/postman/`.
 

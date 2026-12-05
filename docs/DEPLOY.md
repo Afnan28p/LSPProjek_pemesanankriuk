@@ -9,6 +9,13 @@ Panduan ini sudah ditulis dari sisi aplikasi (yang bisa diuji di komputer ini). 
 - Halaman Wasmer dan ApexWeave menyebut hosting Laravel gratis dengan MySQL terkelola dan deploy lewat GitHub, tetapi tidak menjelaskan cara menjalankan `php artisan`, versi PHP, atau apakah penyimpanan berkas persisten. Ikuti dokumentasi resmi penyedia untuk bagian itu.
 - Batas paket gratis berubah-ubah. Cek halaman harga penyedia sebelum memakainya.
 
+## Alamat online
+
+- Situs: https://lspprojek-pemesanankriuk.wasmer.app
+- API: https://lspprojek-pemesanankriuk.wasmer.app/api
+
+Hasil tes langsung ke situs ini: `/api/menu`, `/api/kategori`, `/api/pengumuman` menjawab 200; `/api/pesanan` dan `/api/admin/ringkasan` tanpa token menjawab 401; `/api/auth/masuk` dengan akun palsu menjawab 422 berpesan Bahasa Indonesia; halaman `/` menjawab 200. Pengecekan ulang dari komputer pengembang (6 Desember 2026) cocok untuk `/`, `/api/menu`, `/api/kategori`, `/api/pengumuman`, `/api/pesanan` (401), dan halaman 404.
+
 ## Yang sudah disiapkan di aplikasi
 
 - `php artisan db:seed` di lingkungan produksi **hanya mengisi kategori dan menu**. Akun contoh (kata sandi `password`) dan pesanan palsu tidak dibuat. Di produksi perintah ini meminta `--force`.

@@ -1062,3 +1062,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: feat(L43): API REST lengkap dengan token Sanctum
 - Catatan & risiko: Belum dicoba di Wasmer (butuh akun pemilik proyek); tabel `personal_access_tokens` terbentuk lewat `migrate`. Jangan jalankan `php artisan install:api` atau `vendor:publish` Sanctum lagi (migration akan ganda).
 - Screenshot: L43-S1-prompt, L43-S2-laporan, L43-S3-log; khusus: `php artisan route:list --path=api`, Postman folder "Alur demo" setelah Run (semua hijau), respons login berisi token (samarkan sebagian token), respons 409 verifikasi ganda, hasil `php artisan test`.
+
+
+## Langkah L43-fix1 – Alamat API online di dokumentasi
+- Tanggal: 6 Desember 2026, WIB
+- Tujuan: Mencatat alamat situs dan API yang sudah online di Wasmer di semua dokumentasi dan menyediakan environment Postman untuk server online.
+- Yang dikerjakan:
+  - `docs/API.md`: base URL online `https://lspprojek-pemesanankriuk.wasmer.app/api` di samping base URL lokal, dan catatan bahwa server online tidak punya akun contoh.
+  - `docs/postman/Kriyuk-Wasmer.postman_environment.json`: environment baru dengan `base_url` online; email dan kata sandi dikosongkan (diisi admin hasil `ADMIN_EMAIL`).
+  - `README.md`: alamat situs dan API online di bagian API; placeholder `<url-repositori-github>` diganti alamat repositori sebenarnya.
+  - `docs/DEPLOY.md`: bagian "Alamat online" dengan hasil tes endpoint.
+- Perintah penting yang dijalankan: `curl` ke `/`, `/api/menu`, `/api/kategori`, `/api/pengumuman`, `/api/pesanan`, `/halaman-tidak-ada`
+- File dibuat/diubah: `docs/API.md`, `docs/postman/Kriyuk-Wasmer.postman_environment.json`, `README.md`, `docs/DEPLOY.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: situs online menjawab 200 (`/`, `/api/menu`, `/api/kategori`, `/api/pengumuman`), 401 (`/api/pesanan` tanpa token), 404 (halaman tidak ada). Hanya dokumentasi dan JSON Postman yang berubah, jadi `php artisan test` dan `npm run build` tidak dijalankan ulang.
+- Commit: docs(L43-fix1): alamat situs dan API online di dokumentasi
+- Catatan & risiko: Alamat bergantung pada akun Wasmer dan bisa berubah bila aplikasi dibuat ulang. Endpoint berizin (token) belum saya uji dari sini karena butuh akun admin online.
+- Screenshot: L43-fix1-S1-prompt, L43-fix1-S2-laporan, L43-fix1-S3-log; khusus: `https://lspprojek-pemesanankriuk.wasmer.app/api/menu` di browser, dan `/` situs online.
