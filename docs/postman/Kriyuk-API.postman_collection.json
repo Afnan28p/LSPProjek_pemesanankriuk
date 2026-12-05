@@ -1,0 +1,2276 @@
+{
+  "info": {
+    "_postman_id": "4f09020f-3c6c-55bf-b290-38d05af77e08",
+    "name": "Kriyuk API",
+    "description": "REST API aplikasi pemesanan Kriyuk. Pilih environment \"Kriyuk - Lokal\", jalankan \"Masuk sebagai admin\" dan \"Masuk sebagai pelanggan\" dulu; token tersimpan otomatis. Dokumentasi: docs/API.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Alur demo (jalankan berurutan)",
+      "description": "Alur lengkap dari pesan sampai selesai. Klik kanan folder ini > Run folder, atau jalankan satu per satu dari atas.",
+      "item": [
+        {
+          "name": "Admin masuk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/masuk",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "masuk"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_admin}}\",\n  \"password\": \"{{password_admin}}\",\n  \"perangkat\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) { pm.environment.set('token_admin', d.token); }",
+                  "pm.test('Berhasil masuk', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pelanggan masuk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/masuk",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "masuk"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_pelanggan}}\",\n  \"password\": \"{{password_pelanggan}}\",\n  \"perangkat\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) { pm.environment.set('token_pelanggan', d.token); }",
+                  "pm.test('Berhasil masuk', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pelanggan membuat pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipe_layanan\": \"dine_in\",\n  \"item\": [\n    {\n      \"menu_id\": 1,\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": 14,\n      \"jumlah\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "if (d.data) { pm.environment.set('kode_pesanan', d.data.kode); pm.environment.set('total_pesanan', d.data.total); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin menerima pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pesanan/{{kode_pesanan}}/terima",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pesanan",
+                "{{kode_pesanan}}",
+                "terima"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Menunggu pembayaran', () => pm.expect(pm.response.json().data.status.nilai).to.eql('menunggu_pembayaran'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pelanggan mengirim bukti pembayaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan/{{kode_pesanan}}/pembayaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "{{kode_pesanan}}",
+                "pembayaran"
+              ]
+            },
+            "description": "Pilih file gambar di kolom bukti (sekali saja; Postman mengingatnya). Jumlah otomatis sama dengan total pesanan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "metode",
+                  "value": "qris",
+                  "type": "text"
+                },
+                {
+                  "key": "nama_pengirim",
+                  "value": "Budi Santoso",
+                  "type": "text"
+                },
+                {
+                  "key": "jumlah",
+                  "value": "{{total_pesanan}}",
+                  "type": "text"
+                },
+                {
+                  "key": "bukti",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "if (d.data) pm.environment.set('pembayaran_id', d.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin melihat bukti",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{pembayaran_id}}/bukti",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{pembayaran_id}}",
+                "bukti"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin menerima pembayaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pembayaran/{{pembayaran_id}}/terima",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pembayaran",
+                "{{pembayaran_id}}",
+                "terima"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin menandai selesai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pesanan/{{kode_pesanan}}/selesai",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pesanan",
+                "{{kode_pesanan}}",
+                "selesai"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pelanggan mengecek status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan/{{kode_pesanan}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "{{kode_pesanan}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Selesai', () => pm.expect(pm.response.json().data.status).to.eql('selesai'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Publik (tanpa token)",
+      "description": "Data publik, baca saja.",
+      "item": [
+        {
+          "name": "Daftar kategori",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Daftar menu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/menu?urutan=populer&per_halaman=12",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "menu"
+              ],
+              "query": [
+                {
+                  "key": "urutan",
+                  "value": "populer"
+                },
+                {
+                  "key": "per_halaman",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Query: kategori (slug), q, tersedia (1/0), urutan (populer|termurah|termahal), per_halaman (1-50). Menyimpan menu_id pertama.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.data && d.data.length) pm.environment.set('menu_id', d.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menu per kategori",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/menu?kategori=burger&urutan=termurah",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "menu"
+              ],
+              "query": [
+                {
+                  "key": "kategori",
+                  "value": "burger"
+                },
+                {
+                  "key": "urutan",
+                  "value": "termurah"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Detail menu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/menu/ayam-kriyuk-original-2-pcs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "menu",
+                "ayam-kriyuk-original-2-pcs"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Daftar pengumuman",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pengumuman",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pengumuman"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Akun",
+      "description": "Daftar, cek status, masuk (mendapat token Bearer), profil. Keluar ada di folder 5 supaya token tidak dicabut sebelum dipakai.",
+      "item": [
+        {
+          "name": "Daftar akun baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/daftar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "daftar"
+              ]
+            },
+            "description": "Email dan nomor HP dibuat unik otomatis setiap dijalankan. Akun baru berstatus menunggu dan TIDAK mendapat token sampai diterima admin.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rina Pelanggan\",\n  \"email\": \"{{email_baru}}\",\n  \"no_hp\": \"{{hp_baru}}\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = Date.now().toString();",
+                  "pm.environment.set('email_baru', 'rina' + t + '@contoh.com');",
+                  "pm.environment.set('hp_baru', '0812' + t.slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cek status pendaftaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/status-pendaftaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "status-pendaftaran"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_baru}}\",\n  \"no_hp\": \"{{hp_baru}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Masuk sebagai admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/masuk",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "masuk"
+              ]
+            },
+            "description": "Token disimpan otomatis ke {{token_admin}}.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_admin}}\",\n  \"password\": \"{{password_admin}}\",\n  \"perangkat\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) { pm.environment.set('token_admin', d.token); }",
+                  "pm.test('Berhasil masuk', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Masuk sebagai pelanggan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/masuk",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "masuk"
+              ]
+            },
+            "description": "Token disimpan otomatis ke {{token_pelanggan}}.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_pelanggan}}\",\n  \"password\": \"{{password_pelanggan}}\",\n  \"perangkat\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) { pm.environment.set('token_pelanggan', d.token); }",
+                  "pm.test('Berhasil masuk', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil saya (pelanggan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/saya",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "saya"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pelanggan",
+      "description": "Butuh {{token_pelanggan}} (jalankan \"Masuk sebagai pelanggan\" dulu).",
+      "item": [
+        {
+          "name": "Buat pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan"
+              ]
+            },
+            "description": "Harga dan total dihitung dari database. Ganti menu_id sesuai data. Kode pesanan disimpan ke {{kode_pesanan}}.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipe_layanan\": \"take_away\",\n  \"catatan\": \"Tanpa sambal\",\n  \"item\": [\n    {\n      \"menu_id\": 1,\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": 14,\n      \"jumlah\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.data && d.data.kode) pm.environment.set('kode_pesanan', d.data.kode);",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pesanan saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan?status=aktif",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "aktif"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan/{{kode_pesanan}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "{{kode_pesanan}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Status pesanan (polling)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan/{{kode_pesanan}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "{{kode_pesanan}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Konfirmasi pembayaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan/{{kode_pesanan}}/pembayaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "{{kode_pesanan}}",
+                "pembayaran"
+              ]
+            },
+            "description": "Jalankan setelah admin menerima pesanan. Pilih file gambar (JPG/PNG/WebP, maks 2 MB) di kolom bukti. jumlah harus sama dengan total pesanan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "metode",
+                  "value": "qris",
+                  "type": "text"
+                },
+                {
+                  "key": "nama_pengirim",
+                  "value": "Budi Santoso",
+                  "type": "text"
+                },
+                {
+                  "key": "jumlah",
+                  "value": "66000",
+                  "type": "text"
+                },
+                {
+                  "key": "bukti",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.data && d.data.id) pm.environment.set('pembayaran_id', d.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batalkan pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pesanan/{{kode_pesanan}}/batal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pesanan",
+                "{{kode_pesanan}}",
+                "batal"
+              ]
+            },
+            "description": "Hanya saat menunggu verifikasi atau menunggu pembayaran; selain itu 409.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah profil",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/akun",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "akun"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"no_hp\": \"081234567801\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin",
+      "description": "Butuh {{token_admin}} (jalankan \"Masuk sebagai admin\" dulu).",
+      "item": [
+        {
+          "name": "Ringkasan dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/ringkasan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "ringkasan"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Akun menunggu verifikasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/akun?status=menunggu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "akun"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "menunggu"
+                }
+              ]
+            },
+            "description": "Menyimpan id akun pertama ke {{user_id}}.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.data && d.data.length) pm.environment.set('user_id', d.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terima akun",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/akun/{{user_id}}/terima",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "akun",
+                "{{user_id}}",
+                "terima"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tolak akun",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/akun/{{user_id}}/tolak",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "akun",
+                "{{user_id}}",
+                "tolak"
+              ]
+            },
+            "description": "Alternatif dari Terima akun. Bila dijalankan setelah akun diterima, hasilnya 409 (perlindungan verifikasi ganda).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alasan\": \"Nomor HP tidak dapat dihubungi.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pesanan menunggu verifikasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pesanan?status=menunggu_verifikasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pesanan"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "menunggu_verifikasi"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pesanan/{{kode_pesanan}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pesanan",
+                "{{kode_pesanan}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Terima pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pesanan/{{kode_pesanan}}/terima",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pesanan",
+                "{{kode_pesanan}}",
+                "terima"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tolak pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pesanan/{{kode_pesanan}}/tolak",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pesanan",
+                "{{kode_pesanan}}",
+                "tolak"
+              ]
+            },
+            "description": "Alternatif dari Terima pesanan. Bila pesanan sudah diterima, hasilnya 409.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alasan\": \"Menu sedang habis.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pembayaran menunggu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pembayaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pembayaran"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.data && d.data.length) pm.environment.set('pembayaran_id', d.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lihat bukti pembayaran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{pembayaran_id}}/bukti",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{pembayaran_id}}",
+                "bukti"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Terima pembayaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pembayaran/{{pembayaran_id}}/terima",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pembayaran",
+                "{{pembayaran_id}}",
+                "terima"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tolak pembayaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pembayaran/{{pembayaran_id}}/tolak",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pembayaran",
+                "{{pembayaran_id}}",
+                "tolak"
+              ]
+            },
+            "description": "Alternatif dari Terima pembayaran. Bila sudah diterima, hasilnya 409.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catatan\": \"Foto bukti kurang jelas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tandai pesanan selesai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pesanan/{{kode_pesanan}}/selesai",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pesanan",
+                "{{kode_pesanan}}",
+                "selesai"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pengumuman (CRUD)",
+          "description": "",
+          "item": [
+            {
+              "name": "Daftar pengumuman (termasuk draf)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pengumuman",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pengumuman"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Tambah pengumuman",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pengumuman",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pengumuman"
+                  ]
+                },
+                "description": "Kolom gambar opsional. aksi: terbit atau draf.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "judul",
+                      "value": "Promo Paket Hemat Senin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ringkasan",
+                      "value": "Paket hemat turun harga setiap Senin.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "isi",
+                      "value": "Setiap Senin, Paket Kriyuk Hemat 1 turun harga menjadi Rp 22.000.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "aksi",
+                      "value": "draf",
+                      "type": "text"
+                    },
+                    {
+                      "key": "gambar",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const d = pm.response.json();",
+                      "if (d.data && d.data.id) pm.environment.set('pengumuman_id', d.data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Ubah pengumuman (dengan file)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pengumuman/{{pengumuman_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pengumuman",
+                    "{{pengumuman_id}}"
+                  ]
+                },
+                "description": "POST + _method=PUT karena PHP tidak membaca multipart pada PUT asli.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PUT",
+                      "type": "text"
+                    },
+                    {
+                      "key": "judul",
+                      "value": "Promo Paket Hemat Senin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ringkasan",
+                      "value": "Paket hemat turun harga setiap Senin.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "isi",
+                      "value": "Setiap Senin, Paket Kriyuk Hemat 1 turun harga menjadi Rp 22.000.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "aksi",
+                      "value": "terbit",
+                      "type": "text"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Hapus pengumuman",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pengumuman/{{pengumuman_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pengumuman",
+                    "{{pengumuman_id}}"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menu dan kategori",
+          "description": "",
+          "item": [
+            {
+              "name": "Daftar menu (admin)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/menu",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "menu"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Tambah menu",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/menu",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "menu"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "kategori_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nama",
+                      "value": "Ayam Geprek Kriyuk",
+                      "type": "text"
+                    },
+                    {
+                      "key": "deskripsi",
+                      "value": "Ayam goreng tepung digeprek dengan sambal bawang.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga",
+                      "value": "25000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "tersedia",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "populer",
+                      "value": "0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "gambar",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const d = pm.response.json();",
+                      "if (d.data && d.data.id) pm.environment.set('menu_baru_id', d.data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tandai menu habis",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/menu/{{menu_baru_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "menu",
+                    "{{menu_baru_id}}",
+                    "status"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tersedia\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Hapus menu (soft delete)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/menu/{{menu_baru_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "menu",
+                    "{{menu_baru_id}}"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Pulihkan menu",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/menu/{{menu_baru_id}}/pulihkan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "menu",
+                    "{{menu_baru_id}}",
+                    "pulihkan"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Tambah kategori",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/kategori",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "kategori"
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Camilan\",\n  \"urutan\": 7\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Keluar",
+      "description": "Mencabut token.",
+      "item": [
+        {
+          "name": "Keluar (pelanggan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/keluar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "keluar"
+              ]
+            },
+            "description": "Mencabut token pelanggan. Masuk lagi untuk mendapat token baru.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_pelanggan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Keluar (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/keluar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "keluar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

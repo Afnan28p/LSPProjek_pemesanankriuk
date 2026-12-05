@@ -217,14 +217,21 @@ class AlurLengkapTest extends TestCase
         $this->assertSame([], $tanpaPerlindungan, 'Rute admin tanpa perlindungan lengkap: '.implode(', ', $tanpaPerlindungan));
     }
 
-    public function test_setiap_rute_pengubah_data_memakai_grup_web_dengan_perlindungan_csrf(): void
+    /**
+     * Rute web pengubah data wajib di grup web (perlindungan CSRF). Rute API tidak memakai cookie sesi, sehingga
+     * serangan CSRF tidak berlaku; sebagai gantinya wajib token Sanctum, kecuali tiga rute akun untuk tamu.
+     */
+    public function test_setiap_rute_pengubah_data_dilindungi_csrf_atau_token(): void
     {
-        $tanpaCsrf = collect(Route::getRoutes()->getRoutes())
+        $tamuApi = ['api/auth/daftar', 'api/auth/status-pendaftaran', 'api/auth/masuk'];
+
+        $tanpaPerlindungan = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($r) => array_intersect($r->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']) !== [])
             ->reject(fn ($r) => in_array('web', $r->gatherMiddleware(), true))
+            ->reject(fn ($r) => in_array('auth:sanctum', $r->gatherMiddleware(), true) || in_array($r->uri(), $tamuApi, true))
             ->map(fn ($r) => $r->uri())
             ->all();
 
-        $this->assertSame([], $tanpaCsrf, 'Rute pengubah data di luar grup web: '.implode(', ', $tanpaCsrf));
+        $this->assertSame([], $tanpaPerlindungan, 'Rute pengubah data tanpa CSRF maupun token: '.implode(', ', $tanpaPerlindungan));
     }
 }

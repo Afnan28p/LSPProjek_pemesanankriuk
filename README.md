@@ -410,15 +410,18 @@ Semua route di bawah ini berada di grup `web` (session dan perlindungan CSRF); A
 
 Hanya pada `APP_ENV=local` tersedia halaman uji `/_desain*` dan `/_uji-error`; di lingkungan lain keduanya 404.
 
-### API publik (JSON, baca-saja)
+### API JSON (REST, token Sanctum)
 
-Didaftarkan di `routes/api.php` (prefiks `/api`, `throttle:60,1`). Tanpa login; pesanan, pembayaran, dan akun tidak punya endpoint. Detail parameter dan cermin Firestore ada di [docs/FIREBASE.md](docs/FIREBASE.md).
+Didaftarkan di `routes/api.php` (prefiks `/api`). Semua use case punya endpoint: data publik tanpa login, akun (daftar, cek status, masuk), pelanggan, dan admin dengan token Bearer dari Laravel Sanctum. Aturan bisnisnya dipakai bersama dengan versi web (class di `app/Support` dan Form Request yang sama). Referensi lengkap, contoh request/response, dan kode status ada di [docs/API.md](docs/API.md); koleksi Postman siap impor ada di `docs/postman/`.
 
-| Method | URI | Nama | Keterangan |
-|---|---|---|---|
-| GET | `/api/kategori` | `api.kategori.index` | Kategori dan jumlah menunya |
-| GET | `/api/menu`, `/api/menu/{slug}` | `api.menu.*` | Daftar (cari, filter kategori, urutkan, paginasi) dan detail menu |
-| GET | `/api/pengumuman`, `/api/pengumuman/{slug}` | `api.pengumuman.*` | Pengumuman terbit; `isi` hanya di detail |
+| Kelompok | Contoh endpoint | Akses |
+|---|---|---|
+| Publik | `GET /api/menu`, `/api/kategori`, `/api/pengumuman` | Tanpa login, 60/menit |
+| Akun | `POST /api/auth/daftar`, `/api/auth/status-pendaftaran`, `/api/auth/masuk` | Tanpa login, 10/menit |
+| Pelanggan | `GET/POST /api/pesanan`, `GET /api/pesanan/{kode}/status`, `POST /api/pesanan/{kode}/pembayaran` | Token, role pelanggan |
+| Admin | `/api/admin/akun`, `/api/admin/pesanan`, `/api/admin/pembayaran`, CRUD `/api/admin/pengumuman`, `/api/admin/menu`, `/api/admin/kategori` | Token, role admin |
+
+Token disimpan sebagai hash, kedaluwarsa 7 hari, dan dicabut otomatis bila akun ditolak. Konflik (misalnya dua admin memproses pesanan yang sama) dijawab 409, bukan ditimpa.
 
 ## Testing
 
@@ -455,7 +458,8 @@ Test mencakup tiap use case pelanggan dan admin, alur dua aktor dari pendaftaran
 | [docs/AUDIT.md](docs/AUDIT.md) | Audit keamanan, performa, dan tampilan |
 | [docs/UAT.md](docs/UAT.md) | Skenario pengujian oleh pengguna |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Persiapan produksi dan deploy ke hosting gratis |
-| [docs/FIREBASE.md](docs/FIREBASE.md) | API JSON publik dan cermin Cloud Firestore (cara mengaktifkan, aturan, keterbatasan) |
+| [docs/API.md](docs/API.md) | API REST lengkap: autentikasi token, endpoint pelanggan dan admin, kode status, alur demo, koleksi Postman |
+| [docs/FIREBASE.md](docs/FIREBASE.md) | Cermin Cloud Firestore untuk data publik (cara mengaktifkan, aturan, keterbatasan) |
 | [docs/LOG-PENGERJAAN.md](docs/LOG-PENGERJAAN.md) | Riwayat pengerjaan per langkah: tujuan, perintah, file, hasil verifikasi, commit |
 
 Proyek dikerjakan bertahap, satu langkah per commit dengan format `<tipe>(L<nomor>): <ringkasan>`; riwayat lengkapnya ada di `git log` dan [docs/LOG-PENGERJAAN.md](docs/LOG-PENGERJAAN.md).

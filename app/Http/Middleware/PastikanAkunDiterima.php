@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -23,6 +24,17 @@ class PastikanAkunDiterima
 
         if ($pesan === null) {
             return $next($request);
+        }
+
+        // API (token Bearer, tanpa sesi): tidak ada sesi untuk diakhiri, jadi token yang sedang dipakai dicabut.
+        if (! $request->hasSession()) {
+            $token = $user->currentAccessToken();
+
+            if ($token instanceof PersonalAccessToken) {
+                $token->delete();
+            }
+
+            abort(403, $pesan);
         }
 
         Auth::logout();

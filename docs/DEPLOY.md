@@ -31,6 +31,10 @@ ADMIN_PASSWORD=<kata sandi kuat>
 
 Tanpa flag itu, perilaku `migrate` sama dengan bawaan Laravel (tetap meminta konfirmasi di produksi).
 
+## Database MySQL Wasmer
+
+Database dibuat dari tab **Databases** aplikasi di dashboard Wasmer (region `fr-roub1`). Wasmer menyuntikkan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` secara otomatis; `config/database.php` membaca `DB_NAME` bila `DB_DATABASE` kosong. Server memakai TLS dengan CA privat, jadi tambahkan `DB_SSL=true` (TLS tanpa verifikasi rantai sertifikat). Variabel lain yang diisi di tab **Environment Variables**: `APP_NAME`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_LOCALE=id`, `LOG_CHANNEL=stderr`, `DB_CONNECTION=mysql`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `MAIL_MAILER=log`, `FIREBASE_CERMIN=false`, `PRODUKSI_OTOMATIS=true`, ditambah `APP_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (tandai **Sensitive**).
+
 ## Isi `.env` produksi
 
 ```

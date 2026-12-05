@@ -7,10 +7,10 @@ use App\Enums\StatusAkun;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TolakAkunRequest;
 use App\Models\User;
+use App\Support\VerifikasiAkun;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class VerifikasiAkunController extends Controller
 {
@@ -74,28 +74,8 @@ class VerifikasiAkunController extends Controller
         // Akun admin tidak pernah masuk antrean verifikasi. Hanya bisa sampai di sini lewat permintaan buatan.
         abort_if($user->role === Role::Admin, 403, 'Akun admin tidak bisa diverifikasi.');
 
-        $admin = $request->user();
-
-        $diverifikasi = DB::transaction(function () use ($user, $hasil, $catatan, $admin) {
-            // Dua admin bisa menekan tombol untuk akun yang sama hampir bersamaan. $user di atas dibaca SEBELUM
-            // transaksi dan bisa sudah usang. lockForUpdate() mengunci baris ini sampai transaksi selesai (admin kedua
-            // menunggu), lalu status dibaca ulang dari database: hanya yang pertama menemukan status "menunggu".
-            $terkunci = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
-
-            if ($terkunci->status_akun !== StatusAkun::Menunggu) {
-                return null;
-            }
-
-            // Kolom verifikasi tidak ada di $fillable (mencegah mass assignment), jadi diisi dengan forceFill.
-            $terkunci->forceFill([
-                'status_akun' => $hasil,
-                'catatan_verifikasi' => $catatan,
-                'diverifikasi_oleh' => $admin->getKey(),
-                'diverifikasi_pada' => now(),
-            ])->save();
-
-            return $terkunci;
-        });
+        // Penguncian baris dan pemeriksaan ulang status untuk admin yang bekerja bersamaan ada di VerifikasiAkun.
+        $diverifikasi = app(VerifikasiAkun::class)->jalankan($user, $request->user(), $hasil, $catatan);
 
         // Kembali ke daftar dengan tab, pencarian, dan halaman yang sama seperti sebelum aksi.
         $kembali = redirect()->route('admin.akun.index', $request->only(['status', 'q', 'page']));

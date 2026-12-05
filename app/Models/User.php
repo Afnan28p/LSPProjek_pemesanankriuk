@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 // role, status_akun, dan kolom verifikasi sengaja TIDAK ada di fillable: kalau ada, pendaftar bisa
 // mengirim role=admin lewat form dan menjadi admin (mass assignment). Kolom itu diisi eksplisit oleh kode.
@@ -22,7 +23,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected function casts(): array
     {
@@ -61,5 +62,18 @@ class User extends Authenticatable
     public function akunDiterima(): bool
     {
         return $this->status_akun === StatusAkun::Diterima;
+    }
+
+    /**
+     * Pendaftar untuk halaman/endpoint cek status. Email DAN nomor HP harus cocok pada baris yang sama, jadi
+     * mengetahui email saja tidak cukup untuk mengintip status orang lain. Akun admin tidak ikut dicari.
+     */
+    public static function cariPendaftaran(string $email, string $noHp): ?self
+    {
+        return static::query()
+            ->where('email', $email)
+            ->where('no_hp', $noHp)
+            ->where('role', Role::Pelanggan)
+            ->first();
     }
 }

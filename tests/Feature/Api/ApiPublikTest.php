@@ -94,9 +94,11 @@ class ApiPublikTest extends TestCase
         $this->getJson('/api/pengumuman/'.$draf->slug)->assertNotFound();
     }
 
-    public function test_data_pesanan_dan_akun_tidak_punya_endpoint_api(): void
+    /** Data pribadi hanya lewat token: pesanan butuh login, dan tidak ada endpoint daftar semua akun untuk publik. */
+    public function test_data_pesanan_butuh_token_dan_daftar_akun_tidak_publik(): void
     {
-        $this->getJson('/api/pesanan')->assertNotFound();
+        $this->getJson('/api/pesanan')->assertUnauthorized();
         $this->getJson('/api/users')->assertNotFound();
+        $this->getJson('/api/admin/akun')->assertUnauthorized();
     }
 }

@@ -53,9 +53,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => auth()->user()?->isAdmin() ? route('admin.dashboard') : route('menu'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        // Semua permintaan ke /api/* dijawab JSON berbahasa Indonesia, termasuk yang lupa mengirim header Accept: application/json.
+        $json = fn (Request $request) => $request->is('api/*') || $request->expectsJson();
+
+        $exceptions->shouldRenderJsonWhen($json);
 
         // Alert notification: setiap exception serius yang di-report (404, validasi, login, dan galat HTTP di bawah 500 tidak
         // termasuk) juga ditulis ke channel log alert, dihitung untuk banner admin, dan diemailkan dengan pembatasan.
@@ -63,20 +64,20 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // 1. Database tidak bisa dihubungi (MySQL mati, kredensial salah, koneksi putus): halaman 503 khusus tanpa stack
         //    trace dan tanpa detail koneksi. Kesalahan query biasa (bukan koneksi) tetap diproses seperti biasa.
-        $exceptions->render(function (QueryException|PDOException $e, Request $request) {
+        $exceptions->render(function (QueryException|PDOException $e, Request $request) use ($json) {
             if (! GalatKoneksi::karena($e)) {
                 return null;
             }
 
-            return $request->expectsJson()
+            return $json($request)
                 ? response()->json(['message' => 'Database tidak dapat dihubungi. Coba lagi beberapa saat lagi.'], 503)
                 : response()->view('errors.database', [], 503);
         });
 
         // 2. Unggahan melebihi post_max_size: PHP membuang seluruh isian, dan galat ini muncul sebelum session aktif.
         //    Pengguna dikembalikan ke form asal dengan toast yang jelas (lewat parameter URL, lihat x-toast).
-        $exceptions->render(function (PostTooLargeException $e, Request $request) {
-            if ($request->expectsJson()) {
+        $exceptions->render(function (PostTooLargeException $e, Request $request) use ($json) {
+            if ($json($request)) {
                 return response()->json(['message' => PesanGalat::UNGGAHAN_TERLALU_BESAR], 413);
             }
 
@@ -89,8 +90,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // 3. Permintaan JSON (fetch dari browser): selalu {message} berbahasa Indonesia, tanpa teks Inggris bawaan framework
         //    dan tanpa stack trace. Wrapper fetch di resources/js/http.js menampilkannya sebagai toast. Galat validasi (422
         //    dengan daftar errors) dibiarkan karena bentuknya sudah dipakai klien.
-        $exceptions->render(function (Throwable $e, Request $request) {
-            if (! $request->expectsJson() || $e instanceof ValidationException) {
+        $exceptions->render(function (Throwable $e, Request $request) use ($json) {
+            if (! $json($request) || $e instanceof ValidationException) {
                 return null;
             }
 

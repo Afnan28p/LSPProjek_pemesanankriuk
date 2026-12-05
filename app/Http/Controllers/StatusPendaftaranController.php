@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Role;
 use App\Http\Requests\CekStatusPendaftaranRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -19,13 +18,7 @@ class StatusPendaftaranController extends Controller
     {
         $input = $request->safe()->only(['email', 'no_hp']);
 
-        // Email DAN nomor HP harus cocok pada baris yang sama. Mengetahui email saja tidak cukup untuk
-        // mengintip status orang lain. Akun admin tidak ikut dicari lewat halaman ini.
-        $user = User::query()
-            ->where('email', $input['email'])
-            ->where('no_hp', $input['no_hp'])
-            ->where('role', Role::Pelanggan)
-            ->first();
+        $user = User::cariPendaftaran($input['email'], $input['no_hp']);
 
         // Pesan yang sama untuk "email tidak ada" dan "nomor HP tidak cocok", agar tidak membocorkan
         // apakah sebuah email terdaftar.
