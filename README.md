@@ -362,7 +362,7 @@ Hanya delapan transisi di atas yang sah; yang lain ditolak oleh `StatusPesanan::
 
 ## Route utama
 
-Semua route berada di grup `web` (session dan perlindungan CSRF). Middleware di tabel adalah tambahan di atasnya. Daftar lengkap: `php artisan route:list`.
+Semua route di bawah ini berada di grup `web` (session dan perlindungan CSRF); API JSON ada di bagian terpisah di bawahnya. Middleware di tabel adalah tambahan di atasnya. Daftar lengkap: `php artisan route:list`.
 
 ### Publik dan tamu
 
@@ -410,6 +410,16 @@ Semua route berada di grup `web` (session dan perlindungan CSRF). Middleware di 
 
 Hanya pada `APP_ENV=local` tersedia halaman uji `/_desain*` dan `/_uji-error`; di lingkungan lain keduanya 404.
 
+### API publik (JSON, baca-saja)
+
+Didaftarkan di `routes/api.php` (prefiks `/api`, `throttle:60,1`). Tanpa login; pesanan, pembayaran, dan akun tidak punya endpoint. Detail parameter dan cermin Firestore ada di [docs/FIREBASE.md](docs/FIREBASE.md).
+
+| Method | URI | Nama | Keterangan |
+|---|---|---|---|
+| GET | `/api/kategori` | `api.kategori.index` | Kategori dan jumlah menunya |
+| GET | `/api/menu`, `/api/menu/{slug}` | `api.menu.*` | Daftar (cari, filter kategori, urutkan, paginasi) dan detail menu |
+| GET | `/api/pengumuman`, `/api/pengumuman/{slug}` | `api.pengumuman.*` | Pengumuman terbit; `isi` hanya di detail |
+
 ## Testing
 
 ```bash
@@ -419,8 +429,8 @@ php artisan test --filter=AlurLengkapTest # satu kelas
 
 | Besaran | Nilai |
 |---|---|
-| Jumlah test | 727 |
-| Assertion | 3.267 |
+| Jumlah test | 751 (3 dilewati) |
+| Assertion | 3.342 |
 | Hasil | semua lulus |
 | Lingkungan | PHPUnit 12, SQLite di memori (`RefreshDatabase`), `Storage::fake()` dan `Mail::fake()` |
 
@@ -444,6 +454,7 @@ Test mencakup tiap use case pelanggan dan admin, alur dua aktor dari pendaftaran
 | [docs/DEBUGGING.md](docs/DEBUGGING.md) | Penanganan error dan perangkat debugging |
 | [docs/AUDIT.md](docs/AUDIT.md) | Audit keamanan, performa, dan tampilan |
 | [docs/UAT.md](docs/UAT.md) | Skenario pengujian oleh pengguna |
+| [docs/FIREBASE.md](docs/FIREBASE.md) | API JSON publik dan cermin Cloud Firestore (cara mengaktifkan, aturan, keterbatasan) |
 | [docs/LOG-PENGERJAAN.md](docs/LOG-PENGERJAAN.md) | Riwayat pengerjaan per langkah: tujuan, perintah, file, hasil verifikasi, commit |
 
 Proyek dikerjakan bertahap, satu langkah per commit dengan format `<tipe>(L<nomor>): <ringkasan>`; riwayat lengkapnya ada di `git log` dan [docs/LOG-PENGERJAAN.md](docs/LOG-PENGERJAAN.md).

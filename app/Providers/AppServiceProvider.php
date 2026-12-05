@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Enums\StatusAkun;
 use App\Models\Kategori;
+use App\Models\Menu;
 use App\Models\Pengumuman;
 use App\Models\User;
+use App\Observers\CerminFirebaseObserver;
 use App\Queries\DashboardQuery;
 use App\Support\AlertGalat;
 use App\Support\Keranjang;
@@ -37,6 +39,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Cermin Firestore: setiap simpan atau hapus kategori, menu, dan pengumuman disalin bila FIREBASE_CERMIN=true.
+        foreach ([Kategori::class, Menu::class, Pengumuman::class] as $model) {
+            $model::observe(CerminFirebaseObserver::class);
+        }
+
         // Carbon memakai locale Indonesia agar nama hari/bulan tampil dalam Bahasa Indonesia.
         Carbon::setLocale('id');
 

@@ -995,3 +995,19 @@ Dokumen ini mencatat setiap langkah pengerjaan aplikasi Kriuk, aplikasi pemesana
 - Commit: docs(L40-fix4): paket gambar bukti form pengumpulan dan prompt pengisiannya
 - Catatan & risiko: Bilah alamat pada gambar web adalah bingkai buatan berisi URL asli; gambar terminal dan kode adalah render dari keluaran dan berkas asli. Gambar GitHub diambil sebelum 2 commit terbaru di-push. Folder `C:\kriyuk-instal` dan database `lsp_instal_uji` serta `lsp_instal_uji2` masih ada (penghapusan menunggu izin). Baris log uji `/_uji-error` hari ini sudah dihapus.
 - Screenshot: L40-fix4-S1-prompt, L40-fix4-S2-laporan, L40-fix4-S3-log; khusus: isi folder `docs/screenshots/bukti/`.
+
+
+## Langkah L41 – API publik JSON dan cermin Cloud Firestore
+- Tanggal: 5 Desember 2026, WIB
+- Tujuan: Menyediakan API untuk data restoran dan menyalinnya ke proyek Firebase `kriuk-52425` (Cloud Firestore).
+- Yang dikerjakan:
+  - API JSON baca-saja (`/api/kategori`, `/api/menu`, `/api/menu/{slug}`, `/api/pengumuman`, `/api/pengumuman/{slug}`): filter, cari, urutkan, paginasi, eager loading, validasi lewat Form Request, `throttle:60,1`. Pesanan, pembayaran, dan akun sengaja tanpa endpoint.
+  - Cermin satu arah MySQL ke Firestore lewat observer model (kategori, menu, pengumuman terbit), perintah `kriyuk:firebase-sinkron`, konfigurasi `config/firebase.php`. Mati secara bawaan (`FIREBASE_CERMIN=false`); kegagalan Firebase hanya dicatat ke log pada jalur otomatis.
+  - Klien Firestore memakai REST dan `Http` client Laravel dengan token OAuth dari service account (JWT RS256 lewat openssl). Paket kreait/laravel-firebase tidak dipakai karena `google/cloud-firestore` mewajibkan ekstensi gRPC yang tidak ada di PHP Laragon (dicek dengan `composer require --dry-run`); hasilnya tanpa dependency baru.
+  - `.gitignore` menolak kunci service account. `docs/FIREBASE.md` dan README diperbarui.
+- Perintah penting yang dijalankan: `php artisan route:list --path=api`, `php artisan test`, `composer require kreait/laravel-firebase google/cloud-firestore --dry-run` (gagal, ext-grpc)
+- File dibuat/diubah: `routes/api.php`, `bootstrap/app.php`, `app/Http/Controllers/Api/*`, `app/Http/Resources/*`, `app/Http/Requests/DaftarApiRequest.php`, `config/firebase.php`, `app/Support/Firestore.php`, `app/Support/CerminFirebase.php`, `app/Observers/CerminFirebaseObserver.php`, `app/Providers/AppServiceProvider.php`, `routes/console.php`, `.env.example`, `.gitignore`, `tests/Feature/Api/ApiPublikTest.php`, `tests/Feature/FirebaseCerminTest.php`, `docs/FIREBASE.md`, `README.md`, `docs/LOG-PENGERJAAN.md`
+- Hasil verifikasi: `php artisan test` 751 test (748 lulus, 3 dilewati), termasuk 18 test baru. API dicoba terhadap database asli (200 dengan data menu, 422 untuk urutan tidak valid). Tidak ada perubahan front-end, jadi `npm run build` tidak dijalankan. Cermin diuji hanya dengan `Http::fake`; belum diuji ke Firestore asli karena butuh kunci service account milik pemilik proyek.
+- Commit: feat(L41): API publik JSON dan cermin Cloud Firestore
+- Catatan & risiko: Cermin belum aktif sampai kunci diletakkan dan `FIREBASE_CERMIN=true`. Data lama baru tersalin setelah `php artisan kriyuk:firebase-sinkron`. Penyalinan sinkron di dalam permintaan (batas 5 detik). Satu arah saja. Belum ada CORS khusus (bawaan Laravel untuk `api/*`).
+- Screenshot: L41-S1-prompt, L41-S2-laporan, L41-S3-log; khusus: `/api/menu?per_halaman=3` dan `/api/pengumuman` di browser, halaman koleksi Firestore di konsol Firebase setelah sinkron (bila sudah diaktifkan).

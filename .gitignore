@@ -28,3 +28,8 @@ Thumbs.db
 
 /_referensi
 /.claude/settings.local.json
+
+# Kunci service account Firebase: rahasia, jangan pernah di-commit.
+/storage/app/firebase
+service-account*.json
+*-firebase-adminsdk-*.json
